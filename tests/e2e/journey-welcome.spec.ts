@@ -19,7 +19,7 @@ test("the opening screen leads to the map without changing progress, and browser
 test("direct lesson links and explicit map links bypass the welcome", async ({ page }) => {
   await seedClassroom(page);
   await page.goto("/#/lesson/1");
-  await expect(page.locator(".lesson-app")).toBeVisible();
+  await expect(page.locator(".sisters-lesson")).toBeVisible();
   await page.goto("/#/map");
   await expect(page.locator(".map-viewport")).toBeVisible();
 });

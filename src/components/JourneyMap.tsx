@@ -146,7 +146,7 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
             const status = statusOf(session.id, progress.completed);
             return <div key={session.id} className={`city-stop station is-${status} ${unlockingId === session.id ? "is-unlocking" : ""} ${justCompletedId === session.id ? "is-just-completed" : ""}`} data-station={session.id} style={{ left: `${CITY_ROUTE[index][0]}%`, top: `${CITY_ROUTE[index][1]}%` }}>
               {status === "current" && <span className="city-stop-here">محطتك هنا</span>}
-              <button type="button" className="city-stop-button" data-station-button={session.id} onClick={() => onOpenStation(session.id)} aria-label={`الحصة ${session.id}${session.id === 1 ? "، المنزل" : session.id === 2 ? "، المدرسة" : ""}، ${status === "current" ? "متاحة الآن" : status === "completed" ? "مكتملة" : "مغلقة"}: ${session.title}`} aria-current={status === "current" ? "step" : undefined}>
+              <button type="button" className="city-stop-button" data-station-button={session.id} onClick={() => onOpenStation(session.id)} aria-label={`الحصة ${session.id}${session.id === 1 ? "، المنزل" : session.id === 2 ? "، المدرسة" : session.id === 3 ? "، المكتبة" : ""}، ${status === "current" ? "متاحة الآن" : status === "completed" ? "مكتملة" : "مغلقة"}: ${session.title}`} aria-current={status === "current" ? "step" : undefined}>
                 {status === "completed" ? <Icon name="check" size={21} /> : <span>{session.id}</span>}
               </button>
             </div>;
@@ -163,10 +163,10 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
         <output aria-live="polite" aria-label="مستوى التكبير">{ZOOM_LEVELS[zoomIndex]}٪</output>
         <button type="button" onClick={() => changeZoom(-1)} disabled={zoomIndex === 0} aria-label="إبعاد الخريطة" title="إبعاد الخريطة">−</button>
       </div>
-      <div className="city-intro" dir="rtl"><span>✦ مدينة المتحدث الصغير</span><strong>كل خطوة، حكاية جديدة</strong><small>اسحب الخريطة لتستكشف المدينة · المسار ومواقع الحصص تجريبية</small></div>
+      <div className="city-intro" dir="rtl"><span>✦ مدينة المتحدث الصغير</span><strong>كل خطوة، حكاية جديدة</strong><small>اسحب الخريطة لتستكشف المدينة · المسار وباقي مواقع الحصص تجريبية</small></div>
       {current ? <section className="city-current current-card" dir="rtl" aria-labelledby="current-station-title">
         <div className="city-current-icon"><Icon name={current.icon} size={25} /></div>
-        <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>
+        <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>
         <button type="button" className="city-start current-start" onClick={() => onStart(current.id)} disabled={!!unlockingId}><Icon name="play" size={17} /> ابدأ الحصة</button>
       </section> : <div className="city-current city-finished" dir="rtl">✦ أكملت رحلتك في المدينة!</div>}
     </main>

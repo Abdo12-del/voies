@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { seedClassroom } from './classroom-fixture';
+import { SCHOOL_STORY } from '../../src/data/schoolStory';
 
 const viewports = [{width:1440,height:900}, {width:820,height:1180}, {width:390,height:844}, {width:320,height:568}, {width:844,height:390}];
 for (const viewport of viewports) {
@@ -47,13 +48,32 @@ for (const viewport of viewports) {
     await expect(stage).toHaveAttribute('data-visual','scattered');
     await expect(page.locator('.school-teaching-cue')).toContainText('أفكار متزاحمة');
     await checkLayout();
-    await next.click();
-    await expect(stage).toHaveAttribute('data-visual','ordered');
-    await expect(page.locator('.school-teaching-cue')).toContainText('فكرة في كل مرة');
-    await expect(page.locator('#school-turn-description')).toContainText('ثم مدرستي');
-    await checkLayout();
+    const steps = [
+      ['ideas-pause','scattered','أمنح نفسي لحظة'],
+      ['ideas-topic','topic','ما موضوعي؟'],
+      ['ideas-collect','collect','أجمع كلمات صغيرة'],
+      ['ideas-group','group','أجمع ما يتشابه'],
+      ['ideas-ordered','ordered','بداية ووسط ونهاية'],
+      ['ideas-fingers','ordered','ثلاثة أصابع تذكّرني'],
+      ['ideas-model','ordered','أحوّل الكلمات إلى كلام'],
+      ['ideas-practice','ordered','دورك في المحاولة'],
+      ['ideas-sequence','sequence','حين أحكي قصة'],
+    ] as const;
+    for (const [id, visual, title] of steps) {
+      await next.click();
+      await expect(page.getByRole('heading', {name:title})).toBeFocused();
+      await expect(stage).toHaveAttribute('data-visual', visual);
+      await expect(page.locator('.sisters-line p')).toHaveText(SCHOOL_STORY.find(scene => scene.id === id)!.text);
+      await checkLayout();
+      if (id === 'ideas-fingers') await expect(page.locator('.school-figure-friend img')).toHaveAttribute('src','/school-lesson/friend-three.webp');
+      if (id === 'ideas-ordered') {
+        await expect(page.locator('.school-teaching-cue')).toContainText('فكرة في كل مرة');
+        await expect(page.locator('#school-turn-description')).toContainText('البداية تحية واسمي');
+        if (viewport.width === 390 || viewport.width === 1440) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+      }
+    }
     await page.getByRole('button', {name:'السابق',exact:true}).click();
-    await expect(stage).toHaveAttribute('data-visual','scattered');
+    await expect(page.getByRole('heading', {name:'دورك في المحاولة'})).toBeFocused();
     await next.click(); await next.click();
     await expect(page.getByRole('heading', {name:'لحظة هدوء'})).toBeFocused();
     await expect(stage).not.toHaveAttribute('data-visual');
@@ -80,10 +100,23 @@ test('the demonstration fades in, moves Sara to center, and fades back out', asy
   await page.waitForTimeout(900);
   const word = page.locator('.school-idea-words span').first();
   const scattered = await word.evaluate(el => getComputedStyle(el).transform);
-  await next.click();
+  for (let i=0; i<5; i++) await next.click();
   await expect(page.locator('.school-teaching-cue')).toHaveClass(/is-ordered/);
   await expect.poll(() => word.evaluate(el => getComputedStyle(el).transform)).not.toBe(scattered);
   await expect(word).toHaveCSS('transform','none',{timeout:3000});
-  await next.click();
+  for (let i=0; i<5; i++) await next.click();
   await expect(backdrop).toHaveCSS('opacity','0',{timeout:3000});
+});
+
+test('the idea lesson models a complete transferable planning process', () => {
+  const ids = ['ideas-scattered','ideas-pause','ideas-topic','ideas-collect','ideas-group','ideas-ordered','ideas-fingers','ideas-model','ideas-practice','ideas-sequence','young-breath'];
+  const positions = ids.map(id => SCHOOL_STORY.findIndex(scene => scene.id === id));
+  expect(positions.every((n,i) => n >= 0 && (i === 0 || n > positions[i-1]))).toBe(true);
+  expect(SCHOOL_STORY.find(s => s.id === 'ideas-collect')!.text).toMatch(/أقول أو أرسم أو أكتب/);
+  expect(SCHOOL_STORY.find(s => s.id === 'ideas-group')!.text).toContain('المتشابهة');
+  expect(SCHOOL_STORY.find(s => s.id === 'ideas-ordered')!.text).toMatch(/أبدأ.*ثم.*أخيرًا/);
+  expect(SCHOOL_STORY.find(s => s.id === 'ideas-model')!.text).toMatch(/مرحبًا.*شكرًا/);
+  expect(SCHOOL_STORY.find(s => s.id === 'ideas-practice')!.text).toContain('تأخذ وقتك');
+  expect(SCHOOL_STORY.find(s => s.id === 'ideas-sequence')!.text).toMatch(/أولًا، ثم، وأخيرًا/);
+  expect(SCHOOL_STORY.find(s => s.id === 'forget-help')!.text).toContain('المعلمة');
 });

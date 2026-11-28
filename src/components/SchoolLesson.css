@@ -92,3 +92,15 @@
 
 /* The girl looks left towards Sara while they talk; she faces viewers when presenting. */
 .school-figure-young[data-facing="partner"] img { transform:scaleX(-1); }
+
+/* Short labels make the groups and the beginning/middle/end path visible. */
+.school-idea-words span small { display:block; color:#53776a; font-size:10px; line-height:1.1; }
+.school-idea-words span { line-height:1.25; }
+.school-teaching-cue.is-group .school-idea-words span,
+.school-teaching-cue.is-ordered .school-idea-words span,
+.school-teaching-cue.is-sequence .school-idea-words span { flex:1; padding:3px 4px; }
+.school-teaching-cue.is-topic .school-idea-words span { padding-inline:18px; }
+@media (max-height:550px) and (orientation:landscape) {
+  .school-idea-words span { font-size:11px; }
+  .school-idea-words span small { font-size:9px; }
+}

@@ -6,6 +6,15 @@ import './SchoolLesson.css';
 
 interface Props { id:number; mode:'learn' | 'review'; onBack:() => void; onPickSpeaker:() => void; onComplete:() => void; }
 const posePath = (pose:string) => pose === 'friend-greet' ? '/school-entry/friend.webp' : pose.startsWith('friend-') ? `/school-lesson/${pose}.webp` : `/sisters-story/solo/${pose}.webp`;
+// Short, readable visual prompts reinforce each step of Sara's explanation.
+const IDEA_CUES = {
+  scattered: { caption:'أفكار متزاحمة', words:[['','اسمي'],['','مدرستي'],['','ما أحبّه']], description:'تظهر أفكار متزاحمة: اسمي، مدرستي، وما أحبّه.' },
+  topic: { caption:'الموضوع', words:[['','أعرّف بنفسي']], description:'الموضوع: أعرّف بنفسي.' },
+  collect: { caption:'أجمع أفكاري', words:[['','اسمي'],['','مدرستي'],['','الرسم']], description:'كلمات للأفكار: اسمي، مدرستي، الرسم.' },
+  group: { caption:'أجمع المتشابه', words:[['عنّي','اسمي وعمري'],['مدرستي','المدرسة والصف'],['أحبّ','الرسم']], description:'نجمع اسمي وعمري، ثم المدرسة والصف، ثم الرسم فيما أحب.' },
+  ordered: { caption:'فكرة في كل مرة', words:[['البداية','تحية واسمي'],['الوسط','مدرستي وما أحبّ'],['النهاية','شكرًا']], description:'البداية تحية واسمي، ثم مدرستي وما أحبّه، والنهاية شكرًا.' },
+  sequence: { caption:'أرتّب أحداث قصة', words:[['١','أولًا'],['٢','ثم'],['٣','أخيرًا']], description:'للقصة أو الخطوات: أولًا، ثم، أخيرًا.' },
+} as const;
 // Neighbouring floor positions: the girls can talk at a comfortable distance.
 const FRIEND_X = .43;
 const YOUNG_X = .52;
@@ -87,6 +96,7 @@ export function SchoolLesson({ mode, onBack, onPickSpeaker, onComplete }:Props) 
   const wide = !camera.ready || leaving;
   const cameraStyle = {transform:`translate3d(${wide ? wideX : closeX}px, ${wide ? wideY : closeY}px, 0) scale(${wide ? wideScale : 1})`};
   const visual = leaving ? undefined : scene.visual;
+  const ideaCue = visual && visual in IDEA_CUES ? IDEA_CUES[visual as keyof typeof IDEA_CUES] : undefined;
   const teachingShift = visual ? camera.width * .5 - (closeX + worldWidth * FRIEND_X) : 0;
   const previous = SCHOOL_STORY.slice(0, index + 1);
   const friendScene = [...previous].reverse().find(item => item.speaker === 'سارة');
@@ -132,10 +142,10 @@ export function SchoolLesson({ mode, onBack, onPickSpeaker, onComplete }:Props) 
         <div className="school-hall-people-viewport">
           <div className={`school-hall-people${!camera.ready ? ' is-establishing' : ''}${moving ? ' is-moving' : ''}`} style={{...cameraStyle, '--friend-x': `${FRIEND_X * 100}%`, '--young-x': `${YOUNG_X * 100}%`, '--hall-close-y': `${closeY}px`, '--hall-person-height': `${hallPersonHeight}px`, '--teaching-shift': `${teachingShift}px`} as CSSProperties}>
             <div className={`school-figures school-figure-friend${scene.speaker === 'سارة' ? ' is-active' : ''}`} data-speaker="friend" data-facing={friendFacingPartner ? "partner" : "viewer"}>
-              {visual && <div className={`school-teaching-cue${visual === 'scattered' || visual === 'ordered' ? ` is-ideas is-${visual}` : ' is-breath'}`}>
-                {visual === 'scattered' || visual === 'ordered' ? <>
-                  <span className="school-cue-caption">{visual === 'scattered' ? 'أفكار متزاحمة' : 'فكرة في كل مرة'}</span>
-                  <div className="school-idea-words"><span>اسمي</span><span>مدرستي</span><span>ما أحبّه</span></div>
+              {visual && <div className={`school-teaching-cue${ideaCue ? ` is-ideas is-${visual}` : ' is-breath'}`}>
+                {ideaCue ? <>
+                  <span className="school-cue-caption">{ideaCue.caption}</span>
+                  <div className="school-idea-words">{ideaCue.words.map(([label, word]) => <span key={word}>{label && <small>{label}</small>}{word}</span>)}</div>
                 </> : <>
                   <span className={`school-breath-mark${visual === 'inhale' ? ' is-current' : ''}`}>شهيق <small>من الأنف</small><b>↓</b></span>
                   <span className={`school-breath-mark${visual === 'exhale' ? ' is-current' : ''}`}>زفير <small>من الفم</small><b>↑</b></span>
@@ -150,7 +160,7 @@ export function SchoolLesson({ mode, onBack, onPickSpeaker, onComplete }:Props) 
       <article className="sisters-card">
         <p className="sisters-eyebrow">✦ الحصة الثانية · ممر المدرسة</p>
         <h1 ref={heading} tabIndex={-1} aria-describedby="school-turn-description">{scene.title}</h1>
-        <span id="school-turn-description" className="sr-only">{scene.speaker}، المشهد {index + 1} من {SCHOOL_STORY.length}. {visual === 'scattered' ? 'تظهر الأفكار متزاحمة: اسمي، مدرستي، ما أحبّه.' : visual === 'ordered' ? 'تنتظم الأفكار: اسمي، ثم مدرستي، ثم ما أحبّه.' : visual === 'inhale' ? 'شهيق لطيف من الأنف.' : visual === 'exhale' ? 'زفير مريح من الفم.' : visual ? 'شهيق من الأنف، وزفير من الفم.' : ''}</span>
+        <span id="school-turn-description" className="sr-only">{scene.speaker}، المشهد {index + 1} من {SCHOOL_STORY.length}. {ideaCue ? ideaCue.description : visual === 'inhale' ? 'شهيق لطيف من الأنف.' : visual === 'exhale' ? 'زفير مريح من الفم.' : visual ? 'شهيق من الأنف، وزفير من الفم.' : ''}</span>
         <div className="sisters-dialogue"><div className="sisters-line"><span className={`sisters-speaker${scene.speaker === 'سارة' ? ' is-laila' : ''}`}>{scene.speaker}</span><p>{scene.text}</p></div></div>
         {scene.finale && <>
           {mode === 'review' && <p className="sisters-review-note">هذه مراجعة ولا تغيّر تقدّم الرحلة.</p>}

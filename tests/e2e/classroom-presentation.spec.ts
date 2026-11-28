@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { arrangeClassroomIdeas, seedClassroom } from './classroom-fixture';
 import { CLASSROOM_PRESENTATION } from '../../src/data/classroomPresentation';
 
-for (const viewport of [{width:1440,height:900}, {width:820,height:1180}, {width:390,height:844}, {width:320,height:568}, {width:844,height:390}]) {
+for (const viewport of [{width:1568,height:727}, {width:1440,height:900}, {width:820,height:1180}, {width:390,height:844}, {width:320,height:568}, {width:844,height:390}]) {
   test(`the presentation is readable and complete at ${viewport.width}x${viewport.height}`, async ({page}) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -11,28 +11,46 @@ for (const viewport of [{width:1440,height:900}, {width:820,height:1180}, {width
     await page.goto('/#/lesson/2');
     await page.keyboard.press('End');
     await page.getByRole('button', {name:'الدخول إلى القسم'}).click();
+    let breathingHeight = 0;
     for (const [index, scene] of CLASSROOM_PRESENTATION.entries()) {
       await expect(page.getByRole('heading', {name:scene.title})).toBeFocused();
-      await expect(page.locator('.school-presentation-line p')).toHaveText(scene.text);
+      if (scene.activity !== 'order') await expect(page.locator('.school-presentation-line p')).toHaveText(scene.text);
       await expect(page.locator('.school-presentation-girl')).toHaveAttribute('src', `/school-entry/platform-${scene.pose.replace('young-', '')}.webp`);
       await expect.poll(() => page.locator('.school-presentation-girl').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-      const layout = await page.evaluate(() => {
-        const el = document.querySelector('.school-classroom-card')!, card = el.getBoundingClientRect();
-        const nav = document.querySelector('.school-presentation-nav')!.getBoundingClientRect();
-        const girl = document.querySelector('.school-presentation-girl')!.getBoundingClientRect();
-        return {fits:card.left >= 0 && card.right <= innerWidth && card.top >= 0 && card.bottom <= innerHeight, readable:el.scrollHeight <= el.clientHeight + 1, clearNav:card.bottom <= nav.top || card.top >= nav.bottom, clearGirl:card.bottom <= girl.top || card.top >= girl.bottom || card.right <= girl.left || card.left >= girl.right};
-      });
-      expect(layout).toEqual({fits:true,readable:true,clearNav:true,clearGirl:true});
-      if (scene.activity === 'order') {
-        const cloudLayout = await page.evaluate(() => {
-          const cloud = document.querySelector('.school-order-ideas')!.getBoundingClientRect();
+      if (scene.breath === 'exhale') breathingHeight = (await page.locator('.school-presentation-girl').boundingBox())!.height;
+      if (scene.activity === 'order') expect((await page.locator('.school-presentation-girl').boundingBox())!.height).toBeCloseTo(breathingHeight, 1);
+      if (scene.activity !== 'order') {
+        const layout = await page.evaluate(() => {
+          const el = document.querySelector('.school-classroom-card')!, card = el.getBoundingClientRect();
+          const nav = document.querySelector('.school-presentation-nav')!.getBoundingClientRect();
           const girl = document.querySelector('.school-presentation-girl')!.getBoundingClientRect();
-          const card = document.querySelector('.school-classroom-card')!.getBoundingClientRect();
-          return { above: cloud.bottom <= girl.top, onScreen: cloud.left >= 0 && cloud.right <= innerWidth && cloud.top >= 0, clearCard: cloud.right <= card.left || cloud.left >= card.right || cloud.bottom <= card.top || cloud.top >= card.bottom };
+          return {fits:card.left >= 0 && card.right <= innerWidth && card.top >= 0 && card.bottom <= innerHeight, readable:el.scrollHeight <= el.clientHeight + 1, clearNav:card.bottom <= nav.top || card.top >= nav.bottom, clearGirl:card.bottom <= girl.top || card.top >= girl.bottom || card.right <= girl.left || card.left >= girl.right};
         });
-        expect(cloudLayout).toEqual({above:true,onScreen:true,clearCard:true});
+        expect(layout).toEqual({fits:true,readable:true,clearNav:true,clearGirl:true});
+      } else {
+        await expect(page.locator('.school-classroom-card')).toHaveCount(0);
+        await expect(page.locator('.school-classroom')).toHaveCSS('background-color', 'rgb(229, 237, 243)');
+        await expect(page.locator('.school-presentation-art')).toHaveCSS('background-image', 'none');
+        const checkIdeas = async () => {
+          const layout = await page.evaluate(() => {
+            const ideas = document.querySelector('.school-order-ideas')!.getBoundingClientRect();
+            const girl = document.querySelector('.school-presentation-girl')!.getBoundingClientRect();
+            const nav = document.querySelector('.school-presentation-nav')!.getBoundingClientRect();
+            const back = document.querySelector('.school-classroom-back')!.getBoundingClientRect();
+            const separate = (a:DOMRect, b:DOMRect) => a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+            return {onScreen:ideas.left >= 0 && ideas.right <= innerWidth && ideas.top >= 0 && ideas.bottom <= innerHeight, clearGirl:separate(ideas,girl), clearNav:separate(ideas,nav), clearBack:separate(ideas,back)};
+          });
+          expect(layout).toEqual({onScreen:true,clearGirl:true,clearNav:true,clearBack:true});
+        };
+        await checkIdeas();
         if (viewport.width === 390 || viewport.width === 1440) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
-        await arrangeClassroomIdeas(page);
+        const cloud = page.getByRole('region', {name:'ترتيب أفكار مريم'});
+        await cloud.getByRole('button', {name:'أختم بلطف'}).click();
+        await checkIdeas();
+        for (const choice of ['التحية واسمي', 'عمري ومدرستي وصفّي', 'ما أحبّه وهوايتي', 'أختم بلطف']) {
+          await cloud.getByRole('button', {name:choice}).click();
+          await checkIdeas();
+        }
       }
       if (index === 0 && (viewport.width === 390 || viewport.width === 1440)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
       if (index < CLASSROOM_PRESENTATION.length - 1) {
@@ -228,6 +246,66 @@ test('every classroom pose uses a consistent transparent platform illustration',
     const context = canvas.getContext('2d')!; context.drawImage(image,0,0);
     return {width:image.naturalWidth, height:image.naturalHeight, cornerAlpha:context.getImageData(0,0,1,1).data[3]};
   })), [...new Set(CLASSROOM_PRESENTATION.map(scene => scene.pose))]);
-  expect(results).toHaveLength(7);
+  expect(results).toHaveLength(9);
   for (const result of results) expect(result).toEqual({width:752, height:1416, cornerAlpha:0});
+});
+
+
+test('inhale and exhale are consecutive distinct cues without changing platform position', async ({page}) => {
+  expect(CLASSROOM_PRESENTATION.filter(scene => scene.breath).map(scene => scene.breath)).toEqual(['inhale','exhale']);
+  await seedClassroom(page,1); await page.goto('/#/lesson/2'); await page.keyboard.press('End');
+  await page.getByRole('button', {name:'الدخول إلى القسم'}).click();
+  const next = page.getByRole('button', {name:'التالي',exact:true});
+  await next.click(); await next.click();
+  await expect(page.getByRole('heading', {name:'شهيق هادئ'})).toBeFocused();
+  await expect(page.locator('.school-presentation-line p')).toContainText('أنفي');
+  await expect(page.locator('.school-presentation-girl')).toHaveAttribute('src', '/school-entry/platform-inhale.webp');
+  const inhale = await page.locator('.school-presentation-girl').boundingBox();
+  const inhaleArrow = await page.locator('.school-presentation-breath > path').getAttribute('d');
+  await next.click();
+  await expect(page.getByRole('heading', {name:'زفير هادئ'})).toBeFocused();
+  await expect(page.locator('.school-presentation-line p')).toContainText('فمي');
+  await expect(page.locator('.school-presentation-girl')).toHaveAttribute('src', '/school-entry/platform-exhale.webp');
+  expect(await page.locator('.school-presentation-girl').boundingBox()).toEqual(inhale);
+  expect(await page.locator('.school-presentation-breath > path').getAttribute('d')).not.toBe(inhaleArrow);
+  await next.click();
+  await expect(page.locator('.school-presentation-breath')).toHaveCount(0);
+});
+
+test('ordering remains accessible if the platform image fails before entering the activity', async ({page}) => {
+  let requests = 0;
+  await page.route('**/school-entry/classroom-stage-zoom.webp*', async route => {
+    requests++;
+    if (requests === 1) await route.abort(); else await route.continue();
+  });
+  await seedClassroom(page, 1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#/lesson/2'); await page.keyboard.press('End');
+  await page.getByRole('button', {name:'الدخول إلى القسم'}).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('heading', {name:'نرتّب أفكاري معًا'})).toBeFocused();
+  await expect(page.getByRole('region', {name:'ترتيب أفكار مريم'})).toHaveCount(0);
+  await page.getByRole('button', {name:'إعادة المحاولة'}).click();
+  await expect(page.getByRole('heading', {name:'نرتّب أفكاري معًا'})).toBeFocused();
+  await expect(page.getByRole('region', {name:'ترتيب أفكار مريم'})).toBeVisible();
+  await arrangeClassroomIdeas(page);
+  await expect(page.getByRole('button', {name:'التالي',exact:true})).toBeEnabled();
+});
+
+test('ideas can be selected using the keyboard without bypassing the activity', async ({page}) => {
+  await seedClassroom(page, 1);
+  await page.goto('/#/lesson/2'); await page.keyboard.press('End');
+  await page.getByRole('button', {name:'الدخول إلى القسم'}).click();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('heading', {name:'نرتّب أفكاري معًا'})).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('button', {name:'التالي',exact:true})).toBeDisabled();
+  const ideas = page.getByRole('region', {name:'ترتيب أفكار مريم'});
+  for (const name of ['التحية واسمي', 'عمري ومدرستي وصفّي', 'ما أحبّه وهوايتي', 'أختم بلطف']) {
+    const button = ideas.getByRole('button', {name});
+    await button.focus(); await page.keyboard.press('Enter');
+    await expect(button).toBeDisabled();
+  }
+  await expect(page.getByRole('button', {name:'التالي',exact:true})).toBeEnabled();
 });

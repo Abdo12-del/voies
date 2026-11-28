@@ -175,3 +175,20 @@ test('home-to-school dots turn colored without animation when motion is reduced'
   await expect(page.locator('.city-home-school')).toHaveClass(/is-complete/);
   await expect(page.locator('.city-travel-dot').last()).toHaveCSS('fill', 'rgb(255, 202, 78)');
 });
+
+test('the third stop is the library and leads from the map into its room', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await seedClassroom(page, 2);
+  await page.goto('/#/map');
+  const stop = page.locator('[data-station-button="3"]');
+  await expect(stop).toHaveAccessibleName(/المكتبة/);
+  await expect(page.locator('.city-current-copy')).toContainText('المكتبة');
+  await stop.click();
+  await expect(page.locator('.current-start')).toBeFocused();
+  await page.locator('.current-start').click();
+  await expect(page).toHaveURL(/#\/lesson\/3/);
+  await page.getByRole('button', { name: 'التالي', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'إلى المكتبة' })).toBeVisible();
+  await expect(page.locator('.library-stage')).toHaveCSS('background-image', /library-background\.webp/);
+  await expect(page.locator('[data-person="maryam"] img')).toHaveAttribute('src', /walking/);
+});

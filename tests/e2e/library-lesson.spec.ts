@@ -4,6 +4,16 @@ import { seedClassroom } from './classroom-fixture';
 import { LIBRARY_STORY } from '../../src/data/libraryStory';
 
 for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
+  test(`classroom teacher stays on the platform at ${viewport.width}x${viewport.height}`, async ({page}) => {
+    await page.setViewportSize(viewport); await seedClassroom(page,2); await page.goto('/#/lesson/3');
+    const room = (await page.locator('.library-classroom-scene').boundingBox())!;
+    const teacher = (await page.locator('.library-class-teacher').boundingBox())!;
+    const card = (await page.locator('.library-card').boundingBox())!;
+    expect(teacher.height / room.height).toBeCloseTo(.57, 2);
+    expect((teacher.y + teacher.height - room.y) / room.height).toBeCloseTo(.72, 2);
+    expect(teacher.x + teacher.width <= card.x || teacher.y + teacher.height <= card.y || teacher.y >= card.y + card.height).toBe(true);
+  });
+
   test(`library scenes are legible and sequenced at ${viewport.width}x${viewport.height}`,async ({page}) => {
     await page.setViewportSize(viewport); await seedClassroom(page,2); await page.goto('/#/lesson/3');
     const next=page.getByRole('button',{name:'التالي',exact:true});

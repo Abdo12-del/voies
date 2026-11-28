@@ -8,7 +8,7 @@ const pose = (name:string) => `/lesson-three/poses/${name}.webp`;
 const QUESTIONS = ['ما هوايتي؟','متى أمارسها؟','ماذا أفعل فيها؟','لماذا أحبّها أو كيف أشعر؟'];
 
 function People({scene}:{scene:LibraryScene}) {
-  if (scene.phase === 'classroom') return <div className="library-people is-classroom" aria-hidden="true"><img className="library-class-teacher" src={pose('teacher-classroom')} alt="" /></div>;
+  if (scene.phase === 'classroom') return null;
   const walking = scene.phase === 'arrival';
   const seated = scene.phase !== 'arrival';
   const joined = !['arrival','seated'].includes(scene.phase);
@@ -115,7 +115,9 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       onTouchStart={event => {const p=event.changedTouches[0]; gesture.current={x:p.clientX,y:p.clientY};}}
       onTouchEnd={event => {const p=event.changedTouches[0], start=gesture.current; gesture.current=null; if (start && !(event.target as HTMLElement).closest('input,textarea,button') && Math.abs(p.clientX-start.x)>=48 && Math.abs(p.clientX-start.x)>Math.abs(p.clientY-start.y)*1.2) goTo(index+(p.clientX<start.x ? 1 : -1));}}
       onTouchCancel={() => {gesture.current=null;}}>
-      <div className="library-art"><People scene={scene} /></div>
+      {scene.phase === 'classroom' ? <div className="library-classroom-scene" aria-hidden="true">
+        <img className="library-class-teacher" src={pose('teacher-classroom')} alt="" />
+      </div> : <div className="library-art"><People scene={scene} /></div>}
       <article className={`library-card${scene.activity ? ' has-activity' : ''}`}>
         <p className="library-eyebrow">✦ الحصة الثالثة · {scene.phase === 'classroom' ? 'القسم' : 'المكتبة'}</p>
         <h1 ref={heading} tabIndex={-1}>{scene.title}</h1>

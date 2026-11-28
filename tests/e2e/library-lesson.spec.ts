@@ -29,7 +29,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       if (!scene.activity || viewport.height > viewport.width) expect(layout.readable).toBe(true);
       const images=page.locator('.library-seating, .library-walker img, .library-standing-teacher img, .library-class-teacher');
       for (const image of await images.all()) await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-      if ([0,1,3,5,7,9,13,18,21,LIBRARY_STORY.length-1].includes(i)) await page.screenshot({path:`artifacts/library-review/${viewport.width}-${i}.png`});
+      if ([0,1,3,5,7,8,9,10,13,18,19,21,LIBRARY_STORY.length-1].includes(i)) await page.screenshot({path:`artifacts/library-review/${viewport.width}-${i}.png`});
       if ((i===9 || scene.activity) && (viewport.width===1440 || viewport.width===390)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
       if (i<LIBRARY_STORY.length-1) await next.click();
     }
@@ -53,8 +53,8 @@ test('story introduces seated pupils before the teacher and keeps him standing',
   await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','group-concept');
   await next.click();
   await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-walking/);
-  await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-notice/);
-  await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-explain/);
+  await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-near\/notice/);
+  await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-near\/explain/);
   for (let i=10;i<LIBRARY_STORY.length;i++) {
     await next.click();
     await expect(page.locator('[data-person="teacher"] img')).not.toHaveAttribute('src',/seated/);
@@ -194,7 +194,8 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
     await next.click(); const nearby=await page.locator('[data-person="teacher"]').boundingBox();
     expect(distant!.height).toBeLessThan(nearby!.height);
     expect(distant!.y + distant!.height).toBeLessThan(nearby!.y + nearby!.height);
-    await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-explain/);
+    expect(nearby!.x + nearby!.width / 2).toBeLessThan(distant!.x + distant!.width / 2);
+    await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-near\/explain/);
     expect(await seating.boundingBox()).toEqual(initial);
     await next.click(); await next.click(); await expect(seating).toHaveAttribute('data-seating','maryam-writing');
     for (let i=0;i<7;i++) await next.click();

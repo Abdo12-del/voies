@@ -27,7 +27,7 @@ function People({scene}:{scene:LibraryScene}) {
       <div className="library-walker is-laila" data-person="laila"><img src={pose('laila-walking')} alt="" /></div>
       <div className="library-walker is-friend" data-person="friend"><img src={pose('laila-friend-walking')} alt="" /></div>
     </>}
-    {teacher && <div className={`library-standing-teacher${scene.phase === 'walk' ? ' is-distant' : ''}`} data-person="teacher"><img key={teacherPose} src={pose(`teacher-${teacherPose}`)} alt="" /></div>}
+    {teacher && <div className={`library-standing-teacher${scene.phase === 'walk' ? ' is-distant' : ''}`} data-person="teacher"><img key={teacherPose} src={scene.phase === 'walk' ? pose('teacher-walking') : `/lesson-three/teacher-near/${teacherPose}.webp`} alt="" /></div>}
   </div>;
 }
 
@@ -88,6 +88,7 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
     const poses = ['maryam-walking','maryam-seated-listen','maryam-seated-worried','maryam-seated-writing','sara-walking','sara-seated-listen','sara-seated-speaking','sara-seated-writing','laila-walking','laila-seated-listen','laila-seated-writing','laila-friend-walking','laila-friend-seated-listen','laila-friend-seated-writing','teacher-walking','teacher-notice','teacher-ask','teacher-listen','teacher-explain','teacher-notes'];
     for (const name of poses) {const image = new Image(); image.src = pose(name);}
     for (const name of ['empty','two','two-sara-speaking','group-concept','maryam-writing','writing']) { const seating = new Image(); seating.src = `/lesson-three/seating/${name}.webp`; }
+    for (const name of ['notice','listen','ask','explain','notes']) { const teacher = new Image(); teacher.src = `/lesson-three/teacher-near/${name}.webp`; }
   }, []);
   useEffect(() => {
     const onKey = (event:KeyboardEvent) => {

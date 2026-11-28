@@ -13,10 +13,11 @@
 .library-art { position:absolute; left:1%; top:6%; bottom:12%; width:59%; }
 .library-people { position:absolute; inset:0; direction:ltr; pointer-events:none; }
 /* All variants share the same canvas: table, chairs and the seated girls never shift. */
-.library-seating { position:absolute; left:0; bottom:0; width:82%; height:auto; filter:drop-shadow(0 4px 4px #4c342f28); }
+.library-seating { position:absolute; z-index:1; left:0; bottom:0; width:82%; height:auto; filter:drop-shadow(0 4px 4px #4c342f28); }
 .library-standing-teacher, .library-walker { position:absolute; bottom:0; display:flex; justify-content:center; align-items:flex-end; }
-.library-standing-teacher { right:0; width:23%; height:72%; }
-.library-standing-teacher.is-distant { right:1%; bottom:9%; height:59%; }
+/* He walks farther back, then steps toward the table without covering the pupils. */
+.library-standing-teacher { right:9%; width:28%; height:auto; aspect-ratio:630 / 1264; }
+.library-standing-teacher.is-distant { right:-1%; bottom:9%; width:19%; aspect-ratio:656 / 1638; }
 .library-standing-teacher img, .library-walker img { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 4px 4px #4c342f30); }
 /* Scale standing poses against the seating artwork's width, not viewport height. */
 .library-walker { z-index:1; width:21%; height:auto; aspect-ratio:688 / 1564; }

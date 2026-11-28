@@ -11,29 +11,19 @@
   .library-classroom-scene { top:max(68px,env(safe-area-inset-top)); width:150%; transform:translateX(-50%); }
 }
 .library-art { position:absolute; left:1%; top:6%; bottom:12%; width:59%; }
-.library-people { position:absolute; inset:0 0 0 0; display:flex; direction:ltr; align-items:flex-end; justify-content:center; gap:0; pointer-events:none; }
-.library-person { display:flex; align-items:flex-end; justify-content:center; min-width:0; flex:1 1 0; height:100%; }
-.library-person img { display:block; width:100%; height:100%; object-fit:contain; object-position:bottom center; max-width:none; filter:drop-shadow(0 4px 4px #4c342f30); }
-.library-person.is-child { height:63%; }
-.library-person.is-older { height:72%; }
-.library-person.is-walking.is-child { height:76%; }
-.library-person.is-walking.is-older { height:87%; }
-.library-person.is-teacher { height:96%; }
-.library-person.is-distant { height:82%; position:relative; bottom:8%; left:4%; }
-.library-person.is-distant img { width:82%; }
-/* The pupils at the ends sit on the near sides; the others sit beyond the table. */
-.library-reading-table { position:absolute; z-index:1; left:12%; bottom:0; width:51%; height:23%; object-fit:fill; filter:drop-shadow(0 4px 4px #4c342f28); }
-.library-empty-chair { position:absolute; bottom:0; width:15%; height:43%; object-fit:fill; }
-.library-empty-chair.is-maryam { left:1%; }
-.library-empty-chair.is-sara { left:20%; }
-.library-empty-chair.is-laila { left:39%; }
-.library-empty-chair.is-friend { left:58%; }
-.library-person[data-person='maryam']:not(.is-walking), .library-person[data-person='friend']:not(.is-walking) { position:relative; z-index:2; }
-.library-person[data-person='sara']:not(.is-walking), .library-person[data-person='laila']:not(.is-walking) { position:relative; bottom:2%; }
-.library-people.is-joining .is-walking { position:relative; z-index:2; }
-.library-people.is-joining .is-walking img { transform:scaleX(-1); }
-.library-person[data-person='sara'] img { transform:scaleX(-1); }
-.library-person[data-person='sara'].is-walking img { transform:none; }
+.library-people { position:absolute; inset:0; direction:ltr; pointer-events:none; }
+/* All variants share the same canvas: table, chairs and the seated girls never shift. */
+.library-seating { position:absolute; left:0; bottom:0; width:82%; height:auto; filter:drop-shadow(0 4px 4px #4c342f28); }
+.library-standing-teacher, .library-walker { position:absolute; bottom:0; display:flex; justify-content:center; align-items:flex-end; }
+.library-standing-teacher { right:0; width:23%; height:72%; }
+.library-standing-teacher.is-distant { right:1%; bottom:9%; height:59%; }
+.library-standing-teacher img, .library-walker img { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 4px 4px #4c342f30); }
+.library-walker { z-index:1; width:15%; height:45%; }
+.library-walker.is-maryam { left:1%; }
+.library-walker.is-sara { left:12%; }
+.library-walker.is-laila { right:17%; bottom:13%; height:47%; }
+.library-walker.is-friend { right:3%; bottom:13%; height:47%; }
+.library-walker.is-laila img, .library-walker.is-friend img { transform:scaleX(-1); }
 .library-card { position:absolute; z-index:2; right:3%; top:50%; transform:translateY(-50%); width:min(38%,540px); max-height:calc(100% - 160px); overflow:auto; padding:clamp(16px,2vw,28px); border:1px solid #e7cbb5; border-radius:24px; background:#fffbf5f7; box-shadow:0 12px 36px #5b423321; }
 .library-card h1 { margin:3px 0 10px; font-size:clamp(22px,2.1vw,32px); line-height:1.25; outline-offset:3px; }
 .library-eyebrow { color:#824650; font-size:14px; font-weight:700; }
@@ -67,7 +57,6 @@
   .library-top { top:6px; left:10px; right:10px; }
   .library-top button { min-height:40px; font-size:12px; padding:6px 9px; }
   .library-art { top:12%; bottom:7%; left:1%; width:58%; }
-  .library-reading-table { height:33%; }
   .library-card { top:54px; right:2%; transform:none; width:39%; max-height:calc(100% - 115px); padding:8px 12px; border-radius:16px; }
   .library-card h1 { font-size:19px; margin:1px 0 4px; }
   .library-eyebrow, .library-speaker { font-size:12px; }
@@ -79,10 +68,6 @@
   .library-nav { right:2%; width:39%; bottom:6px; padding:4px; }
   .library-nav button { min-height:38px; }
 }
-/* Fixed slots keep the pupils at the same scale and position when others arrive. */
-.library-person.is-older { flex-grow:.95; }
-.library-person.is-teacher { flex-grow:1.3; }
-.library-person.is-placeholder { visibility:hidden; }
 @media (max-width:1000px) and (orientation:portrait) {
   .library-stage:not(.is-classroom) { background-size:auto 65%; background-position:center top; background-repeat:no-repeat; background-color:#b9855f; }
 }
@@ -93,9 +78,6 @@
   .library-notes span { font-size:11px; }
   .library-art { bottom:48%; }
 }
-.library-people.is-joining .is-older.is-walking { flex-grow:1.35; }
-.library-people.is-joining .is-teacher.is-placeholder { flex-grow:.5; }
-.library-person[data-person='laila']:not(.is-walking) img { transform:scaleX(-1); }
 .library-answer-review { display:grid; gap:4px; margin-top:10px; padding:8px 10px; border-radius:12px; background:#e1eee3; color:#295948; font-size:14px; overflow-wrap:anywhere; }
 .library-answer-review strong { margin-left:5px; }
 @media (max-width:1000px) and (orientation:portrait) {
@@ -136,15 +118,15 @@
 }
 /* Brief entrances use the drawn walking poses; seated listeners stay in place. */
 @media (prefers-reduced-motion:no-preference) {
-  .library-people.is-arrival .is-walking { animation:library-person-arrives 1.25s ease-out both; }
-  .library-people.is-joining .is-walking { animation:library-visitor-arrives 1.25s ease-out both; }
-  .library-person.is-distant { animation:library-teacher-arrives 1.25s ease-out both; }
+  .library-people.is-arrival .library-walker { animation:library-person-arrives 1.25s ease-out both; }
+  .library-people.is-joining .library-walker { animation:library-visitor-arrives 1.25s ease-out both; }
+  .library-standing-teacher.is-distant { animation:library-teacher-arrives 1.25s ease-out both; }
   @keyframes library-person-arrives { from {opacity:0; transform:translateX(-22%)} to {opacity:1; transform:none} }
   @keyframes library-visitor-arrives { from {opacity:0; transform:translateX(22%)} to {opacity:1; transform:none} }
   @keyframes library-teacher-arrives { from {opacity:0; transform:translateX(16%)} to {opacity:1; transform:none} }
 }
 @media (prefers-reduced-motion:no-preference) {
   /* Pose changes fade in without moving the chairs or changing the camera. */
-  .library-person img { animation:library-pose-in .28s ease-out both; }
+  .library-standing-teacher img { animation:library-pose-in .28s ease-out both; }
   @keyframes library-pose-in { from {opacity:0} to {opacity:1} }
 }

@@ -180,3 +180,35 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
     expect(final!.y + final!.height).toBeLessThanOrEqual(art.y + art.height + 1);
   });
 }
+
+test('library furniture is present before the pupils sit, and the visitors approach the group', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'}); await seedClassroom(page,2); await page.goto('/#/lesson/3');
+  const next=page.getByRole('button',{name:'التالي',exact:true});
+  await next.click();
+  await expect(page.locator('.library-people .library-empty-chair')).toHaveCount(4);
+  await next.click();
+  await expect(page.locator('.library-people .library-empty-chair')).toHaveCount(2);
+  const table=await page.locator('.library-reading-table').boundingBox();
+  for(let i=0;i<3;i++) await next.click();
+  await expect(page.locator('.library-empty-chair')).toHaveCount(2);
+  for (const id of ['laila','friend']) {
+    await expect(page.locator(`[data-person="${id}"] img`)).toHaveCSS('transform','matrix(-1, 0, 0, 1, 0, 0)');
+  }
+  await expect(page.locator('.library-reading-table')).toBeVisible();
+  expect(await page.locator('.library-reading-table').boundingBox()).toEqual(table);
+  await next.click();
+  await expect(page.locator('.library-empty-chair')).toHaveCount(0);
+  await next.click();
+  const distant=await page.locator('[data-person="teacher"] img').boundingBox();
+  await next.click();
+  const nearby=await page.locator('[data-person="teacher"] img').boundingBox();
+  expect(distant!.width).toBeLessThan(nearby!.width);
+  expect(distant!.y + distant!.height).toBeLessThan(nearby!.y + nearby!.height);
+  const transparency=await page.evaluate(async () => {
+    const image=new Image(); image.src='/lesson-three/empty-chair.webp'; await image.decode();
+    const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
+    const ctx=c.getContext('2d')!;ctx.drawImage(image,0,0);
+    return ctx.getImageData(Math.floor(c.width*.5),Math.floor(c.height*.3),1,1).data[3];
+  });
+  expect(transparency).toBe(0);
+});

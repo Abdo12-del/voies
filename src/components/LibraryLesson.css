@@ -13,9 +13,19 @@
 .library-person.is-walking.is-child { height:76%; }
 .library-person.is-walking.is-older { height:87%; }
 .library-person.is-teacher { height:96%; }
-.library-person.is-distant { height:77%; }
-/* The shared table stays in the same place as the girls arrive and sit. */
-.library-reading-table { position:absolute; z-index:1; left:15%; bottom:0; width:48%; height:auto; filter:drop-shadow(0 4px 4px #4c342f28); }
+.library-person.is-distant { height:82%; position:relative; bottom:8%; left:4%; }
+.library-person.is-distant img { width:82%; }
+/* The pupils at the ends sit on the near sides; the others sit beyond the table. */
+.library-reading-table { position:absolute; z-index:1; left:12%; bottom:0; width:51%; height:23%; object-fit:fill; filter:drop-shadow(0 4px 4px #4c342f28); }
+.library-empty-chair { position:absolute; bottom:0; width:15%; height:43%; object-fit:fill; }
+.library-empty-chair.is-maryam { left:1%; }
+.library-empty-chair.is-sara { left:20%; }
+.library-empty-chair.is-laila { left:39%; }
+.library-empty-chair.is-friend { left:58%; }
+.library-person[data-person='maryam']:not(.is-walking), .library-person[data-person='friend']:not(.is-walking) { position:relative; z-index:2; }
+.library-person[data-person='sara']:not(.is-walking), .library-person[data-person='laila']:not(.is-walking) { position:relative; bottom:2%; }
+.library-people.is-joining .is-walking { position:relative; z-index:2; }
+.library-people.is-joining .is-walking img { transform:scaleX(-1); }
 .library-person[data-person='sara'] img { transform:scaleX(-1); }
 .library-person[data-person='sara'].is-walking img { transform:none; }
 .library-people.is-classroom { width:60%; left:22%; }
@@ -53,6 +63,7 @@
   .library-top { top:6px; left:10px; right:10px; }
   .library-top button { min-height:40px; font-size:12px; padding:6px 9px; }
   .library-art { top:12%; bottom:7%; left:1%; width:58%; }
+  .library-reading-table { height:33%; }
   .library-card { top:54px; right:2%; transform:none; width:39%; max-height:calc(100% - 115px); padding:8px 12px; border-radius:16px; }
   .library-card h1 { font-size:19px; margin:1px 0 4px; }
   .library-eyebrow, .library-speaker { font-size:12px; }
@@ -124,9 +135,10 @@
 /* Brief entrances use the drawn walking poses; seated listeners stay in place. */
 @media (prefers-reduced-motion:no-preference) {
   .library-people.is-arrival .is-walking { animation:library-person-arrives 1.25s ease-out both; }
-  .library-people.is-joining .is-walking { animation:library-person-arrives 1.25s ease-out both; }
+  .library-people.is-joining .is-walking { animation:library-visitor-arrives 1.25s ease-out both; }
   .library-person.is-distant { animation:library-teacher-arrives 1.25s ease-out both; }
   @keyframes library-person-arrives { from {opacity:0; transform:translateX(-22%)} to {opacity:1; transform:none} }
+  @keyframes library-visitor-arrives { from {opacity:0; transform:translateX(22%)} to {opacity:1; transform:none} }
   @keyframes library-teacher-arrives { from {opacity:0; transform:translateX(16%)} to {opacity:1; transform:none} }
 }
 @media (prefers-reduced-motion:no-preference) {

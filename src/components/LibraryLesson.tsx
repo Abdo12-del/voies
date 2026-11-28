@@ -14,7 +14,15 @@ function People({scene}:{scene:LibraryScene}) {
   const joined = !['arrival','seated'].includes(scene.phase);
   const teacher = ['walk','notice','teach'].includes(scene.phase);
   const teacherPose = scene.phase === 'walk' ? 'walking' : scene.phase === 'notice' ? 'notice' : scene.teacher ?? 'listen';
-  return <div className={`library-people${scene.phase === 'joining' ? ' is-joining' : ''}${scene.phase === 'arrival' ? ' is-arrival' : ''}`} aria-hidden="true">
+  return <div className={`library-people is-${scene.phase}`} aria-hidden="true">
+    {walking && <>
+      <img className="library-empty-chair is-maryam" src="/lesson-three/empty-chair.webp" alt="" />
+      <img className="library-empty-chair is-sara" src="/lesson-three/empty-chair.webp" alt="" />
+    </>}
+    {(!joined || scene.phase === 'joining') && <>
+      <img className="library-empty-chair is-laila" src="/lesson-three/empty-chair.webp" alt="" />
+      <img className="library-empty-chair is-friend" src="/lesson-three/empty-chair.webp" alt="" />
+    </>}
     <div className={`library-person is-child${walking ? ' is-walking' : ''}`} data-person="maryam"><img key={walking ? 'maryam-walking' : `maryam-seated-${scene.maryam ?? 'listen'}`} src={pose(walking ? 'maryam-walking' : `maryam-seated-${scene.maryam ?? 'listen'}`)} alt="" /></div>
     <div className={`library-person is-child${walking ? ' is-walking' : ''}`} data-person="sara"><img key={walking ? 'sara-walking' : `sara-seated-${scene.sara ?? 'listen'}`} src={pose(walking ? 'sara-walking' : `sara-seated-${scene.sara ?? 'listen'}`)} alt="" /></div>
     {joined ? <>
@@ -27,7 +35,7 @@ function People({scene}:{scene:LibraryScene}) {
   </div>;
 }
 
-const ENTRY_FRAMES = ['/lesson-three/entry/closed.webp','/lesson-three/entry/ajar.webp','/lesson-three/entry/open.webp','/lesson-three/library-background.webp'];
+const ENTRY_FRAMES = ['/lesson-three/entry/closed.webp','/lesson-three/entry/ajar.webp','/lesson-three/entry/open.webp','/lesson-three/library-background.webp','/lesson-three/reading-table.webp','/lesson-three/empty-chair.webp'];
 
 /** A fixed-camera sequence of still drawings; only the doors change. */
 function LibraryEntry({onFinish}:{onFinish:()=>void}) {
@@ -56,7 +64,12 @@ function LibraryEntry({onFinish}:{onFinish:()=>void}) {
     <div className="library-entry-frame is-closed" aria-hidden="true" />
     <div className="library-entry-frame is-ajar" aria-hidden="true" />
     <div className="library-entry-frame is-open" aria-hidden="true" />
-    <div className="library-entry-frame is-inside" aria-hidden="true" />
+    <div className="library-entry-frame is-inside" aria-hidden="true">
+      <div className="library-art"><div className="library-people">
+        {['maryam','sara','laila','friend'].map(name => <img key={name} className={`library-empty-chair is-${name}`} src="/lesson-three/empty-chair.webp" alt="" />)}
+        <img className="library-reading-table" src="/lesson-three/reading-table.webp" alt="" />
+      </div></div>
+    </div>
     <p className="library-entry-status" role="status">{status === 'loading' ? 'نجهّز الطريق إلى المكتبة...' : status === 'error' ? 'تعذّر تحميل الانتقال، يمكنك الدخول مباشرةً.' : 'هيا ندخل المكتبة...'}</p>
     <button className="library-entry-skip" ref={skip} type="button" onClick={onFinish}>تخطّي الانتقال <span aria-hidden="true">←</span></button>
   </main>;
@@ -79,7 +92,7 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   useEffect(() => {
     const poses = ['maryam-walking','maryam-seated-listen','maryam-seated-worried','maryam-seated-writing','sara-walking','sara-seated-listen','sara-seated-speaking','sara-seated-writing','laila-walking','laila-seated-listen','laila-seated-writing','laila-friend-walking','laila-friend-seated-listen','laila-friend-seated-writing','teacher-walking','teacher-notice','teacher-ask','teacher-listen','teacher-explain','teacher-notes'];
     for (const name of poses) {const image = new Image(); image.src = pose(name);}
-    const table = new Image(); table.src = '/lesson-three/reading-table.webp';
+    for (const path of ['/lesson-three/reading-table.webp','/lesson-three/empty-chair.webp']) { const furniture = new Image(); furniture.src = path; }
   }, []);
   useEffect(() => {
     const onKey = (event:KeyboardEvent) => {

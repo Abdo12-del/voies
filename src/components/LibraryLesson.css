@@ -18,11 +18,12 @@
 .library-standing-teacher { right:0; width:23%; height:72%; }
 .library-standing-teacher.is-distant { right:1%; bottom:9%; height:59%; }
 .library-standing-teacher img, .library-walker img { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 4px 4px #4c342f30); }
-.library-walker { z-index:1; width:15%; height:45%; }
-.library-walker.is-maryam { left:1%; }
-.library-walker.is-sara { left:12%; }
-.library-walker.is-laila { right:17%; bottom:13%; height:47%; }
-.library-walker.is-friend { right:3%; bottom:13%; height:47%; }
+/* Scale standing poses against the seating artwork's width, not viewport height. */
+.library-walker { z-index:1; width:21%; height:auto; aspect-ratio:688 / 1564; }
+.library-walker.is-maryam { left:0; }
+.library-walker.is-sara { left:16%; }
+.library-walker.is-laila { right:12%; bottom:13%; }
+.library-walker.is-friend { right:0; bottom:13%; }
 .library-walker.is-laila img, .library-walker.is-friend img { transform:scaleX(-1); }
 .library-card { position:absolute; z-index:2; right:3%; top:50%; transform:translateY(-50%); width:min(38%,540px); max-height:calc(100% - 160px); overflow:auto; padding:clamp(16px,2vw,28px); border:1px solid #e7cbb5; border-radius:24px; background:#fffbf5f7; box-shadow:0 12px 36px #5b423321; }
 .library-card h1 { margin:3px 0 10px; font-size:clamp(22px,2.1vw,32px); line-height:1.25; outline-offset:3px; }

@@ -168,12 +168,26 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
     await next.click();
     await expect(seating).toHaveAttribute('data-seating','empty');
     const initial=await seating.boundingBox();
+    // The illustrated seated figures are about 45% of the seating image width.
+    // Standing poses should be visibly taller, at the same scale on every screen.
+    for (const id of ['maryam','sara']) {
+      const walker=(await page.locator(`[data-person="${id}"]`).boundingBox())!;
+      expect(walker.height / initial!.width).toBeGreaterThan(.55);
+      expect(walker.height / initial!.width).toBeLessThan(.61);
+      expect(walker.x).toBeGreaterThanOrEqual(0);
+      expect(walker.x + walker.width).toBeLessThanOrEqual(viewport.width);
+    }
     await next.click(); await expect(seating).toHaveAttribute('data-seating','two-sara-speaking');
     await next.click(); await expect(seating).toHaveAttribute('data-seating','two');
     await next.click(); await next.click();
     await expect(seating).toHaveAttribute('data-seating','two');
     for (const id of ['laila','friend']) {
       await expect(page.locator(`[data-person="${id}"] img`)).toHaveCSS('transform','matrix(-1, 0, 0, 1, 0, 0)');
+      const walker=(await page.locator(`[data-person="${id}"]`).boundingBox())!;
+      expect(walker.height / initial!.width).toBeGreaterThan(.55);
+      expect(walker.height / initial!.width).toBeLessThan(.61);
+      expect(walker.x).toBeGreaterThanOrEqual(0);
+      expect(walker.x + walker.width).toBeLessThanOrEqual(viewport.width);
     }
     await next.click(); await expect(seating).toHaveAttribute('data-seating','group-concept');
     await next.click(); const distant=await page.locator('[data-person="teacher"]').boundingBox();

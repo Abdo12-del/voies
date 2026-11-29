@@ -5,7 +5,8 @@ import './SistersLesson.css';
 import './SchoolLesson.css';
 
 interface Props { id:number; mode:'learn' | 'review'; onBack:() => void; onPickSpeaker:() => void; onComplete:() => void; }
-const posePath = (pose:string) => pose === 'friend-greet' ? '/school-entry/friend.webp' : pose.startsWith('friend-') ? `/school-lesson/${pose}.webp` : `/sisters-story/solo/${pose}.webp`;
+// School-specific costumes are separate from the shared home/outdoor poses.
+const posePath = (pose:string) => `/school-uniform/hall/${pose}.webp`;
 // Short, readable visual prompts reinforce each step of Sara's explanation.
 const IDEA_CUES = {
   scattered: { caption:'أفكار متزاحمة', words:[['','اسمي'],['','مدرستي'],['','ما أحبّه']], description:'تظهر أفكار متزاحمة: اسمي، مدرستي، وما أحبّه.' },
@@ -108,10 +109,10 @@ export function SchoolLesson({ mode, onBack, onPickSpeaker, onComplete }:Props) 
   const friendFacingPartner = scene.speaker !== 'سارة' || (!visual && scene.address !== 'learner');
   const youngFacingPartner = scene.speaker !== 'الطفلة' || scene.address !== 'learner';
   const hallFriendPose = friendPose === 'friend-greet' ? 'greet' : friendPose === 'friend-ideas' ? 'ideas' : 'explain';
-  const friendImage = friendFacingPartner ? `/school-lesson/friend-hall-${hallFriendPose}.webp` : posePath(friendPose);
+  const friendImage = friendFacingPartner ? `/school-uniform/hall/friend-hall-${hallFriendPose}.webp` : posePath(friendPose);
   useEffect(() => { heading.current?.focus({preventScroll:true}); }, [index]);
   useEffect(() => {
-    for (const path of [...new Set(SCHOOL_STORY.map(item => posePath(item.pose))), ...['greet', 'explain', 'ideas'].map(pose => `/school-lesson/friend-hall-${pose}.webp`)]) { const img = new Image(); img.src = path; }
+    for (const path of [...new Set(SCHOOL_STORY.map(item => posePath(item.pose))), ...['greet', 'explain', 'ideas'].map(pose => `/school-uniform/hall/friend-hall-${pose}.webp`)]) { const img = new Image(); img.src = path; }
   }, []);
   useEffect(() => {
     const onKey = (event:KeyboardEvent) => {

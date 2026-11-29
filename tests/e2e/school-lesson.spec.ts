@@ -21,7 +21,7 @@ for (const {width,height} of [{width:1440,height:900}, {width:820,height:1180}, 
       await expect(active).toHaveCount(1);
       const facesPartner = !scene.visual && scene.address !== 'learner';
       const friendHallPose = scene.pose === 'friend-greet' ? 'greet' : scene.pose === 'friend-ideas' ? 'ideas' : 'explain';
-      const expectedImage = scene.speaker === 'سارة' && facesPartner ? `/school-lesson/friend-hall-${friendHallPose}.webp` : scene.pose === 'friend-greet' ? '/school-entry/friend.webp' : scene.pose.startsWith('friend-') ? `/school-lesson/${scene.pose}.webp` : `/sisters-story/solo/${scene.pose}.webp`;
+      const expectedImage = scene.speaker === 'سارة' && facesPartner ? `/school-uniform/hall/friend-hall-${friendHallPose}.webp` : `/school-uniform/hall/${scene.pose}.webp`;
       await expect(active).toHaveAttribute('src', expectedImage);
       await expect(page.locator('.school-figures.is-active')).toHaveAttribute('data-facing', facesPartner ? 'partner' : 'viewer');
       if (scene.speaker === 'الطفلة') await expect(active).toHaveCSS('transform', facesPartner ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none');
@@ -86,4 +86,20 @@ test('breathing, posture and a response to forgetting follow the concern', async
   await expect(page.getByRole('button', {name:/إنهاء الحصة/})).toHaveCount(0);
   await page.getByRole('button', {name:'العودة إلى رحلتي'}).click();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','2');
+});
+
+test('every school dialogue pose loads as a separate transparent uniform asset', async ({page}) => {
+  await page.goto('/#/map');
+  const poses = [...new Set(SCHOOL_STORY.map(scene => scene.pose)), 'friend-hall-greet', 'friend-hall-explain', 'friend-hall-ideas'];
+  const images = await page.evaluate(async (names) => Promise.all(names.map(async name => {
+    const image = new Image(); image.src = `/school-uniform/hall/${name}.webp`; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d')!; context.drawImage(image, 0, 0);
+    return {name, width:image.naturalWidth, height:image.naturalHeight, corner:context.getImageData(0, 0, 1, 1).data[3]};
+  })), poses);
+  for (const image of images) {
+    expect(image.width, image.name).toBeGreaterThan(0);
+    expect(image.height, image.name).toBe(1400);
+    expect(image.corner, image.name).toBe(0);
+  }
 });

@@ -32,7 +32,7 @@ for (const viewport of viewports) {
     await next.click();
     await expect(stage).toHaveAttribute('data-visual','inhale');
     await expect(page.locator('.school-breath-mark.is-current')).toContainText('شهيق');
-    await expect(page.locator('.school-figure-friend img')).toHaveAttribute('src','/school-lesson/friend-inhale.webp');
+    await expect(page.locator('.school-figure-friend img')).toHaveAttribute('src','/school-uniform/hall/friend-inhale.webp');
     await expect(page.locator('#school-turn-description')).toContainText('شهيق لطيف من الأنف');
     await expect(page.locator('.school-breath-mark.is-current b')).toHaveCSS('animation-name','none');
     await checkLayout();
@@ -40,7 +40,7 @@ for (const viewport of viewports) {
     await next.click();
     await expect(stage).toHaveAttribute('data-visual','exhale');
     await expect(page.locator('.school-breath-mark.is-current')).toContainText('زفير');
-    await expect(page.locator('.school-figure-friend img')).toHaveAttribute('src','/school-lesson/friend-exhale.webp');
+    await expect(page.locator('.school-figure-friend img')).toHaveAttribute('src','/school-uniform/hall/friend-exhale.webp');
     await checkLayout();
     await next.click();
     await expect(stage).toHaveAttribute('data-visual','breath-practice');
@@ -65,7 +65,7 @@ for (const viewport of viewports) {
       await expect(stage).toHaveAttribute('data-visual', visual);
       await expect(page.locator('.sisters-line p')).toHaveText(SCHOOL_STORY.find(scene => scene.id === id)!.text);
       await checkLayout();
-      if (id === 'ideas-fingers') await expect(page.locator('.school-figure-friend img')).toHaveAttribute('src','/school-lesson/friend-three.webp');
+      if (id === 'ideas-fingers') await expect(page.locator('.school-figure-friend img')).toHaveAttribute('src','/school-uniform/hall/friend-three.webp');
       if (id === 'ideas-ordered') {
         await expect(page.locator('.school-teaching-cue')).toContainText('فكرة في كل مرة');
         await expect(page.locator('#school-turn-description')).toContainText('البداية تحية واسمي');

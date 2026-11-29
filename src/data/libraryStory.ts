@@ -9,6 +9,7 @@ export interface LibraryScene {
   laila?: 'listen' | 'writing';
   friend?: 'listen' | 'writing';
   teacher?: 'ask' | 'listen' | 'explain' | 'notes';
+  question?: string;
   notes?: readonly string[];
   activity?: boolean;
   answerReview?: boolean;
@@ -27,13 +28,13 @@ export const LIBRARY_STORY: readonly LibraryScene[] = [
   {title:'الأستاذ يتجوّل',speaker:'الراوي',phase:'walk',maryam:'worried',text:'كان أستاذ المطالعة يتمشّى في المكتبة كعادته، فلاحظ الفتيات من بعيد.'},
   {title:'يلاحظ حيرتهن',speaker:'الراوي',phase:'notice',maryam:'worried',text:'توقّف الأستاذ واستمع إليهن، ثم اقترب ليساعدهن، وبقي واقفًا بجانبهن.'},
   {title:'طريقة الأسئلة',speaker:'الأستاذ',phase:'teach',teacher:'explain',text:'يمكن للأسئلة أن تساعدنا على إيجاد الأفكار. لنبدأ بسؤال واحد، ونكتب أو نرسم كلمات تذكّرنا بالإجابة.'},
-  {title:'ما هوايتك؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',text:'ما الهواية التي تحبينها؟ اختاري شيئًا تستمتعين به.'},
+  {title:'ما هوايتك؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ما الهواية التي تحبينها؟',text:'ما الهواية التي تحبينها؟ اختاري شيئًا تستمتعين به.'},
   {title:'أكتب هوايتي',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['الرسم'],text:'هوايتي الرسم. سأكتب كلمة «الرسم» حتى أتذكر فكرتي.'},
-  {title:'متى تمارسينها؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',notes:['الرسم'],text:'متى تحبين ممارستها؟ لا توجد إجابة واحدة صحيحة؛ اختاري ما يناسبك.'},
+  {title:'متى تمارسينها؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'متى تحبين ممارستها؟',notes:['الرسم'],text:'متى تحبين ممارستها؟ لا توجد إجابة واحدة صحيحة؛ اختاري ما يناسبك.'},
   {title:'أضيف وقتًا',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['الرسم','بعد المدرسة'],text:'أرسم بعد المدرسة. سأضيف: «بعد المدرسة».'},
-  {title:'ماذا تفعلين فيها؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',notes:['الرسم','بعد المدرسة'],text:'ماذا تفعلين عندما تمارسين هوايتك؟ اذكري تفصيلًا صغيرًا.'},
+  {title:'ماذا تفعلين فيها؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ماذا تفعلين عندما تمارسين هوايتك؟',notes:['الرسم','بعد المدرسة'],text:'ماذا تفعلين عندما تمارسين هوايتك؟ اذكري تفصيلًا صغيرًا.'},
   {title:'تفصيل عن الرسم',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['الرسم','بعد المدرسة','أرسم الطبيعة'],text:'أحب أن أرسم الأشجار والزهور. سأكتب: «أرسم الطبيعة».'},
-  {title:'لماذا تحبينها؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',notes:['الرسم','بعد المدرسة','أرسم الطبيعة'],text:'لماذا تحبين هذه الهواية، أو كيف تشعرين عندما تمارسينها؟'},
+  {title:'لماذا تحبينها؟',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'لماذا تحبين هذه الهواية، أو كيف تشعرين؟',notes:['الرسم','بعد المدرسة','أرسم الطبيعة'],text:'لماذا تحبين هذه الهواية، أو كيف تشعرين عندما تمارسينها؟'},
   {title:'أضيف شعوري',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['الرسم','بعد المدرسة','أرسم الطبيعة','أشعر بالسعادة'],text:'أحب الرسم لأنه يجعلني سعيدة. الآن لديّ أفكار أكثر!'},
   {title:'لكلّ واحدة أفكارها',speaker:'سارة',phase:'teach',teacher:'listen',sara:'writing',laila:'writing',friend:'writing',text:'سأجيب عن الأسئلة بكلماتي عن هوايتي. وليلى وزميلتها تكتبان إجاباتهما أيضًا.'},
   {title:'أرتّب وأتحدث',speaker:'الأستاذ',phase:'teach',teacher:'notes',notes:['الرسم','بعد المدرسة','أرسم الطبيعة','أشعر بالسعادة'],text:'ابدئي باسم الهواية، ثم اختاري تفاصيل عنها، واختمي بما تحبينه فيها. لا تحتاجين إلى حفظ الكلمات حرفيًا.'},

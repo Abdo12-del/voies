@@ -29,7 +29,21 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       if (!scene.activity || viewport.height > viewport.width) expect(layout.readable).toBe(true);
       const images=page.locator('.library-seating, .library-walker img, .library-standing-teacher img, .library-class-teacher');
       for (const image of await images.all()) await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-      if ([0,1,3,5,7,8,9,10,13,18,19,21,LIBRARY_STORY.length-1].includes(i)) await page.screenshot({path:`artifacts/library-review/${viewport.width}-${i}.png`});
+      if (scene.question || scene.activity) {
+        await expect(page.locator('.library-stage')).toHaveClass(/is-thought/);
+        await expect(page.locator('.library-stage')).toHaveCSS('background-image','none');
+        await expect(page.locator('.library-seating')).toHaveCount(0);
+        const words=page.locator('.library-thought-words');
+        if (scene.question) await expect(page.locator('.library-thought-question')).toHaveText(scene.question);
+        else await expect(page.locator('.library-thought-list li')).toHaveCount(4);
+        const bounds=await words.boundingBox(), card=await page.locator('.library-card').boundingBox();
+        expect(bounds!.x).toBeGreaterThanOrEqual(0); expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(viewport.width);
+        expect(bounds!.y).toBeGreaterThanOrEqual(0); expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(viewport.height);
+        expect(bounds!.y+bounds!.height<=card!.y || bounds!.x+bounds!.width<=card!.x || bounds!.x>=card!.x+card!.width).toBe(true);
+        const size=await page.locator(scene.question ? '.library-thought-question' : '.library-thought-list').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+        expect(size).toBeGreaterThanOrEqual(scene.question ? 24 : 16);
+      } else await expect(page.locator('.library-stage')).not.toHaveClass(/is-thought/);
+      if ([0,1,3,5,7,8,9,10,12,13,14,16,18,19,21,LIBRARY_STORY.length-1].includes(i)) await page.screenshot({path:`artifacts/library-review/${viewport.width}-${i}.png`});
       if ((i===9 || scene.activity) && (viewport.width===1440 || viewport.width===390)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
       if (i<LIBRARY_STORY.length-1) await next.click();
     }
@@ -54,7 +68,9 @@ test('story introduces seated pupils before the teacher and keeps him standing',
   await next.click();
   await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-walking/);
   await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-near\/notice/);
+  await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','teacher-listening');
   await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-near\/explain/);
+  await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','teacher-listening');
   for (let i=10;i<LIBRARY_STORY.length;i++) {
     await next.click();
     await expect(page.locator('[data-person="teacher"] img')).not.toHaveAttribute('src',/seated/);
@@ -88,7 +104,7 @@ test('review does not advance progress',async ({page}) => {
 
 test('seating artwork keeps the same canvas and transparent chair gaps',async ({page}) => {
   await seedClassroom(page,2); await page.goto('/#/lesson/3');
-  const result=await page.evaluate(async () => Promise.all(['empty','two','two-sara-speaking','group-concept','maryam-writing','writing'].map(async name => {
+  const result=await page.evaluate(async () => Promise.all(['empty','two','two-sara-speaking','group-concept','maryam-writing','writing','teacher-listening','teacher-maryam-writing'].map(async name => {
     const image=new Image(); image.src=`/lesson-three/seating/${name}.webp`; await image.decode();
     const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
     const ctx=canvas.getContext('2d')!;ctx.drawImage(image,0,0);
@@ -197,7 +213,7 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
     expect(nearby!.x + nearby!.width / 2).toBeLessThan(distant!.x + distant!.width / 2);
     await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-near\/explain/);
     expect(await seating.boundingBox()).toEqual(initial);
-    await next.click(); await next.click(); await expect(seating).toHaveAttribute('data-seating','maryam-writing');
+    await next.click(); await next.click(); await expect(seating).toHaveAttribute('data-seating','teacher-maryam-writing');
     for (let i=0;i<7;i++) await next.click();
     await expect(seating).toHaveAttribute('data-seating','writing');
     expect(await seating.boundingBox()).toEqual(initial);

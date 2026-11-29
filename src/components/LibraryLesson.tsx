@@ -15,8 +15,9 @@ function People({scene}:{scene:LibraryScene}) {
   const teacherPose = scene.phase === 'walk' ? 'walking' : scene.phase === 'notice' ? 'notice' : scene.teacher ?? 'listen';
   // One illustration per moment keeps the table and all four chairs in the
   // same perspective, rather than layering incompatible seated poses over it.
+  const facingTeacher = scene.phase === 'notice' || scene.phase === 'teach';
   const seating = arrival ? 'empty' : ['seated','joining'].includes(scene.phase) ? (scene.sara === 'speaking' ? 'two-sara-speaking' : 'two')
-    : scene.sara === 'writing' ? 'writing' : scene.maryam === 'writing' ? 'maryam-writing' : 'group-concept';
+    : scene.sara === 'writing' ? 'writing' : scene.maryam === 'writing' ? (facingTeacher ? 'teacher-maryam-writing' : 'maryam-writing') : facingTeacher ? 'teacher-listening' : 'group-concept';
   return <div className={`library-people is-${scene.phase}`} aria-hidden="true">
     <img className="library-seating" data-seating={seating} src={`/lesson-three/seating/${seating}.webp`} alt="" />
     {arrival && <>
@@ -77,6 +78,7 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const gesture = useRef<{x:number;y:number}|null>(null);
   const scene = LIBRARY_STORY[index];
+  const thoughtScene = Boolean(scene.question || scene.activity);
   const finishEntry = useCallback(() => {setEntering(false);setIndex(1);}, []);
   const goTo = useCallback((next:number) => {
     if (entering) return;
@@ -87,7 +89,7 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   useEffect(() => {
     const poses = ['maryam-walking','maryam-seated-listen','maryam-seated-worried','maryam-seated-writing','sara-walking','sara-seated-listen','sara-seated-speaking','sara-seated-writing','laila-walking','laila-seated-listen','laila-seated-writing','laila-friend-walking','laila-friend-seated-listen','laila-friend-seated-writing','teacher-walking','teacher-notice','teacher-ask','teacher-listen','teacher-explain','teacher-notes'];
     for (const name of poses) {const image = new Image(); image.src = pose(name);}
-    for (const name of ['empty','two','two-sara-speaking','group-concept','maryam-writing','writing']) { const seating = new Image(); seating.src = `/lesson-three/seating/${name}.webp`; }
+    for (const name of ['empty','two','two-sara-speaking','group-concept','maryam-writing','writing','teacher-listening','teacher-maryam-writing']) { const seating = new Image(); seating.src = `/lesson-three/seating/${name}.webp`; }
     for (const name of ['notice','listen','ask','explain','notes']) { const teacher = new Image(); teacher.src = `/lesson-three/teacher-near/${name}.webp`; }
   }, []);
   useEffect(() => {
@@ -107,12 +109,18 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       {mode === 'review' && <span>وضع المراجعة</span>}
       <button type="button" onClick={onPickSpeaker}><Icon name="wheel" size={18} /> مَن يتحدث؟</button>
     </div>
-    <section className={`library-stage${scene.phase === 'classroom' ? ' is-classroom' : ''}`} aria-label={`المشهد ${index+1} من ${LIBRARY_STORY.length}: ${scene.title}`}
+    <section className={`library-stage${scene.phase === 'classroom' ? ' is-classroom' : ''}${thoughtScene ? ' is-thought' : ''}`} aria-label={`المشهد ${index+1} من ${LIBRARY_STORY.length}: ${scene.title}`}
       onTouchStart={event => {const p=event.changedTouches[0]; gesture.current={x:p.clientX,y:p.clientY};}}
       onTouchEnd={event => {const p=event.changedTouches[0], start=gesture.current; gesture.current=null; if (start && !(event.target as HTMLElement).closest('input,textarea,button') && Math.abs(p.clientX-start.x)>=48 && Math.abs(p.clientX-start.x)>Math.abs(p.clientY-start.y)*1.2) goTo(index+(p.clientX<start.x ? 1 : -1));}}
       onTouchCancel={() => {gesture.current=null;}}>
       {scene.phase === 'classroom' ? <div className="library-classroom-scene" aria-hidden="true">
         <img className="library-class-teacher" src={pose('teacher-classroom')} alt="" />
+      </div> : thoughtScene ? <div className={`library-thought${scene.activity ? ' has-questions' : ''}`}>
+        <div className="library-standing-teacher library-thought-teacher" data-person="teacher" aria-hidden="true"><img src="/lesson-three/teacher-near/ask.webp" alt="" /></div>
+        <div className="library-thought-words" aria-label={scene.activity ? 'أسئلة عن الهواية' : 'سؤال الأستاذ'}>
+          <span className="library-thought-label">✦ نفكّر في الأسئلة</span>
+          {scene.question ? <p className="library-thought-question">{scene.question}</p> : <ul className="library-thought-list">{QUESTIONS.map(question => <li key={question}>{question}</li>)}</ul>}
+        </div>
       </div> : <div className="library-art"><People scene={scene} /></div>}
       <article className={`library-card${scene.activity ? ' has-activity' : ''}`}>
         <p className="library-eyebrow">✦ الحصة الثالثة · {scene.phase === 'classroom' ? 'القسم' : 'المكتبة'}</p>

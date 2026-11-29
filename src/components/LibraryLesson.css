@@ -132,3 +132,42 @@
   .library-standing-teacher img { animation:library-pose-in .28s ease-out both; }
   @keyframes library-pose-in { from {opacity:0} to {opacity:1} }
 }
+
+/* A calm, single-colour thought space makes each question the focus. */
+.library-stage.is-thought { background:#e1d4e9; }
+.library-thought { position:absolute; left:1%; top:8%; bottom:12%; width:59%; direction:rtl; }
+.library-thought .library-thought-teacher { left:3%; right:auto; bottom:0; width:21%; }
+.library-thought-teacher img { transform:scaleX(-1); }
+.library-thought-words { position:absolute; top:17%; right:3%; width:72%; color:#40304b; }
+.library-thought-label { display:block; color:#6f4b71; font-size:clamp(15px,1.5vw,21px); font-weight:700; }
+.library-thought-question { margin:16px 0 0; font-size:clamp(35px,4vw,62px); line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
+.library-thought-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 24px; margin:22px 0 0; padding:0; list-style:none; font-size:clamp(25px,2.5vw,38px); line-height:1.4; font-weight:700; }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-stage.is-thought { background:#e1d4e9; }
+  .library-thought { left:2%; top:70px; bottom:46%; width:96%; }
+  .library-thought .library-thought-teacher { left:1%; width:22%; }
+  .library-thought-words { top:8%; right:2%; width:72%; }
+  .library-thought-label { font-size:14px; }
+  .library-thought-question { margin-top:10px; font-size:clamp(27px,8vw,42px); line-height:1.35; }
+  .library-thought.has-questions { bottom:51%; }
+  .library-thought-list { margin-top:9px; gap:10px 12px; font-size:clamp(17px,4.7vw,23px); line-height:1.35; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .library-thought { top:57px; bottom:47%; }
+  .library-thought.has-questions { bottom:56%; }
+  .library-thought-words { top:2%; }
+  .library-thought-question { font-size:clamp(24px,7.8vw,31px); }
+  .library-thought-list { font-size:16px; gap:5px 8px; line-height:1.2; }
+  .library-thought-label { font-size:12px; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .library-thought { top:54px; bottom:8%; width:58%; }
+  .library-thought-words { top:5%; }
+  .library-thought-question { font-size:clamp(25px,4vw,36px); margin-top:5px; }
+  .library-thought-list { font-size:clamp(18px,2.6vw,25px); gap:8px 12px; margin-top:6px; }
+  .library-thought-label { font-size:13px; }
+}
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-thought.has-questions .library-thought-teacher { display:none; }
+  .library-thought.has-questions .library-thought-words { right:3%; width:94%; }
+}

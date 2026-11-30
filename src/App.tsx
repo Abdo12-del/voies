@@ -10,6 +10,7 @@ import { LessonView } from "./components/LessonView";
 import { SistersLesson } from "./components/SistersLesson";
 import { SchoolLesson } from "./components/SchoolLesson";
 import { LibraryLesson } from "./components/LibraryLesson";
+import { TheatreLesson } from "./components/TheatreLesson";
 import { StationSheet, type SheetTarget } from "./components/StationSheet";
 import { SpeakerWheel } from "./components/SpeakerWheel";
 import { TeacherPanel } from "./components/TeacherPanel";
@@ -332,7 +333,7 @@ export default function App() {
     statusOf(route.id, progress.completed) !== "locked"
       ? route
       : null;
-  const LessonComponent = lesson?.id === 1 ? SistersLesson : lesson?.id === 2 ? SchoolLesson : lesson?.id === 3 ? LibraryLesson : LessonView;
+  const LessonComponent = lesson?.id === 1 ? SistersLesson : lesson?.id === 2 ? SchoolLesson : lesson?.id === 3 ? LibraryLesson : lesson?.id === 4 ? TheatreLesson : LessonView;
   return (
     <>
       {route.name === "welcome" ? (

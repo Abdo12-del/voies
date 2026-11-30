@@ -1,0 +1,33 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { seedClassroom } from './classroom-fixture';
+import { THEATRE_STORY } from '../../src/data/theatreStory';
+
+for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
+  test(`the teacher can present every theatre scene at ${viewport.width}x${viewport.height}`,async ({page})=>{
+    await page.setViewportSize(viewport); await seedClassroom(page,3); await page.goto('/#/lesson/4');
+    for(const [i,scene] of THEATRE_STORY.entries()) {
+      await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
+      await expect(page.locator('.theatre-dialogue')).toHaveText(scene.text);
+      await expect(page.locator('.theatre-stage input, .theatre-stage textarea')).toHaveCount(0);
+      for(const img of await page.locator('.theatre-stage img').all()) await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      const layout=await page.evaluate(()=>{const c=document.querySelector('.theatre-card')!.getBoundingClientRect(),n=document.querySelector('.theatre-nav')!.getBoundingClientRect(),t=document.querySelector('.library-top')!.getBoundingClientRect();return {fits:c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight, clearNav:c.bottom<=n.top||c.right<=n.left||c.left>=n.right,clearTop:c.top>=t.bottom||c.right<=t.left||c.left>=t.right};});
+      expect(layout.fits).toBe(true);expect(layout.clearNav).toBe(true);expect(layout.clearTop).toBe(true);
+      if ([2,4,5,7,15].includes(i)) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});
+      if(i===7 && [1440,390].includes(viewport.width)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+      if(i<THEATRE_STORY.length-1) await page.getByRole('button',{name:'التالي',exact:true}).click();
+    }
+    await page.getByRole('button',{name:'إنهاء الحصة'}).click();
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','4');
+  });
+}
+
+test('review does not change progress and keyboard navigation works',async ({page})=>{
+  await seedClassroom(page,4); await page.goto('/#/lesson/4?mode=review');
+  await expect(page.getByText('وضع المراجعة')).toBeVisible();
+  await page.keyboard.press('ArrowLeft'); await expect(page.getByRole('heading',{name:'نقرأ ونستمع'})).toBeFocused();
+  await page.keyboard.press('End'); await expect(page.getByRole('heading',{name:'صوتي يعبّر'})).toBeFocused();
+  await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toHaveCount(0);
+  await page.locator('.theatre-finish').click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','4');
+});

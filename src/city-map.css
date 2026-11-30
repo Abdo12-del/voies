@@ -22,6 +22,7 @@
 .city-stop.is-current .city-stop-button { background:#ad4e52; border-color:#fff4ce; box-shadow:0 3px 0 #743138, 0 0 0 6px #ffdb7fbe, 0 7px 14px #432a3273; }
 .city-stop.is-completed .city-stop-button { background:#468a68; box-shadow:0 3px 0 #2a6146, 0 5px 10px #352b3066; }
 .city-stop-button:hover { transform:translateY(-3px); }
+.city-landmark-label { position:absolute; white-space:nowrap; top:calc(100% + 6px); left:50%; transform:translateX(-50%); padding:3px 9px; border-radius:9px; background:#fff9e9; color:#6c303b; border:1px solid #e6c17e; box-shadow:0 2px 5px #46333333; font-size:13px; font-weight:700; direction:rtl; pointer-events:none; }
 .city-stop-here { position:absolute; white-space:nowrap; bottom:58px; left:50%; transform:translateX(-50%); background:#fff9e9; color:#6c303b; padding:4px 11px; border-radius:10px; border:1px solid #e6c17e; box-shadow:0 3px 8px #46333333; font-size:13px; font-weight:700; direction:rtl; }
 /* Keep the school label clear of the home-to-school dots. */
 .city-stop[data-station="2"] .city-stop-here { left:calc(50% + 55px); }
@@ -93,3 +94,6 @@
 .city-zoom output { font-size:12px; font-weight:700; direction:ltr; }
 @media (max-width:640px) { .city-zoom { left:10px; } .city-zoom button { width:40px; height:44px; } }
 @media (max-height:550px) { .city-zoom { left:10px; flex-direction:row; top:82px; transform:none; } .city-zoom button { width:44px; height:40px; } }
+
+/* Keep the theatre unobscured when it is the current destination. */
+.city-shell.is-theatre-current .city-intro { display:none; }

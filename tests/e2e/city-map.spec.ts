@@ -192,3 +192,46 @@ test('the third stop is the library and leads from the map into its room', async
   await expect(page.locator('.library-stage')).toHaveCSS('background-image', /library-background\.webp/);
   await expect(page.locator('[data-person="maryam"] img')).toHaveAttribute('src', /walking/);
 });
+
+for (const viewport of [{width:1440,height:900}, {width:390,height:844}]) {
+  test(`the fourth stop is the theatre at ${viewport.width}x${viewport.height}`, async ({page}) => {
+    await page.setViewportSize(viewport);
+    await seedClassroom(page, 3);
+    await page.goto('/#/map');
+    const stop=page.locator('[data-station-button="4"]');
+    await expect(stop).toHaveAccessibleName(/المسرح/);
+    await expect(page.locator('.city-current-copy')).toContainText('المسرح');
+    await expect(page.locator('[data-station="4"] .city-landmark-label')).toHaveText('المسرح');
+    const geometry=await page.evaluate(()=>{
+      const world=document.querySelector('.city-world')!.getBoundingClientRect();
+      const marker=document.querySelector('[data-station="4"]')!.getBoundingClientRect();
+      return {x:(marker.x+marker.width/2-world.x)/world.width,y:(marker.y+marker.height/2-world.y)/world.height};
+    });
+    expect(geometry.x).toBeCloseTo(1350/1584,3);
+    expect(geometry.y).toBeCloseTo(350/672,3);
+    expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+    await page.screenshot({path:`artifacts/theatre-review/map-${viewport.width}.png`});
+    await stop.click(); await expect(page.locator('.current-start')).toBeFocused();
+    await page.locator('.current-start').click();
+    await expect(page).toHaveURL(/#\/lesson\/4/);
+    await expect(page.getByRole('heading',{name:'أفكارنا جاهزة'})).toBeFocused();
+    for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'زيارة المسرح'})).toBeFocused();
+    await expect(page.locator('.theatre-stage')).toHaveCSS('background-image',/theatre-exterior\.webp/);
+  });
+}
+
+test('theatre remains locked before lesson four and can be reviewed after completion', async ({page}) => {
+  await seedClassroom(page, 2);
+  await page.goto('/#/map');
+  const stop=page.getByRole('button',{name:/الحصة 4، المسرح، مغلقة/});
+  await stop.click();
+  await expect(page.getByRole('dialog')).toContainText('لم تُفتح بعد');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => localStorage.setItem('voies.classroom-progress.v1', JSON.stringify({version:1,completed:4,pendingCelebration:null})));
+  await page.reload();
+  await page.getByRole('button',{name:/الحصة 4، المسرح، مكتملة/}).click();
+  await page.getByRole('button',{name:'مراجعة الحصة'}).click();
+  await expect(page).toHaveURL(/#\/lesson\/4\?mode=review/);
+  await expect(page.getByText('وضع المراجعة')).toBeVisible();
+});

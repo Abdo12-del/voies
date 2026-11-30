@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { SESSIONS, type LevelId } from "../data/sessions";
-import { CITY_MILESTONES, CITY_ROUTE, HOME_TO_SCHOOL_DOTS } from "../lib/cityRoute";
+import { CITY_MILESTONES, CITY_ROUTE, HOME_TO_SCHOOL_DOTS, LIBRARY_TO_THEATRE } from "../lib/cityRoute";
 import { currentSessionId, isLevelComplete, statusOf, type ProgressState } from "../lib/progress";
 import { Icon } from "./icons";
 
@@ -128,25 +128,28 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   return (
-    <main className="city-shell" aria-label="مدينة المتحدث الصغير">
+    <main className={`city-shell${currentId === 4 ? " is-theatre-current" : ""}`} aria-label="مدينة المتحدث الصغير">
       <div className="map-viewport city-viewport" ref={viewport} tabIndex={0} role="region" aria-label="خريطة المدينة، اسحب للاستكشاف" onKeyDown={handleKey} onScroll={onScroll} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
         <div className="city-canvas" style={{ width: `max(100%, ${WIDTH * zoom}px)`, height: `max(100%, ${HEIGHT * zoom}px)` }}>
         <div ref={world} className="city-world" style={{ width: WIDTH * zoom, height: HEIGHT * zoom }}>
           <img src="/city/city-map.webp" alt="" draggable={false} className="city-art" />
           <svg className="city-route" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-            {/* The first journey has only unnumbered dots. Later locations remain provisional. */}
+            {/* Later locations remain provisional; do not draw a misleading return trip from the theatre. */}
             <g className={`city-home-school${progress.completed >= 1 && progress.pendingUnlock !== 2 ? " is-complete" : ""}${unlockingId === 2 ? " is-animating" : ""}`}>
               {HOME_TO_SCHOOL_DOTS.map(([x, y], index) => <circle key={index} className="city-travel-dot" cx={x * WIDTH / 100} cy={y * HEIGHT / 100} r="4.5" style={{ "--dot-index": index } as CSSProperties} />)}
             </g>
-            <polyline className="city-route-outline" points={CITY_ROUTE.slice(2).map(point).join(" ")} />
-            <polyline className="city-route-dashes" points={CITY_ROUTE.slice(2).map(point).join(" ")} />
-            {progress.completed >= 3 && <polyline className="city-route-complete" points={CITY_ROUTE.slice(2, Math.min(32, progress.completed + 1)).map(point).join(" ")} />}
+            <polyline className="city-route-outline" points={LIBRARY_TO_THEATRE.map(point).join(" ")} />
+            <polyline className="city-route-dashes" points={LIBRARY_TO_THEATRE.map(point).join(" ")} />
+            <polyline className="city-route-outline" points={CITY_ROUTE.slice(4).map(point).join(" ")} />
+            <polyline className="city-route-dashes" points={CITY_ROUTE.slice(4).map(point).join(" ")} />
+            {progress.completed >= 5 && <polyline className="city-route-complete" points={CITY_ROUTE.slice(4, Math.min(32, progress.completed + 1)).map(point).join(" ")} />}
           </svg>
           {SESSIONS.map((session, index) => {
             const status = statusOf(session.id, progress.completed);
             return <div key={session.id} className={`city-stop station is-${status} ${unlockingId === session.id ? "is-unlocking" : ""} ${justCompletedId === session.id ? "is-just-completed" : ""}`} data-station={session.id} style={{ left: `${CITY_ROUTE[index][0]}%`, top: `${CITY_ROUTE[index][1]}%` }}>
               {status === "current" && <span className="city-stop-here">محطتك هنا</span>}
-              <button type="button" className="city-stop-button" data-station-button={session.id} onClick={() => onOpenStation(session.id)} aria-label={`الحصة ${session.id}${session.id === 1 ? "، المنزل" : session.id === 2 ? "، المدرسة" : session.id === 3 ? "، المكتبة" : ""}، ${status === "current" ? "متاحة الآن" : status === "completed" ? "مكتملة" : "مغلقة"}: ${session.title}`} aria-current={status === "current" ? "step" : undefined}>
+              {session.id === 4 && <span className="city-landmark-label" aria-hidden="true">المسرح</span>}
+              <button type="button" className="city-stop-button" data-station-button={session.id} onClick={() => onOpenStation(session.id)} aria-label={`الحصة ${session.id}${session.id === 1 ? "، المنزل" : session.id === 2 ? "، المدرسة" : session.id === 3 ? "، المكتبة" : session.id === 4 ? "، المسرح" : ""}، ${status === "current" ? "متاحة الآن" : status === "completed" ? "مكتملة" : "مغلقة"}: ${session.title}`} aria-current={status === "current" ? "step" : undefined}>
                 {status === "completed" ? <Icon name="check" size={21} /> : <span>{session.id}</span>}
               </button>
             </div>;
@@ -166,7 +169,7 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
       <div className="city-intro" dir="rtl"><span>✦ مدينة المتحدث الصغير</span><strong>كل خطوة، حكاية جديدة</strong><small>اسحب الخريطة لتستكشف المدينة · المسار وباقي مواقع الحصص تجريبية</small></div>
       {current ? <section className="city-current current-card" dir="rtl" aria-labelledby="current-station-title">
         <div className="city-current-icon"><Icon name={current.icon} size={25} /></div>
-        <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>
+        <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : current.id === 4 ? " · المسرح" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>
         <button type="button" className="city-start current-start" onClick={() => onStart(current.id)} disabled={!!unlockingId}><Icon name="play" size={17} /> ابدأ الحصة</button>
       </section> : <div className="city-current city-finished" dir="rtl">✦ أكملت رحلتك في المدينة!</div>}
     </main>

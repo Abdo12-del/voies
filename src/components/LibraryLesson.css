@@ -171,3 +171,35 @@
   .library-thought.has-questions .library-thought-teacher { display:none; }
   .library-thought.has-questions .library-thought-words { right:3%; width:94%; }
 }
+
+/* Align the prompt with the dialogue instead of leaving it stranded at the top. */
+.library-thought-words { top:50%; right:4%; width:70%; transform:translateY(-50%); text-align:center; }
+.library-thought-question { margin-top:14px; text-wrap:balance; }
+.library-thought-list { text-align:right; }
+.library-thought .library-thought-teacher { left:3%; bottom:7%; width:20%; }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-thought { top:70px; bottom:46%; }
+  .library-thought-words { top:50%; right:2%; width:72%; }
+  .library-thought .library-thought-teacher { left:1%; bottom:5%; width:22%; }
+  .library-thought.has-questions .library-thought-words { right:3%; width:94%; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .library-thought { top:57px; bottom:47%; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .library-thought { top:54px; bottom:8%; }
+  .library-thought-words { top:50%; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  /* The optional writing form is tall on short screens; keep its prompt above it. */
+  .library-thought.has-questions .library-thought-words { top:0; transform:none; }
+}
+
+/* A question has the whole thought space to itself, without a dialogue card. */
+.library-thought.is-single-question { left:0; top:65px; bottom:82px; width:100%; }
+.library-thought.is-single-question .library-thought-words { top:50%; left:50%; right:auto; width:min(60%,900px); transform:translate(-50%,-50%); }
+.library-thought.is-single-question .library-thought-teacher { left:4%; bottom:4%; width:clamp(92px,13vw,190px); }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-thought.is-single-question .library-thought-words { top:42%; width:88%; }
+  .library-thought.is-single-question .library-thought-teacher { left:4%; bottom:2%; width:clamp(70px,20vw,130px); }
+}

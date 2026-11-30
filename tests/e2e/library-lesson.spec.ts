@@ -19,6 +19,8 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
     const next=page.getByRole('button',{name:'التالي',exact:true});
     for (const [i,scene] of LIBRARY_STORY.entries()) {
       await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
+      if (scene.question) await expect(page.locator('.library-card')).toHaveCount(0);
+      else {
       await expect(page.locator('.library-dialogue')).toHaveText(scene.text);
       const layout = await page.evaluate(() => {
         const card=document.querySelector<HTMLElement>('.library-card')!, nav=document.querySelector('.library-nav')!, top=document.querySelector('.library-top')!;
@@ -27,6 +29,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       });
       expect(layout.fits).toBe(true); expect(layout.clearNav).toBe(true); expect(layout.clearTop).toBe(true);
       if (!scene.activity || viewport.height > viewport.width) expect(layout.readable).toBe(true);
+      }
       const images=page.locator('.library-seating, .library-walker img, .library-standing-teacher img, .library-class-teacher');
       for (const image of await images.all()) await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       if (scene.question || scene.activity) {
@@ -36,10 +39,15 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
         const words=page.locator('.library-thought-words');
         if (scene.question) await expect(page.locator('.library-thought-question')).toHaveText(scene.question);
         else await expect(page.locator('.library-thought-list li')).toHaveCount(4);
-        const bounds=await words.boundingBox(), card=await page.locator('.library-card').boundingBox();
+        const bounds=await words.boundingBox(), card=scene.question ? null : await page.locator('.library-card').boundingBox();
         expect(bounds!.x).toBeGreaterThanOrEqual(0); expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(viewport.width);
         expect(bounds!.y).toBeGreaterThanOrEqual(0); expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(viewport.height);
-        expect(bounds!.y+bounds!.height<=card!.y || bounds!.x+bounds!.width<=card!.x || bounds!.x>=card!.x+card!.width).toBe(true);
+        if (card) expect(bounds!.y+bounds!.height<=card.y || bounds!.x+bounds!.width<=card.x || bounds!.x>=card.x+card.width).toBe(true);
+        if (scene.question) {
+          expect(bounds!.x + bounds!.width / 2).toBeCloseTo(viewport.width / 2, 0);
+          const teacher = (await page.locator('.library-thought-teacher').boundingBox())!;
+          expect(bounds!.x >= teacher.x + teacher.width || bounds!.x + bounds!.width <= teacher.x || bounds!.y >= teacher.y + teacher.height || bounds!.y + bounds!.height <= teacher.y).toBe(true);
+        }
         const size=await page.locator(scene.question ? '.library-thought-question' : '.library-thought-list').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
         expect(size).toBeGreaterThanOrEqual(scene.question ? 24 : 16);
       } else await expect(page.locator('.library-stage')).not.toHaveClass(/is-thought/);

@@ -115,14 +115,15 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       onTouchCancel={() => {gesture.current=null;}}>
       {scene.phase === 'classroom' ? <div className="library-classroom-scene" aria-hidden="true">
         <img className="library-class-teacher" src={pose('teacher-classroom')} alt="" />
-      </div> : thoughtScene ? <div className={`library-thought${scene.activity ? ' has-questions' : ''}`}>
+      </div> : thoughtScene ? <div className={`library-thought${scene.activity ? ' has-questions' : ''}${scene.question ? ' is-single-question' : ''}`}>
+        {scene.question && <h1 ref={heading} tabIndex={-1} className="sr-only">{scene.title}</h1>}
         <div className="library-standing-teacher library-thought-teacher" data-person="teacher" aria-hidden="true"><img src="/lesson-three/teacher-near/ask.webp" alt="" /></div>
         <div className="library-thought-words" aria-label={scene.activity ? 'أسئلة عن الهواية' : 'سؤال الأستاذ'}>
           <span className="library-thought-label">✦ نفكّر في الأسئلة</span>
           {scene.question ? <p className="library-thought-question">{scene.question}</p> : <ul className="library-thought-list">{QUESTIONS.map(question => <li key={question}>{question}</li>)}</ul>}
         </div>
       </div> : <div className="library-art"><People scene={scene} /></div>}
-      <article className={`library-card${scene.activity ? ' has-activity' : ''}`}>
+      {!scene.question && <article className={`library-card${scene.activity ? ' has-activity' : ''}`}>
         <p className="library-eyebrow">✦ الحصة الثالثة · {scene.phase === 'classroom' ? 'القسم' : 'المكتبة'}</p>
         <h1 ref={heading} tabIndex={-1}>{scene.title}</h1>
         <span className="library-speaker">{scene.speaker}</span>
@@ -134,7 +135,7 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
         </div>}
         {scene.answerReview && answers.some(answer => answer.trim()) && <section className="library-answer-review" aria-label="كلماتك عن هوايتك">{answers.map((answer,i) => answer.trim() && <p key={QUESTIONS[i]}><strong>{QUESTIONS[i]}</strong> {answer}</p>)}</section>}
         {scene.finale && <>{mode === 'review' ? <><p className="library-review-note">هذه مراجعة ولا تغيّر تقدّم الرحلة.</p><button type="button" className="library-finish" onClick={onBack}>العودة إلى رحلتي</button></> : <button type="button" className="library-finish" onClick={onComplete}>إنهاء الحصة ✓</button>}</>}
-      </article>
+      </article>}
     </section>
     <nav className="library-nav" aria-label="التنقّل بين مشاهد الحصة">
       <button type="button" disabled={index===0} onClick={() => goTo(index-1)}><Icon name="chevron-right" size={18}/> السابق</button>

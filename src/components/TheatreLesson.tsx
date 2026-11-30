@@ -6,12 +6,63 @@ import './TheatreLesson.css';
 
 interface Props { id:number; mode:'learn'|'review'; onBack:()=>void; onPickSpeaker:()=>void; onComplete:()=>void }
 
+const JOURNEY_IMAGES = [
+  '/lesson-three/entry/open.webp', '/lesson-four/journey-garden.webp',
+  '/lesson-four/theatre-exterior.webp', '/lesson-four/entrance-doors.webp', '/lesson-four/foyer.webp',
+  '/lesson-four/theatre-interior.webp', '/lesson-four/audience.webp', '/lesson-four/girls-entering.webp',
+  ...['maryam','sara','laila','laila-friend'].map(name => `/lesson-three/poses/${name}-walking.webp`),
+];
+
+/** A short, skippable journey between the library conversation and the theatre. */
+function TheatreJourney({onFinish,onSkip}:{onFinish:()=>void;onSkip:()=>void}) {
+  const [status,setStatus] = useState<'loading'|'ready'|'error'>('loading');
+  const [phase,setPhase] = useState(0);
+  const skip = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    skip.current?.focus({preventScroll:true});
+    let active = true;
+    const timeout = window.setTimeout(() => {if (active) setStatus('error');},12000);
+    const load = (src:string) => new Promise<void>((resolve,reject) => {
+      const image = new Image();
+      image.onload = () => {void (typeof image.decode === 'function' ? image.decode().catch(() => {}) : Promise.resolve()).then(resolve);};
+      image.onerror = () => reject(new Error('image load failed'));
+      image.src = src;
+    });
+    void Promise.all(JOURNEY_IMAGES.map(load)).then(() => {if (active) {clearTimeout(timeout);setStatus('ready');}}).catch(() => {if (active) {clearTimeout(timeout);setStatus('error');}});
+    return () => {active=false;clearTimeout(timeout);};
+  },[]);
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const timings = [3300,7000,10000,13000,16000];
+    const timers = timings.map((time,i) => window.setTimeout(()=>setPhase(i+1),time));
+    timers.push(window.setTimeout(onFinish,18500));
+    return () => timers.forEach(clearTimeout);
+  },[status,onFinish]);
+  return <main className="theatre-journey" dir="rtl" aria-label="الطريق من المكتبة إلى المسرح">
+    <h1 className="sr-only">الطريق من المكتبة إلى المسرح</h1>
+    {status === 'ready' && [phase-1,phase].filter(frame=>frame>=0).map(frame => <div key={frame} className={`theatre-journey-frame is-route-${frame}`} aria-hidden="true">
+      {frame < 2 ? <div className="theatre-journey-walkers">
+        {['maryam','sara','laila','laila-friend'].map(name => <div key={name} className={`theatre-journey-walker is-${name}`}><img src={`/lesson-three/poses/${name}-walking.webp`} alt="" /></div>)}
+      </div> : frame < 5 ? <img className="theatre-journey-arrival" src="/lesson-four/girls-entering.webp" alt="" /> : <img className="theatre-journey-audience" src="/lesson-four/audience.webp" alt="" />}
+    </div>)}
+    <p className="theatre-journey-status" role="status">{status === 'loading' ? 'نجهّز الطريق إلى المسرح...' : status === 'error' ? 'تعذّر تحميل الانتقال، يمكنكم الذهاب إلى المسرح مباشرةً.' : ['خرجت الفتيات من المكتبة متوجهات إلى المسرح.','تمشي الفتيات عبر الحديقة قرب ساحة النافورة.','اقتربت الفتيات من المسرح.','هيا نعبر المدخل معًا!','تمشي الفتيات في البهو نحو القاعة.','دخلت الفتيات القاعة وجلسن في انتظار الممثلين.'][phase]}</p>
+    <button className="theatre-journey-skip" ref={skip} type="button" onClick={onSkip}>تخطّي الانتقال <span aria-hidden="true">←</span></button>
+  </main>;
+}
+
 export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   const [index,setIndex] = useState(0);
+  const [journey,setJourney] = useState(false);
   const heading=useRef<HTMLHeadingElement>(null);
   const gesture=useRef<{x:number;y:number}|null>(null);
   const scene=THEATRE_STORY[index];
-  const goTo=useCallback((next:number)=>setIndex(Math.max(0,Math.min(THEATRE_STORY.length-1,next))),[]);
+  const finishJourney=useCallback(()=>{setJourney(false);setIndex(7);},[]);
+  const skipJourney=useCallback(()=>{setJourney(false);setIndex(4);},[]);
+  const goTo=useCallback((next:number)=>{
+    if (journey) return;
+    if (index===3 && next===4 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {setJourney(true);return;}
+    setIndex(Math.max(0,Math.min(THEATRE_STORY.length-1,next)));
+  },[index,journey]);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[index]);
   useEffect(()=>{
     const handler=(event:KeyboardEvent)=>{
@@ -23,6 +74,7 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
     };
     window.addEventListener('keydown',handler);return ()=>window.removeEventListener('keydown',handler);
   },[index,goTo]);
+  if (journey) return <TheatreJourney onFinish={finishJourney} onSkip={skipJourney} />;
   return <main className="theatre-lesson" dir="rtl" aria-label="الحصة الرابعة: موضوع يخصني">
     <div className="library-top">
       <button type="button" onClick={onBack}><Icon name="back" size={18}/> العودة إلى رحلتي</button>

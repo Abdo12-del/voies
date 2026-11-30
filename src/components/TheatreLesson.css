@@ -64,3 +64,43 @@
  .theatre-dialogue,.theatre-prompt { font-size:14px; line-height:1.4; margin-top:4px; } .theatre-prompt { padding:5px 8px; }
  .theatre-nav { right:2%; width:39%; bottom:6px; padding:4px; } .theatre-nav button { min-height:38px; }
 }
+
+/* A journey is played only when moving forward from the library conversation. */
+.theatre-journey { position:relative; width:100%; height:100%; overflow:hidden; background:#e5d7bc; }
+.theatre-journey-frame { position:absolute; inset:0; overflow:hidden; animation:theatre-route-appear .75s ease-out both; }
+.theatre-journey-frame::before { content:''; position:absolute; inset:0; background:center / cover no-repeat; animation:theatre-camera-approach 3.3s ease-out both; }
+.theatre-journey-frame.is-route-0::before { background-image:url('/lesson-three/entry/open.webp'); }
+.theatre-journey-frame.is-route-1::before { background-image:url('/lesson-four/journey-garden.webp'); }
+.theatre-journey-frame.is-route-2::before { background-image:url('/lesson-four/theatre-exterior.webp'); }
+.theatre-journey-frame.is-route-3::before { background-image:url('/lesson-four/entrance-doors.webp'); }
+.theatre-journey-frame.is-route-4::before { background-image:url('/lesson-four/foyer.webp'); }
+.theatre-journey-frame.is-route-5::before { background-image:url('/lesson-four/theatre-interior.webp'); }
+.theatre-journey-walkers { position:absolute; left:8%; bottom:5%; height:37%; width:43%; display:flex; align-items:end; gap:0; animation:theatre-walk-across 3.7s linear both; }
+.theatre-journey-walker { height:100%; flex:1 1 0; min-width:0; display:flex; align-items:end; justify-content:center; animation:theatre-walk-step .52s ease-in-out infinite alternate; transform-origin:center bottom; filter:drop-shadow(0 3px 3px #49362955); }
+.theatre-journey-walker:nth-child(2) { height:93%; animation-delay:-.28s; }
+.theatre-journey-walker:nth-child(3) { height:94%; animation-delay:-.13s; }
+.theatre-journey-walker:nth-child(4) { height:100%; animation-delay:-.39s; }
+.theatre-journey-walker img { max-width:100%; height:100%; width:auto; object-fit:contain; object-position:bottom; }
+.theatre-journey-arrival { position:absolute; width:25%; left:32%; bottom:5%; filter:drop-shadow(0 3px 3px #49362955); animation:theatre-walk-toward 3s ease-in-out both; }
+.is-route-3 .theatre-journey-arrival { left:35%; width:24%; bottom:20%; }
+.is-route-4 .theatre-journey-arrival { left:31%; width:26%; bottom:5%; }
+.theatre-journey-audience { position:absolute; left:12%; bottom:3%; width:47%; filter:drop-shadow(0 3px 3px #49362955); }
+.theatre-journey-status { position:absolute; z-index:2; bottom:max(20px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; padding:9px 18px; border-radius:18px; background:#fffaf1f2; color:#4b3d36; text-align:center; line-height:1.5; font-weight:700; box-shadow:0 4px 18px #503a3a30; }
+.theatre-journey-skip { position:absolute; z-index:2; top:max(18px,env(safe-area-inset-top)); left:max(18px,env(safe-area-inset-left)); min-height:44px; padding:9px 15px; border:1px solid #ead7bf; border-radius:14px; background:#fffaf1f2; color:#533c3b; font-weight:700; box-shadow:0 4px 16px #352c2e28; }
+@keyframes theatre-route-appear { from { opacity:0; } to { opacity:1; } }
+@keyframes theatre-camera-approach { from { transform:scale(1); } to { transform:scale(1.09); } }
+@keyframes theatre-walk-across { from { transform:translateX(0); } to { transform:translateX(80%); } }
+@keyframes theatre-walk-step { from { transform:translateY(0) rotate(-1.5deg); } to { transform:translateY(-5px) rotate(1.5deg); } }
+@keyframes theatre-walk-toward { from { transform:translateY(12%) scale(1.08); } to { transform:translateY(-5%) scale(.9); } }
+@media (max-width:1000px) and (orientation:portrait) {
+ .theatre-journey-frame::before { background-size:auto 100%; }
+ .theatre-journey-frame.is-route-1::before { background-position:80% center; }
+ .theatre-journey-walkers { left:-8%; bottom:18%; width:68%; height:26%; }
+ .theatre-journey-frame.is-route-0 .theatre-journey-walkers { bottom:7%; }
+ .theatre-journey-arrival { width:42%; left:29%; bottom:18%; }
+ .is-route-3 .theatre-journey-arrival { left:28%; width:44%; bottom:22%; }
+ .is-route-4 .theatre-journey-arrival { left:24%; width:48%; bottom:14%; }
+ .theatre-journey-audience { width:75%; left:5%; bottom:10%; }
+ .theatre-journey-status { top:76px; bottom:auto; font-size:15px; }
+}
+@media (prefers-reduced-motion:reduce) { .theatre-journey-frame, .theatre-journey-frame::before, .theatre-journey-walkers, .theatre-journey-walker, .theatre-journey-arrival { animation:none; } }

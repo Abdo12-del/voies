@@ -50,3 +50,59 @@ test('the girls approach the same theatre, enter the foyer, then sit before the 
   await page.getByRole('button',{name:'السابق',exact:true}).click();
   await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
 });
+
+for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+  test(`the girls walk from the library to the theatre automatically at ${viewport.width}x${viewport.height}`, async ({page}) => {
+    test.setTimeout(90000);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.setViewportSize(viewport);
+    await seedClassroom(page,3); await page.goto('/#/lesson/4');
+    for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+    await expect(page.getByRole('main',{name:'الطريق من المكتبة إلى المسرح'})).toBeVisible();
+    await expect(page.locator('.theatre-journey-frame.is-route-0')).toBeVisible();
+    await expect(page.locator('.theatre-journey-walker img')).toHaveCount(4);
+    await expect(page.getByRole('button',{name:'تخطّي الانتقال'})).toBeFocused();
+    const start = await page.locator('.theatre-journey-walkers').boundingBox();
+    await page.waitForTimeout(900);
+    const later = await page.locator('.theatre-journey-walkers').boundingBox();
+    expect(later!.x).toBeGreaterThan(start!.x + 5);
+    await expect(page.locator('.theatre-journey-frame.is-route-1')).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('النافورة');
+    await expect(page.locator('.theatre-journey-frame.is-route-2 .theatre-journey-arrival')).toBeVisible();
+    await expect(page.locator('.theatre-journey-frame.is-route-3 .theatre-journey-arrival')).toBeVisible();
+    await expect(page.locator('.theatre-journey-frame.is-route-4 .theatre-journey-arrival')).toBeVisible();
+    await expect(page.locator('.theatre-journey-frame.is-route-5 .theatre-journey-audience')).toBeVisible();
+    await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
+    await page.getByRole('button',{name:'السابق',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'في بهو المسرح'})).toBeFocused();
+  });
+}
+
+test('journey can be skipped, including if a picture fails to load', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('**/lesson-four/journey-garden.webp',route=>route.abort());
+  await seedClassroom(page,3); await page.goto('/#/lesson/4');
+  for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('تعذّر تحميل الانتقال');
+  await page.getByRole('button',{name:'تخطّي الانتقال'}).click();
+  await expect(page.getByRole('heading',{name:'زيارة المسرح'})).toBeFocused();
+});
+
+test('reduced motion goes directly to the theatre without the animated journey', async ({page}) => {
+  await seedClassroom(page,3); await page.goto('/#/lesson/4');
+  for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'زيارة المسرح'})).toBeFocused();
+  await expect(page.locator('.theatre-journey')).toHaveCount(0);
+});
+
+test('skipping a playing journey continues once and does not interrupt the lesson later', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await seedClassroom(page,3); await page.goto('/#/lesson/4');
+  for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await expect(page.locator('.theatre-journey-frame.is-route-0')).toBeVisible();
+  await page.getByRole('button',{name:'تخطّي الانتقال'}).click();
+  await expect(page.getByRole('heading',{name:'زيارة المسرح'})).toBeFocused();
+  await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await page.waitForTimeout(19000);
+  await expect(page.getByRole('heading',{name:'عند المدخل'})).toBeFocused();
+});

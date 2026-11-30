@@ -35,6 +35,10 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       onTouchCancel={()=>{gesture.current=null;}}>
       {scene.setting==='classroom' && <div className="theatre-classroom" aria-hidden="true"><img src="/lesson-three/poses/teacher-classroom.webp" alt=""/></div>}
       {scene.setting==='library' && <div className="theatre-library" aria-hidden="true"><img className="theatre-library-group" src="/lesson-three/seating/teacher-listening.webp" alt=""/><img className="theatre-library-teacher" src="/lesson-three/teacher-near/explain.webp" alt=""/></div>}
+      {['outside','doorway','foyer'].includes(scene.setting) && <div className={`theatre-entry-scene is-${scene.setting}`} aria-hidden="true">
+        <img className="theatre-entry-girls" src="/lesson-four/girls-entering.webp" alt="" />
+      </div>}
+      {scene.setting==='auditorium' && <div className="theatre-illustration" aria-hidden="true"><img className="theatre-audience" src="/lesson-four/audience.webp" alt=""/></div>}
       {scene.setting==='stage' && <div className="theatre-illustration" aria-hidden="true">
         <img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/>

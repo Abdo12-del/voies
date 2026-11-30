@@ -3,7 +3,17 @@
 .theatre-stage.is-classroom { background:#eee1c9; }
 .theatre-stage.is-library { background-image:url('/lesson-three/library-background.webp'); }
 .theatre-stage.is-outside { background-image:url('/lesson-four/theatre-exterior.webp'); }
-.theatre-stage.is-stage { background-image:url('/lesson-four/theatre-interior.webp'); }
+.theatre-stage.is-stage, .theatre-stage.is-auditorium { background-image:url('/lesson-four/theatre-interior.webp'); }
+.theatre-stage.is-doorway { background-image:url('/lesson-four/entrance-doors.webp'); }
+.theatre-stage.is-foyer { background-image:url('/lesson-four/foyer.webp'); }
+/* A fixed illustration canvas keeps the girls grounded in the same scene as the doorway. */
+.theatre-entry-scene { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); background:center / 100% 100% no-repeat; pointer-events:none; }
+.theatre-entry-scene.is-outside { background-image:url('/lesson-four/theatre-exterior.webp'); }
+.theatre-entry-scene.is-doorway { background-image:url('/lesson-four/entrance-doors.webp'); }
+.theatre-entry-scene.is-foyer { background-image:url('/lesson-four/foyer.webp'); }
+.theatre-entry-girls { position:absolute; left:30%; bottom:6%; width:24%; height:auto; filter:drop-shadow(0 3px 3px #50372f44); }
+.theatre-entry-scene.is-doorway .theatre-entry-girls { left:30%; bottom:27%; width:24%; }
+.theatre-entry-scene.is-foyer .theatre-entry-girls { left:20%; bottom:6%; width:27%; }
 .theatre-classroom { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); background:url('/school-entry/classroom-approach.webp') center / 100% 100% no-repeat; }
 .theatre-classroom img { position:absolute; left:50%; bottom:28%; height:57%; width:auto; max-width:none; transform:translateX(-50%); }
 .theatre-library { position:absolute; left:1%; top:6%; bottom:12%; width:59%; direction:ltr; }
@@ -29,9 +39,11 @@
 @media (max-width:1000px) and (orientation:portrait) {
  .theatre-classroom { top:max(68px,env(safe-area-inset-top)); width:150%; transform:translateX(-50%); }
  .theatre-stage.is-library { background-image:linear-gradient(to bottom,transparent 48%,#b9855f 65%),url('/lesson-three/library-background.webp'); background-size:100% 100%,auto 65%; background-position:center,center top; }
- .theatre-stage.is-stage { background-size:auto 63%; background-position:center top; background-color:#533438; }
+ .theatre-stage.is-stage, .theatre-stage.is-auditorium { background-size:auto 63%; background-position:center top; background-color:#533438; }
  /* Show the whole theatre facade on portrait screens, rather than cropping it to the entrance. */
- .theatre-stage.is-outside { background-size:100% auto; background-position:center 70px; background-color:#d9c9af; }
+ .theatre-stage.is-outside, .theatre-stage.is-doorway, .theatre-stage.is-foyer { background-image:none; background-color:#d9c9af; }
+ .theatre-entry-scene { width:100%; top:70px; transform:translateX(-50%); }
+ .theatre-entry-scene.is-doorway, .theatre-entry-scene.is-foyer { width:145%; }
  .theatre-library { left:2%; width:96%; top:8%; bottom:45%; }
  .theatre-illustration { inset:7% 0 46% 0; }
  .theatre-actor,.theatre-coach { height:64%; bottom:29%; }

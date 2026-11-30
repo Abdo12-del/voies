@@ -2,7 +2,7 @@ export type TheatreScene = {
   title: string;
   speaker: string;
   text: string;
-  setting: 'classroom' | 'library' | 'outside' | 'stage';
+  setting: 'classroom' | 'library' | 'outside' | 'doorway' | 'foyer' | 'auditorium' | 'stage';
   actor?: 'actor-nabil' | 'actor-calm' | 'actor-question' | 'actor-wonder';
   coach?: 'coach-hadi' | 'coach-listen';
   audience?: 'audience' | 'audience-response';
@@ -16,7 +16,10 @@ export const THEATRE_STORY: readonly TheatreScene[] = [
   {title:'نقرأ ونستمع',speaker:'المعلمة',setting:'classroom',text:'القراءة والاستماع إلى من يقرأ بتعبير يساعداننا على ملاحظة طريقة الأداء. جرّبن قراءة قصة تحببنها بصوت واضح.'},
   {title:'سؤال في المكتبة',speaker:'سارة',setting:'library',text:'جمعنا أفكارنا وقرأنا معًا، لكن كيف نستخدم أصواتنا حتى تعبّر عن كلامنا؟'},
   {title:'فكرة الأستاذ',speaker:'أستاذ المطالعة',setting:'library',text:'هناك شيء اسمه التنغيم: تتغيّر درجة الصوت أثناء الكلام. لنتعرّف إليه عند ممثلين في المسرح!'},
-  {title:'زيارة المسرح',speaker:'الراوي',setting:'outside',text:'ذهبت الفتيات إلى المسرح ليلتقين ممثلين ويكتشفن كيف يساعد الصوت على إيصال المعنى.'},
+  {title:'زيارة المسرح',speaker:'الراوي',setting:'outside',text:'وصلت الفتيات إلى المسرح، وتوقّفن أمام واجهته الجميلة قبل الدخول.'},
+  {title:'عند المدخل',speaker:'مريم',setting:'doorway',text:'انظرن إلى هذا المدخل الجميل! هيا ندخل معًا لنكتشف المسرح.'},
+  {title:'في بهو المسرح',speaker:'سارة',setting:'foyer',text:'وصلنا إلى البهو. أرى باب القاعة مفتوحًا، وأستطيع رؤية الستارة الحمراء في الداخل!'},
+  {title:'ندخل القاعة',speaker:'الراوي',setting:'auditorium',audience:'audience',text:'دخلت الفتيات قاعة المسرح وجلسن معًا في انتظار لقاء الممثلين.'},
   {title:'صوت له ألوان',speaker:'نبيل، الممثل',setting:'stage',actor:'actor-nabil',coach:'coach-listen',audience:'audience',text:'أهلًا بكن! أحب تغيير طريقة صوتي لأعبّر عن الشخصيات والمواقف. هيا نستمع ونلاحظ الفرق.'},
   {title:'الجملة الأولى',speaker:'نبيل، الممثل',setting:'stage',actor:'actor-calm',coach:'coach-listen',audience:'audience',text:'وصلتِ اليوم. أقولها كأنني أخبرك بما حدث.',prompt:'المعلم: قل الجملة بصوت خبري هادئ.'},
   {title:'الجملة نفسها بسؤال',speaker:'نبيل، الممثل',setting:'stage',actor:'actor-question',coach:'coach-listen',audience:'audience',text:'وصلتِ اليوم؟ أقول الكلمات نفسها، لكنني أسأل هذه المرة.',prompt:'المعلم: أدِّ الجملة كسؤال، ثم اسأل: ماذا لاحظتم؟'},

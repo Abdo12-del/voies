@@ -13,7 +13,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       for(const img of await page.locator('.theatre-stage img').all()) await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       const layout=await page.evaluate(()=>{const c=document.querySelector('.theatre-card')!.getBoundingClientRect(),n=document.querySelector('.theatre-nav')!.getBoundingClientRect(),t=document.querySelector('.library-top')!.getBoundingClientRect();return {fits:c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight, clearNav:c.bottom<=n.top||c.right<=n.left||c.left>=n.right,clearTop:c.top>=t.bottom||c.right<=t.left||c.left>=t.right};});
       expect(layout.fits).toBe(true);expect(layout.clearNav).toBe(true);expect(layout.clearTop).toBe(true);
-      if ([2,4,5,7,15].includes(i)) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});
+      if ([2,4,5,6,7,8,15].includes(i)) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});
       if(i===7 && [1440,390].includes(viewport.width)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
       if(i<THEATRE_STORY.length-1) await page.getByRole('button',{name:'التالي',exact:true}).click();
     }
@@ -30,4 +30,23 @@ test('review does not change progress and keyboard navigation works',async ({pag
   await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toHaveCount(0);
   await page.locator('.theatre-finish').click();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','4');
+});
+
+test('the girls approach the same theatre, enter the foyer, then sit before the actors arrive', async ({page})=>{
+  await seedClassroom(page,3); await page.goto('/#/lesson/4');
+  for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  for(const [title,setting] of [['زيارة المسرح','outside'],['عند المدخل','doorway'],['في بهو المسرح','foyer']] as const) {
+    await expect(page.getByRole('heading',{name:title})).toBeFocused();
+    await expect(page.locator(`.theatre-entry-scene.is-${setting} .theatre-entry-girls`)).toHaveAttribute('src','/lesson-four/girls-entering.webp');
+    await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(0);
+    await page.getByRole('button',{name:'التالي',exact:true}).click();
+  }
+  await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
+  await expect(page.locator('.theatre-audience')).toBeVisible();
+  await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(0);
+  await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'صوت له ألوان'})).toBeFocused();
+  await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(2);
+  await page.getByRole('button',{name:'السابق',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
 });

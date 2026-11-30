@@ -54,7 +54,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(world).toHaveCSS('width', '1584px');
     await expect(minus).toBeDisabled();
     const zoomBox = (await zoom.boundingBox())!;
-    for (const sel of ['.app-header .brand', '.header-tools', '.city-intro', '.city-current', '.game-bar']) {
+    for (const sel of ['.app-header .brand', '.header-tools', '.city-current', '.game-bar']) {
       const other = page.locator(sel);
       if (!await other.isVisible()) continue;
       const r = (await other.boundingBox())!;
@@ -235,3 +235,16 @@ test('theatre remains locked before lesson four and can be reviewed after comple
   await expect(page).toHaveURL(/#\/lesson\/4\?mode=review/);
   await expect(page.getByText('وضع المراجعة')).toBeVisible();
 });
+
+for (const completed of [0,2,3,4,20]) {
+  test(`the map has no floating intro covering landmarks with ${completed} lessons completed`, async ({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await seedClassroom(page,completed);
+    await page.goto('/#/map');
+    await expect(page.locator('.city-intro')).toHaveCount(0);
+    const map=page.locator('.city-viewport');
+    await map.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+    await expect(page.locator('[data-station="4"] .city-landmark-label')).toBeVisible();
+    await page.screenshot({path:`artifacts/theatre-review/map-clear-${completed}.png`});
+  });
+}

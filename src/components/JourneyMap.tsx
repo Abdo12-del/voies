@@ -128,8 +128,8 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   return (
-    <main className={`city-shell${currentId === 4 ? " is-theatre-current" : ""}`} aria-label="مدينة المتحدث الصغير">
-      <div className="map-viewport city-viewport" ref={viewport} tabIndex={0} role="region" aria-label="خريطة المدينة، اسحب للاستكشاف" onKeyDown={handleKey} onScroll={onScroll} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
+    <main className="city-shell" aria-label="مدينة المتحدث الصغير">
+      <div className="map-viewport city-viewport" ref={viewport} tabIndex={0} role="region" aria-label="خريطة المدينة، اسحب للاستكشاف. مواقع الحصص بعد المسرح تجريبية" onKeyDown={handleKey} onScroll={onScroll} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
         <div className="city-canvas" style={{ width: `max(100%, ${WIDTH * zoom}px)`, height: `max(100%, ${HEIGHT * zoom}px)` }}>
         <div ref={world} className="city-world" style={{ width: WIDTH * zoom, height: HEIGHT * zoom }}>
           <img src="/city/city-map.webp" alt="" draggable={false} className="city-art" />
@@ -166,7 +166,6 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
         <output aria-live="polite" aria-label="مستوى التكبير">{ZOOM_LEVELS[zoomIndex]}٪</output>
         <button type="button" onClick={() => changeZoom(-1)} disabled={zoomIndex === 0} aria-label="إبعاد الخريطة" title="إبعاد الخريطة">−</button>
       </div>
-      <div className="city-intro" dir="rtl"><span>✦ مدينة المتحدث الصغير</span><strong>كل خطوة، حكاية جديدة</strong><small>اسحب الخريطة لتستكشف المدينة · المسار وباقي مواقع الحصص تجريبية</small></div>
       {current ? <section className="city-current current-card" dir="rtl" aria-labelledby="current-station-title">
         <div className="city-current-icon"><Icon name={current.icon} size={25} /></div>
         <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : current.id === 4 ? " · المسرح" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>

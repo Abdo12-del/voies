@@ -8,15 +8,14 @@ export interface LibraryScene {
   sara?: 'listen' | 'speaking' | 'writing';
   laila?: 'listen' | 'writing';
   friend?: 'listen' | 'writing';
-  teacher?: 'ask' | 'listen' | 'explain' | 'notes';
+  teacher?: 'ask' | 'listen' | 'explain' | 'notes' | 'second-welcome' | 'second-explain';
+  seating?: 'second-two' | 'second-welcome' | 'second-sara' | 'second-friend' | 'second-laila';
   question?: string;
   notes?: readonly string[];
-  activity?: boolean;
-  answerReview?: boolean;
   finale?: boolean;
 }
 
-// Every turn is learner-paced. The written notes are examples, not a required script.
+// The teacher controls the presentation. The written notes illustrate the girls’ ideas.
 export const LIBRARY_STORY: readonly LibraryScene[] = [
   {title:'واجب عن هواياتي',speaker:'المعلمة',phase:'classroom',text:'في حصتنا القادمة، سيخبرنا كل واحد منكم عن هواية يحبّها. فكّروا فيما تريدون مشاركته.'},
   {title:'إلى المكتبة',speaker:'الراوي',phase:'arrival',text:'بعد المدرسة، دخلت مريم وسارة المكتبة لتفكّرا في الواجب معًا.'},
@@ -39,8 +38,24 @@ export const LIBRARY_STORY: readonly LibraryScene[] = [
   {title:'لكلّ واحدة أفكارها',speaker:'سارة',phase:'teach',teacher:'listen',sara:'writing',laila:'writing',friend:'writing',text:'سأجيب عن الأسئلة بكلماتي عن هوايتي. وليلى وزميلتها تكتبان إجاباتهما أيضًا.'},
   {title:'أرتّب وأتحدث',speaker:'الأستاذ',phase:'teach',teacher:'notes',notes:['الرسم','بعد المدرسة','أرسم الطبيعة','أشعر بالسعادة'],text:'ابدئي باسم الهواية، ثم اختاري تفاصيل عنها، واختمي بما تحبينه فيها. لا تحتاجين إلى حفظ الكلمات حرفيًا.'},
   {title:'فقرة مريم',speaker:'مريم',phase:'teach',teacher:'listen',notes:['الرسم','بعد المدرسة','أرسم الطبيعة','أشعر بالسعادة'],text:'هوايتي الرسم. أحب أن أرسم بعد المدرسة، وأرسم الأشجار والزهور. أشعر بالسعادة عندما أرسم!'},
-  {title:'جرّب أسئلتك',speaker:'الأستاذ',phase:'teach',teacher:'ask',activity:true,text:'اختر هواية وأجب عن الأسئلة. اكتب كلمات، أو ارسمها على ورقة، أو قلها بصوتك.'},
-  {title:'أحوّل إجاباتي إلى كلام',speaker:'الأستاذ',phase:'teach',teacher:'notes',answerReview:true,text:'انظر إلى أفكارك أو تذكّر ما قلته. ابدأ بهوايتك، وأضف ما تحب من التفاصيل، ثم جرّب قولها بطريقتك.'},
+  {title:'من الأفكار إلى الكلام',speaker:'الأستاذ',phase:'teach',teacher:'notes',text:'يمكن لكل واحدة أن ترتّب أفكارها، وتبدأ بهوايتها، ثم تضيف التفاصيل التي تحبها وتتحدث بطريقتها.'},
   {title:'أتحدث لمن يستمع',speaker:'الأستاذ',phase:'teach',teacher:'explain',text:'عندما تتحدث، وجّه نظرك بلطف نحو من يستمع إليك، ثم نحو آخر إن أحببت. يمكنك أيضًا النظر قريبًا من الوجوه إذا كان ذلك أريح لك.'},
-  {title:'الأسئلة تساعدنا',speaker:'مريم',phase:'teach',teacher:'listen',text:'الآن أعرف كيف أبدأ! ساعدتني الأسئلة على جمع أفكاري، وسأتحدث عنها بطريقتي.',finale:true},
+  {title:'الأسئلة تساعدنا',speaker:'مريم',phase:'teach',teacher:'listen',text:'الآن أعرف كيف أبدأ! ساعدتني الأسئلة على جمع أفكاري، وسأتحدث عنها بطريقتي.'},
+  {title:'موعد جديد',speaker:'الأستاذ',phase:'teach',teacher:'ask',text:'ما رأيكن أن نلتقي هنا غدًا في الوقت نفسه؟ سنجرّب الأسئلة مع موضوع مختلف.'},
+  {title:'إلى الغد',speaker:'سارة',phase:'teach',teacher:'listen',text:'فكرة جميلة! سنعود غدًا إلى المكتبة ونجلس معًا.'},
+  {title:'في اليوم التالي',speaker:'الراوي',phase:'arrival',text:'في اليوم التالي، وصلت مريم وسارة إلى المكتبة في الوقت المتفق عليه.'},
+  {title:'نعود إلى الطاولة',speaker:'سارة',phase:'seated',seating:'second-two',sara:'speaking',text:'هيا نجلس في مكاننا وننتظر ليلى وزميلتها.'},
+  {title:'تصل الصديقتان',speaker:'الراوي',phase:'joining',seating:'second-two',text:'وصلت ليلى مع زميلتها، واقتربتا من الطاولة لتحيّا مريم وسارة.'},
+  {title:'نجتمع مجددًا',speaker:'الراوي',phase:'together',seating:'second-welcome',text:'جلست الفتيات الأربع حول الطاولة، واستعددن للقاء الأستاذ من جديد.'},
+  {title:'موضوع مختلف',speaker:'الأستاذ',phase:'teach',teacher:'second-welcome',text:'أهلًا بكن من جديد. اليوم سنتحدث عن مكان نحبه. تساعدنا الأسئلة على جمع التفاصيل كما فعلنا مع الهواية.'},
+  {title:'نختار مكانًا',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما المكان الذي تحبينه؟',text:'لنبدأ باسم المكان.'},
+  {title:'حديقة الحي',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['حديقة الحي'],text:'أحب حديقة الحي. سأكتب اسمها حتى أتذكّر المكان.'},
+  {title:'أين يقع المكان؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'أين يقع هذا المكان؟',text:'يمكننا إضافة مكانه.'},
+  {title:'قرب بيوتنا',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['حديقة الحي','قرب بيوتنا'],text:'تقع حديقة الحي قرب بيوتنا، ونذهب إليها مع عائلاتنا.'},
+  {title:'ماذا نفعل هناك؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ماذا تحبين أن تفعلي هناك؟',text:'لنضف شيئًا نفعله في المكان.'},
+  {title:'في الحديقة',speaker:'سارة',phase:'teach',teacher:'listen',seating:'second-sara',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب'],text:'أحب قراءة القصص في الحديقة. وتحب مريم وليلى اللعب فيها أيضًا.'},
+  {title:'لماذا نحب المكان؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'لماذا تحبين هذا المكان؟',text:'يمكننا ذكر سبب أو شعور.'},
+  {title:'شعور جميل',speaker:'زميلة ليلى',phase:'teach',teacher:'listen',seating:'second-friend',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب','الهدوء والسعادة'],text:'أحب الحديقة لأن أشجارها جميلة، وأشعر فيها بالهدوء والسعادة.'},
+  {title:'نتحدث عن المكان',speaker:'ليلى',phase:'teach',teacher:'listen',seating:'second-laila',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب','الهدوء والسعادة'],text:'نحب حديقة الحي القريبة من بيوتنا. نقرأ ونلعب فيها، ونشعر بالسعادة بين أشجارها.'},
+  {title:'الأسئلة تفتح الأفكار',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',text:'أحسنتن! استخدمنا الأسئلة مع موضوع جديد، ورتّبت كل واحدة أفكارها. يمكننا أن نلتقي مرة أخرى ونتحدث عن موضوع آخر.',finale:true},
 ];

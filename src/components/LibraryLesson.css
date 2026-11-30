@@ -33,11 +33,6 @@
 .library-dialogue { margin:7px 0 0; font-size:clamp(17px,1.35vw,20px); line-height:1.6; font-weight:500; }
 .library-notes { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
 .library-notes span { padding:5px 10px; border-radius:11px; background:#e1eee3; color:#295948; font-weight:700; font-size:14px; }
-.library-activity { margin-top:12px; font-size:14px; font-weight:700; }
-.library-activity p { margin:0 0 7px; }
-.library-questions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.library-questions label { display:grid; gap:3px; font-size:13px; color:#4d4742; }
-.library-questions input { min-width:0; width:100%; min-height:38px; padding:5px 7px; border:1px solid #a9aaa0; border-radius:8px; background:white; color:#29282b; font:inherit; }
 .library-review-note { margin-top:12px; font-size:14px; }
 .library-finish { min-height:44px; margin-top:14px; padding:8px 18px; border:0; border-radius:12px; background:#934751; color:white; font-weight:700; }
 .library-nav { position:absolute; z-index:4; bottom:max(14px,env(safe-area-inset-bottom)); right:3%; width:min(470px,38%); display:flex; justify-content:space-between; align-items:center; gap:7px; padding:6px; border:1px solid #ead5c1; border-radius:18px; background:#fffbf3f5; box-shadow:0 5px 20px #604a3b30; }
@@ -65,8 +60,6 @@
   .library-dialogue { font-size:14px; line-height:1.4; margin-top:4px; }
   .library-notes { margin-top:5px; gap:4px; }
   .library-notes span { font-size:12px; padding:2px 6px; }
-  .library-activity { margin-top:5px; }
-  .library-questions input { min-height:32px; }
   .library-nav { right:2%; width:39%; bottom:6px; padding:4px; }
   .library-nav button { min-height:38px; }
 }
@@ -80,25 +73,13 @@
   .library-notes span { font-size:11px; }
   .library-art { bottom:48%; }
 }
-.library-answer-review { display:grid; gap:4px; margin-top:10px; padding:8px 10px; border-radius:12px; background:#e1eee3; color:#295948; font-size:14px; overflow-wrap:anywhere; }
-.library-answer-review strong { margin-left:5px; }
 @media (max-width:1000px) and (orientation:portrait) {
   .library-stage:not(.is-classroom) { background-image:linear-gradient(to bottom,transparent 48%,#b9855f 65%),url('/lesson-three/library-background.webp'); background-size:100% 100%,auto 65%; background-position:center,center top; }
-  .library-card.has-activity { max-height:45%; }
-  .library-card.has-activity .library-dialogue { font-size:14px; line-height:1.3; }
-  .library-card.has-activity .library-activity { margin-top:6px; }
-  .library-card.has-activity .library-activity p { margin-bottom:4px; font-size:12px; }
-  .library-card.has-activity .library-questions { gap:4px 7px; }
-  .library-card.has-activity .library-questions label { gap:1px; font-size:12px; }
-  .library-card.has-activity .library-questions input { min-height:32px; }
 }
 @media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
-  .library-card.has-activity { max-height:49%; }
   .library-nav span { font-size:11px; }
 }
-@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
-  .library-card.has-activity { max-height:min(65%,calc(100% - 140px)); }
-}
+
 
 /* Three separate illustrations create the opening, without rotating a door. */
 .library-entry { position:relative; width:100%; height:100%; overflow:hidden; background:#eadbc4; }
@@ -141,7 +122,6 @@
 .library-thought-words { position:absolute; top:17%; right:3%; width:72%; color:#40304b; }
 .library-thought-label { display:block; color:#6f4b71; font-size:clamp(15px,1.5vw,21px); font-weight:700; }
 .library-thought-question { margin:16px 0 0; font-size:clamp(35px,4vw,62px); line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
-.library-thought-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 24px; margin:22px 0 0; padding:0; list-style:none; font-size:clamp(25px,2.5vw,38px); line-height:1.4; font-weight:700; }
 @media (max-width:1000px) and (orientation:portrait) {
   .library-stage.is-thought { background:#e1d4e9; }
   .library-thought { left:2%; top:70px; bottom:46%; width:96%; }
@@ -149,39 +129,29 @@
   .library-thought-words { top:8%; right:2%; width:72%; }
   .library-thought-label { font-size:14px; }
   .library-thought-question { margin-top:10px; font-size:clamp(27px,8vw,42px); line-height:1.35; }
-  .library-thought.has-questions { bottom:51%; }
-  .library-thought-list { margin-top:9px; gap:10px 12px; font-size:clamp(17px,4.7vw,23px); line-height:1.35; }
 }
 @media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
   .library-thought { top:57px; bottom:47%; }
-  .library-thought.has-questions { bottom:56%; }
   .library-thought-words { top:2%; }
   .library-thought-question { font-size:clamp(24px,7.8vw,31px); }
-  .library-thought-list { font-size:16px; gap:5px 8px; line-height:1.2; }
   .library-thought-label { font-size:12px; }
 }
 @media (max-height:550px) and (orientation:landscape) {
   .library-thought { top:54px; bottom:8%; width:58%; }
   .library-thought-words { top:5%; }
   .library-thought-question { font-size:clamp(25px,4vw,36px); margin-top:5px; }
-  .library-thought-list { font-size:clamp(18px,2.6vw,25px); gap:8px 12px; margin-top:6px; }
   .library-thought-label { font-size:13px; }
 }
-@media (max-width:1000px) and (orientation:portrait) {
-  .library-thought.has-questions .library-thought-teacher { display:none; }
-  .library-thought.has-questions .library-thought-words { right:3%; width:94%; }
-}
+
 
 /* Align the prompt with the dialogue instead of leaving it stranded at the top. */
 .library-thought-words { top:50%; right:4%; width:70%; transform:translateY(-50%); text-align:center; }
 .library-thought-question { margin-top:14px; text-wrap:balance; }
-.library-thought-list { text-align:right; }
 .library-thought .library-thought-teacher { left:3%; bottom:7%; width:20%; }
 @media (max-width:1000px) and (orientation:portrait) {
   .library-thought { top:70px; bottom:46%; }
   .library-thought-words { top:50%; right:2%; width:72%; }
   .library-thought .library-thought-teacher { left:1%; bottom:5%; width:22%; }
-  .library-thought.has-questions .library-thought-words { right:3%; width:94%; }
 }
 @media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
   .library-thought { top:57px; bottom:47%; }
@@ -190,10 +160,7 @@
   .library-thought { top:54px; bottom:8%; }
   .library-thought-words { top:50%; }
 }
-@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
-  /* The optional writing form is tall on short screens; keep its prompt above it. */
-  .library-thought.has-questions .library-thought-words { top:0; transform:none; }
-}
+
 
 /* A question has the whole thought space to itself, without a dialogue card. */
 .library-thought.is-single-question { left:0; top:65px; bottom:82px; width:100%; }

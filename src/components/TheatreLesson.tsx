@@ -113,6 +113,11 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       {scene.setting==='library' && <div className="theatre-library" aria-hidden="true"><img className="theatre-library-group" src="/lesson-three/seating/teacher-listening.webp" alt=""/><img className="theatre-library-teacher" src="/lesson-three/teacher-near/explain.webp" alt=""/></div>}
       {['outside','doorway','foyer'].includes(scene.setting) && <div className={`theatre-entry-scene is-${scene.setting}`} aria-hidden="true" />}
       {scene.setting==='voice' && <VoiceCloseup pose={scene.voicePose ?? 'explaining'} part={scene.voicePart ?? 'air'} />}
+      {scene.setting==='performance' && <div className="theatre-illustration theatre-performance" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/performance-${scene.performer}.webp)`}} />}
+      {scene.setting==='paper' && <div className="performance-paper" role="region" aria-label={`نص قراءة ${scene.speaker}`}>
+        <p className="performance-paper-label">ورقة القراءة · {scene.speaker}</p>
+        {scene.paperLines?.map(line => <p className="performance-paper-line" key={line}>{line}</p>)}
+      </div>}
       {(scene.setting==='auditorium' || scene.setting==='stage') && <div className="theatre-illustration" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/${scene.audience==='audience-response' ? 'stage-maryam-response' : scene.audience==='audience-sara-response' ? 'stage-sara-response' : 'stage-audience'}.webp)`}}>
         {scene.setting==='stage' && <><img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/></>}

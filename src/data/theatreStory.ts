@@ -2,7 +2,9 @@ export type TheatreScene = {
   title: string;
   speaker: string;
   text: string;
-  setting: 'classroom' | 'library' | 'outside' | 'doorway' | 'foyer' | 'auditorium' | 'stage' | 'voice';
+  setting: 'classroom' | 'library' | 'outside' | 'doorway' | 'foyer' | 'auditorium' | 'stage' | 'voice' | 'performance' | 'paper';
+  performer?: 'maryam' | 'sara' | 'laila' | 'friend';
+  paperLines?: readonly string[];
   voicePose?: 'explaining' | 'throat';
   voicePart?: 'air' | 'folds' | 'mouth';
   actor?: 'actor-nabil' | 'actor-calm' | 'actor-question' | 'actor-wonder';
@@ -56,7 +58,15 @@ export const THEATRE_STORY: readonly TheatreScene[] = [
   {title:'أجمع أفكاري',phase:'نطبّق',speaker:'هادي، الممثل',setting:'stage',actor:'actor-calm',coach:'coach-hadi',audience:'audience',text:'قبل الكلام أسأل نفسي: ما موضوعي؟ لماذا أحبه؟ ماذا أفعل فيه أو أعرف عنه؟',prompt:'المعلم: ساعد الأطفال شفهيًا على اختيار سبب وتفصيل أو تفصيلين؛ لا حاجة للكتابة.'},
   {title:'أرتّب كلامي',phase:'نطبّق',speaker:'مريم',setting:'stage',actor:'actor-calm',coach:'coach-listen',audience:'audience-response',text:'أبدأ بموضوعي، ثم أذكر السبب والتفاصيل، وأختم بجملة بسيطة.',example:'أحب الرسم. أرسم الزهور بعد المدرسة، وأشعر بالسعادة عندما أرسم.',prompt:'المعلم: اقرأ المثال، ثم أشر إلى البداية والتفصيل والخاتمة. ليس مطلوبًا حفظه.'},
   {title:'أقدّم موضوعي',phase:'نطبّق',speaker:'هادي، الممثل',setting:'stage',actor:'actor-nabil',coach:'coach-hadi',audience:'audience',text:'أتحدث بوضوح، وأقف قليلًا بين أفكاري، وأدع نغمة صوتي تناسب ما أقصده.',prompt:'المعلم: ادعُ الأطفال للمشاركة فرديًا أو مع زميل، ويمكن للمتردد أن يشارك معك أولًا.'},
-  {title:'نستمع ونشجّع',phase:'نطبّق',speaker:'سارة',setting:'stage',actor:'actor-calm',coach:'coach-listen',audience:'audience-sara-response',text:'أستمع إلى زميلي حتى ينتهي، ثم أذكر شيئًا واضحًا أعجبني في كلامه.',prompt:'المعلم: قدّم ملاحظة محددة ولطيفة، مثل: «أعجبتني وقفتك بين الفكرتين»؛ ثم اقترح محاولة واحدة.'},
+  {title:'دور مريم على المسرح',phase:'نطبّق',speaker:'الراوي',setting:'performance',performer:'maryam',text:'تقدّمت مريم إلى المسرح، وأعطاها هادي ورقة لتتدرّب على القراءة المعبّرة.',prompt:'المعلم: أخبر الأطفال أن الكاميرا ستقترب من الورقة، ثم انتقل إليها.'},
+  {title:'ورقة مريم: الرسم',phase:'نطبّق',speaker:'مريم',setting:'paper',performer:'maryam',text:'لنقرأ مع مريم بصوت واضح ومريح.',paperLines:['أُحِبُّ الرَّسْمَ.','أَرْسُمُ زَهْرَةً بَعْدَ الْمَدْرَسَةِ.','مَا أَجْمَلَ أَلْوَانَهَا!'],prompt:'المعلم: اقرأ نموذجًا، ثم ادعُ الأطفال للقراءة. أين نقف؟ كيف نُظهر الإعجاب دون صراخ؟'},
+  {title:'دور سارة على المسرح',phase:'نطبّق',speaker:'الراوي',setting:'performance',performer:'sara',text:'عادت مريم إلى مقعدها، وتقدّمت سارة لتتسلّم ورقتها من هادي.',prompt:'المعلم: انتقل إلى ورقة سارة وأفسح وقتًا للتجربة.'},
+  {title:'ورقة سارة: القصة',phase:'نطبّق',speaker:'سارة',setting:'paper',performer:'sara',text:'لنقرأ مع سارة وننتبه إلى السؤال.',paperLines:['أُحِبُّ الْقِصَصَ.','هَلْ نَقْرَأُ قِصَّةً مَعًا؟','يَا لَهَا مِنْ قِصَّةٍ جَمِيلَةٍ!'],prompt:'المعلم: نمذج الجمل، ثم ادعُ الأطفال للقراءة. ما الجملة التي تسأل؟ استمع إلى محاولاتهم.'},
+  {title:'دور ليلى على المسرح',phase:'نطبّق',speaker:'الراوي',setting:'performance',performer:'laila',text:'عادت سارة إلى مقعدها، وصعدت ليلى لتتسلّم ورقتها من هادي.',prompt:'المعلم: افتح ورقة ليلى ودع الأطفال يلاحظون المعنى قبل القراءة.'},
+  {title:'ورقة ليلى: الزهرة',phase:'نطبّق',speaker:'ليلى',setting:'paper',performer:'laila',text:'لنقرأ مع ليلى ونتوقف بين الأفكار.',paperLines:['أَعْتَنِي بِزَهْرَتِي.','أَسْقِيهَا كُلَّ صَبَاحٍ.','مَا أَجْمَلَ أَوْرَاقَهَا!'],prompt:'المعلم: اقرأ أولًا، ثم اقرأ مع الأطفال. شجّع وقفة مريحة بعد كل فكرة وإعجابًا لطيفًا في الأخيرة.'},
+  {title:'دور زميلة ليلى',phase:'نطبّق',speaker:'الراوي',setting:'performance',performer:'friend',text:'عادت ليلى إلى مقعدها، وتقدّمت زميلتها لتتسلّم ورقتها من هادي.',prompt:'المعلم: انتقل إلى الورقة وأعطِ الأطفال وقتًا للقراءة والتجربة.'},
+  {title:'ورقة زميلة ليلى: الحديقة',phase:'نطبّق',speaker:'زميلة ليلى',setting:'paper',performer:'friend',text:'لنقرأ مع زميلة ليلى ونعبر عن الفرح.',paperLines:['أُحِبُّ حَدِيقَةَ الْحَيِّ.','هَلْ نَلْعَبُ قُرْبَ الْأَشْجَارِ؟','يَا لَهَا مِنْ نُزْهَةٍ مُتْعَةٍ!'],prompt:'المعلم: مثّل الخبر والسؤال والفرح، ثم ادعُ طفلين لتبادل القراءة، دون إلزام بالحفظ.'},
+  {title:'نستمع ونشجّع',phase:'نطبّق',speaker:'سارة',setting:'stage',actor:'actor-calm',coach:'coach-listen',audience:'audience-sara-response',text:'عادت زميلة ليلى إلى مقعدها. استمعنا جميعًا وشجّعنا كل محاولة.',prompt:'المعلم: قدّم ملاحظة محددة ولطيفة، مثل: «أعجبتني وقفتك بين الفكرتين»؛ ثم اقترح محاولة واحدة.'},
   {title:'نجرب مرة أخرى',phase:'نطبّق',speaker:'نبيل، الممثل',setting:'stage',actor:'actor-nabil',coach:'coach-listen',audience:'audience',text:'يمكنني إعادة جملة واحدة بعد أن أسمع ملاحظة مفيدة. التعلّم يحتاج إلى تجربة ووقت.',prompt:'المعلم: نمذج التحسين إن لزم، ودع الطفل يعيد المحاولة دون ضغط أو مقارنة بزملائه.'},
   {title:'ماذا تعلّمنا؟',phase:'نراجع',speaker:'هادي، الممثل',setting:'stage',actor:'actor-calm',coach:'coach-hadi',audience:'audience',text:'فهمنا الفرق بين الخبر والسؤال والتعجب، وجرّبنا الوقف والتعبير بصوت مريح.',prompt:'المعلم: اطلب مثالًا شفهيًا لكل مقصد. لاحظ فهم المعنى والوضوح والوقف والتعبير، وساعد عند الحاجة.'},
   {title:'صوتي يعبّر',phase:'نراجع',speaker:'سارة',setting:'stage',actor:'actor-wonder',coach:'coach-hadi',audience:'audience-sara-response',text:'أستطيع أن أختار ما أحب وأرتّب أفكاري، ثم أجرّب صوتي لأعبّر عنها. شكرًا لكما!',prompt:'المعلم: احتفِ بالمحاولات، ويمكن العودة إلى تدريب قصير في لقاء لاحق.',finale:true},

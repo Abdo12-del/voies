@@ -16,6 +16,18 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       if (scene.prompt) await expect(page.locator('.theatre-prompt')).toHaveText(scene.prompt);
       await expect(page.locator('.theatre-stage input, .theatre-stage textarea')).toHaveCount(0);
       for(const img of await page.locator('.theatre-stage img').all()) await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      if (scene.setting==='performance') {
+        const illustration=page.locator('.theatre-performance');
+        await expect(illustration).toHaveCSS('background-image', new RegExp(`performance-${scene.performer}\\.webp`));
+        expect(await page.evaluate(async path=>{const image=new Image();image.src=path;try {await image.decode();return image.naturalWidth>0;} catch {return false;}}, `/lesson-four/performance-${scene.performer}.webp`)).toBe(true);
+      }
+      if (scene.setting==='paper') {
+        const paper=page.getByRole('region',{name:`نص قراءة ${scene.speaker}`});
+        await expect(paper.locator('.performance-paper-line')).toHaveText(scene.paperLines!);
+        const layout=await page.evaluate(()=>{const p=document.querySelector('.performance-paper')!.getBoundingClientRect(), c=document.querySelector('.theatre-card')!.getBoundingClientRect(), n=document.querySelector('.theatre-nav')!.getBoundingClientRect(), t=document.querySelector('.library-top')!.getBoundingClientRect();const clear=(a:DOMRect,b:DOMRect)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;return p.left>=0&&p.right<=innerWidth&&p.top>=0&&p.bottom<=innerHeight&&clear(p,c)&&clear(p,n)&&clear(p,t);});
+        expect(layout).toBe(true);
+        expect(await paper.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
+      }
       if (scene.setting==='voice') {
         await expect(page.locator('.voice-closeup-portrait')).toHaveAttribute('src', `/lesson-four/hadi-close-${scene.voicePose}.webp`);
         await expect(page.locator('.voice-diagram-step.is-current')).toHaveCount(1);
@@ -34,7 +46,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       }
       const layout=await page.evaluate(()=>{const c=document.querySelector('.theatre-card')!.getBoundingClientRect(),n=document.querySelector('.theatre-nav')!.getBoundingClientRect(),t=document.querySelector('.library-top')!.getBoundingClientRect();return {fits:c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight, clearNav:c.bottom<=n.top||c.right<=n.left||c.left>=n.right,clearTop:c.top>=t.bottom||c.right<=t.left||c.left>=t.right};});
       expect(layout.fits).toBe(true);expect(layout.clearNav).toBe(true);expect(layout.clearTop).toBe(true);
-      if ([2,4,5,6,7,8,15].includes(i)) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});
+      if ([2,4,5,6,7,8,15].includes(i) || (viewport.width===1440 && ['دور مريم على المسرح','ورقة مريم: الرسم'].includes(scene.title))) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});
       if(i===7 && [1440,390].includes(viewport.width)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
       if(i<THEATRE_STORY.length-1) await page.getByRole('button',{name:'التالي',exact:true}).click();
     }
@@ -170,4 +182,29 @@ test('skipping a playing journey continues once and does not interrupt the lesso
   await expect(page.getByRole('heading',{name:'عند المدخل'})).toBeFocused();
   await page.waitForTimeout(18500);
   await expect(page.getByRole('heading',{name:'عند المدخل'})).toBeFocused();
+});
+
+test('each girl receives a sheet and children can read and practise at their own pace', async ({page}) => {
+  const first=THEATRE_STORY.findIndex(scene=>scene.title==='دور مريم على المسرح');
+  const sequence=THEATRE_STORY.slice(first,first+8);
+  expect(sequence.map(s=>[s.setting,s.performer])).toEqual([
+    ['performance','maryam'],['paper','maryam'],['performance','sara'],['paper','sara'],
+    ['performance','laila'],['paper','laila'],['performance','friend'],['paper','friend'],
+  ]);
+  expect(sequence.filter(s=>s.setting==='paper').every(s=>s.paperLines?.length===3 && s.prompt)).toBe(true);
+  await page.setViewportSize({width:390,height:844});
+  await seedClassroom(page,3); await page.goto('/#/lesson/4');
+  for(let i=0;i<first;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await page.screenshot({path:'artifacts/theatre-review/performance-mobile.png'});
+  await page.getByRole('button',{name:'التالي',exact:true}).click();
+  const heading=page.getByRole('heading',{name:'ورقة مريم: الرسم'});
+  await expect(heading).toBeFocused();
+  await page.screenshot({path:'artifacts/theatre-review/paper-mobile.png'});
+  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+  await page.waitForTimeout(1200);
+  await expect(heading).toBeFocused();
+  await page.getByRole('button',{name:'السابق',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'دور مريم على المسرح'})).toBeFocused();
+  await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await expect(heading).toBeFocused();
 });

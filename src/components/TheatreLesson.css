@@ -3,8 +3,7 @@
 .theatre-stage.is-classroom { background:#eee1c9; }
 .theatre-stage.is-library { background-image:url('/lesson-three/library-background.webp'); }
  .theatre-stage.is-outside { background-image:url('/lesson-four/scene-exterior.webp'); }
-.theatre-stage.is-stage { background:#533438; }
-.theatre-stage.is-auditorium { background-image:url('/lesson-four/scene-auditorium.webp'); }
+.theatre-stage.is-stage, .theatre-stage.is-auditorium { background:#533438; }
 .theatre-stage.is-doorway { background-image:url('/lesson-four/scene-doorway.webp'); }
 .theatre-stage.is-foyer { background-image:url('/lesson-four/scene-foyer.webp'); }
 /* The characters are painted directly into each complete scene. */
@@ -12,14 +11,13 @@
 .theatre-entry-scene.is-outside { background-image:url('/lesson-four/scene-exterior.webp'); }
 .theatre-entry-scene.is-doorway { background-image:url('/lesson-four/scene-doorway.webp'); }
 .theatre-entry-scene.is-foyer { background-image:url('/lesson-four/scene-foyer.webp'); }
-.theatre-entry-scene.is-auditorium { background-image:url('/lesson-four/scene-auditorium.webp'); }
 .theatre-classroom { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); background:url('/school-entry/classroom-approach.webp') center / 100% 100% no-repeat; }
 .theatre-classroom img { position:absolute; left:50%; bottom:28%; height:57%; width:auto; max-width:none; transform:translateX(-50%); }
 .theatre-library { position:absolute; left:1%; top:6%; bottom:12%; width:59%; direction:ltr; }
 .theatre-library-group { position:absolute; left:0; bottom:0; width:82%; }
 .theatre-library-teacher { position:absolute; right:9%; bottom:0; width:28%; }
 /* Audience and seats belong to one illustration; only the performers are separate. */
-.theatre-illustration { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); background:center / 100% 100% no-repeat; direction:ltr; pointer-events:none; }
+.theatre-illustration { position:absolute; left:0; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translateY(-50%); background:center / 100% 100% no-repeat; direction:ltr; pointer-events:none; }
 .theatre-actor,.theatre-coach { position:absolute; height:48%; width:auto; max-width:none; bottom:29%; filter:drop-shadow(0 5px 4px #3c252d55); }
 .theatre-actor { left:35%; }
 .theatre-coach { left:48%; }
@@ -38,13 +36,12 @@
 @media (max-width:1000px) and (orientation:portrait) {
  .theatre-classroom { top:max(68px,env(safe-area-inset-top)); width:150%; transform:translateX(-50%); }
  .theatre-stage.is-library { background-image:linear-gradient(to bottom,transparent 48%,#b9855f 65%),url('/lesson-three/library-background.webp'); background-size:100% 100%,auto 65%; background-position:center,center top; }
- .theatre-stage.is-stage, .theatre-stage.is-auditorium { background-size:auto 63%; background-position:center top; background-color:#533438; }
  /* Show the whole theatre facade on portrait screens, rather than cropping it to the entrance. */
- .theatre-stage.is-outside, .theatre-stage.is-doorway, .theatre-stage.is-foyer, .theatre-stage.is-auditorium { background-image:none; background-color:#d9c9af; }
+ .theatre-stage.is-outside, .theatre-stage.is-doorway, .theatre-stage.is-foyer { background-image:none; background-color:#d9c9af; }
  .theatre-entry-scene { width:100%; top:70px; transform:translateX(-50%); }
- .theatre-entry-scene.is-doorway, .theatre-entry-scene.is-foyer, .theatre-entry-scene.is-auditorium { width:100%; aspect-ratio:1306 / 816; }
+ .theatre-entry-scene.is-doorway, .theatre-entry-scene.is-foyer { width:100%; aspect-ratio:1306 / 816; }
  .theatre-library { left:2%; width:96%; top:8%; bottom:45%; }
- .theatre-illustration { width:100%; top:70px; transform:translateX(-50%); }
+ .theatre-illustration { width:100%; top:70px; transform:none; }
  .theatre-card { top:auto; right:12px; bottom:79px; transform:none; width:calc(100% - 24px); max-height:38%; padding:12px 15px; border-radius:19px; }
  .theatre-card h1 { font-size:21px; margin:2px 0 5px; }
  .theatre-dialogue { font-size:16px; line-height:1.45; margin-top:4px; }
@@ -71,7 +68,7 @@
 .theatre-journey-frame.is-route-3::before { background-image:url('/lesson-four/scene-exterior.webp'); }
 .theatre-journey-frame.is-route-4::before { background-image:url('/lesson-four/scene-doorway.webp'); }
 .theatre-journey-frame.is-route-5::before { background-image:url('/lesson-four/scene-foyer.webp'); }
-.theatre-journey-frame.is-route-6::before { background-image:url('/lesson-four/scene-auditorium.webp'); }
+.theatre-journey-frame.is-route-6::before { background-image:url('/lesson-four/stage-audience.webp'); background-position:left center; }
 .theatre-journey-frame.is-route-7::before { background-image:url('/lesson-four/scene-library-inside.webp'); }
 .theatre-journey-frame.is-route-8::before { background-image:url('/lesson-four/scene-library-threshold.webp'); }
 .theatre-journey-status { position:absolute; z-index:2; bottom:max(20px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; padding:9px 18px; border-radius:18px; background:#fffaf1f2; color:#4b3d36; text-align:center; line-height:1.5; font-weight:700; box-shadow:0 4px 18px #503a3a30; }
@@ -79,9 +76,12 @@
 @keyframes theatre-route-appear { from { opacity:0; } to { opacity:1; } }
 @media (min-width:1001px) and (min-height:650px) {
  .theatre-stage.is-outside .theatre-card, .theatre-stage.is-doorway .theatre-card, .theatre-stage.is-foyer .theatre-card, .theatre-stage.is-auditorium .theatre-card { top:14%; transform:none; }
+ .theatre-stage.is-stage .theatre-card { width:min(30%,440px); }
 }
 @media (max-width:1000px) and (orientation:portrait) {
  .theatre-journey-frame:not(.is-route-0)::before { background-size:130% auto; background-position:center 42%; }
+ .theatre-journey-frame.is-route-6::before { background-size:100% auto; background-position:left 70px; background-color:#533438; }
  .theatre-journey-status { top:76px; bottom:auto; font-size:15px; }
+ .theatre-journey-frame.is-route-6 ~ .theatre-journey-status { top:auto; bottom:20px; }
 }
 @media (prefers-reduced-motion:reduce) { .theatre-journey-frame { animation:none; } }

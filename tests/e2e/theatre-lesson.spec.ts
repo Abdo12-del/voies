@@ -11,12 +11,15 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       await expect(page.locator('.theatre-dialogue')).toHaveText(scene.text);
       await expect(page.locator('.theatre-stage input, .theatre-stage textarea')).toHaveCount(0);
       for(const img of await page.locator('.theatre-stage img').all()) await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-      if (scene.setting==='stage') {
+      if (scene.setting==='auditorium' || scene.setting==='stage') {
         const file=scene.audience==='audience-response' ? 'stage-maryam-response' : scene.audience==='audience-sara-response' ? 'stage-sara-response' : 'stage-audience';
         const illustration=page.locator('.theatre-illustration');
         await expect(illustration).toHaveCSS('background-image', new RegExp(`${file}\\.webp`));
-        await expect(illustration.locator('img')).toHaveCount(2);
+        await expect(illustration.locator('img')).toHaveCount(scene.setting==='stage' ? 2 : 0);
         expect(await page.evaluate(async path => {const image=new Image();image.src=path;try {await image.decode();return image.naturalWidth>0;} catch {return false;}}, `/lesson-four/${file}.webp`)).toBe(true);
+        // The girls' heads and shoulders remain on screen and clear of the dialogue card.
+        const visible=await page.evaluate(()=>{const image=document.querySelector('.theatre-illustration')!.getBoundingClientRect(),card=document.querySelector('.theatre-card')!.getBoundingClientRect();const girls={left:image.left+image.width*.04,right:image.left+image.width*.39,top:image.top+image.height*.59,bottom:image.top+image.height*.85};return girls.left>=0 && girls.right<=innerWidth && girls.top>=0 && girls.bottom<=innerHeight && (girls.right<=card.left || girls.left>=card.right || girls.bottom<=card.top || girls.top>=card.bottom);});
+        expect(visible).toBe(true);
       }
       const layout=await page.evaluate(()=>{const c=document.querySelector('.theatre-card')!.getBoundingClientRect(),n=document.querySelector('.theatre-nav')!.getBoundingClientRect(),t=document.querySelector('.library-top')!.getBoundingClientRect();return {fits:c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight, clearNav:c.bottom<=n.top||c.right<=n.left||c.left>=n.right,clearTop:c.top>=t.bottom||c.right<=t.left||c.left>=t.right};});
       expect(layout.fits).toBe(true);expect(layout.clearNav).toBe(true);expect(layout.clearTop).toBe(true);
@@ -52,10 +55,13 @@ test('the girls approach the same theatre, enter the foyer, then sit before the 
     await page.getByRole('button',{name:'التالي',exact:true}).click();
   }
   await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
-  await expect(page.locator('.theatre-entry-scene.is-auditorium')).toHaveCSS('background-image', /scene-auditorium\.webp/);
+  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-audience\.webp/);
+  const before=await page.locator('.theatre-illustration').boundingBox();
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(0);
   await page.getByRole('button',{name:'التالي',exact:true}).click();
   await expect(page.getByRole('heading',{name:'صوت له ألوان'})).toBeFocused();
+  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-audience\.webp/);
+  expect(await page.locator('.theatre-illustration').boundingBox()).toEqual(before);
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(2);
   await page.getByRole('button',{name:'السابق',exact:true}).click();
   await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
@@ -83,7 +89,9 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
     for (const [title,frame] of [['عند المدخل',4],['في بهو المسرح',5],['ندخل القاعة',6]] as const) {
       await page.getByRole('button',{name:'التالي',exact:true}).click();
       await expect(page.getByRole('main',{name:'الانتقال داخل المسرح'})).toBeVisible();
-      await expect(page.locator(`.theatre-journey-frame.is-route-${frame}`)).toBeVisible();
+      const journeyFrame=page.locator(`.theatre-journey-frame.is-route-${frame}`);
+      await expect(journeyFrame).toBeVisible();
+      if (frame===6) expect(await journeyFrame.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('stage-audience.webp');
       await expect(page.getByRole('heading',{name:title})).toBeFocused();
     }
     await page.getByRole('button',{name:'السابق',exact:true}).click();

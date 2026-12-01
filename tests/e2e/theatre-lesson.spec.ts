@@ -5,10 +5,15 @@ import { THEATRE_STORY } from '../../src/data/theatreStory';
 
 for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
   test(`the teacher can present every theatre scene at ${viewport.width}x${viewport.height}`,async ({page})=>{
+    test.setTimeout(90000);
     await page.setViewportSize(viewport); await seedClassroom(page,3); await page.goto('/#/lesson/4');
     for(const [i,scene] of THEATRE_STORY.entries()) {
       await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
       await expect(page.locator('.theatre-dialogue')).toHaveText(scene.text);
+      if (scene.phase) await expect(page.locator('.theatre-eyebrow')).toContainText(scene.phase);
+      if (scene.example) await expect(page.locator('.theatre-example')).toHaveText(scene.example);
+      else await expect(page.locator('.theatre-example')).toHaveCount(0);
+      if (scene.prompt) await expect(page.locator('.theatre-prompt')).toHaveText(scene.prompt);
       await expect(page.locator('.theatre-stage input, .theatre-stage textarea')).toHaveCount(0);
       for(const img of await page.locator('.theatre-stage img').all()) await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       if (scene.setting==='auditorium' || scene.setting==='stage') {
@@ -31,6 +36,20 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','4');
   });
 }
+
+test('the lesson builds from listening to supported practice and personal speaking', async ({page})=>{
+  const stages=THEATRE_STORY.filter(scene=>scene.setting==='stage');
+  expect([...new Set(stages.map(scene=>scene.phase))]).toEqual(['نلاحظ','نفهم','نتدرّب','نمثّل','نطبّق','نراجع']);
+  expect(stages.every(scene=>scene.prompt && scene.actor && scene.coach && scene.audience)).toBe(true);
+  for (const title of ['درجة الصوت وشدته','أسئلة مختلفة','أين نقف؟','موقف في الحديقة','موقف في المكتبة','أختار موضوعي','ماذا تعلّمنا؟']) expect(stages.some(scene=>scene.title===title)).toBe(true);
+  await page.setViewportSize({width:320,height:568});
+  await seedClassroom(page,3); await page.goto('/#/lesson/4');
+  for(let i=0;i<10;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  const card=page.locator('.theatre-card');
+  await card.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await expect.poll(()=>card.evaluate(el=>el.scrollTop)).toBe(0);
+});
 
 test('review does not change progress and keyboard navigation works',async ({page})=>{
   await seedClassroom(page,4); await page.goto('/#/lesson/4?mode=review');

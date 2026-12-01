@@ -73,6 +73,7 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   const [journey,setJourney] = useState(false);
   const [passage,setPassage] = useState<4|5|6|null>(null);
   const heading=useRef<HTMLHeadingElement>(null);
+  const card=useRef<HTMLElement>(null);
   const gesture=useRef<{x:number;y:number}|null>(null);
   const scene=THEATRE_STORY[index];
   const finishJourney=useCallback(()=>{setJourney(false);setIndex(4);},[]);
@@ -84,7 +85,7 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
     if ((index===4 || index===5 || index===6) && next===index+1 && animate) {setPassage(index);return;}
     setIndex(Math.max(0,Math.min(THEATRE_STORY.length-1,next)));
   },[index,journey,passage]);
-  useEffect(()=>{heading.current?.focus({preventScroll:true});},[index]);
+  useEffect(()=>{if (card.current) card.current.scrollTop=0;heading.current?.focus({preventScroll:true});},[index]);
   useEffect(()=>{
     const handler=(event:KeyboardEvent)=>{
       if(document.querySelector('[role=dialog], dialog[open]') || (event.target as HTMLElement|null)?.closest('input, textarea, select, [contenteditable]')) return;
@@ -114,11 +115,12 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
         {scene.setting==='stage' && <><img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/></>}
       </div>}
-      <article className="theatre-card" tabIndex={0} aria-label="نص المشهد وإرشادات المعلم">
-        <p className="theatre-eyebrow">✦ الحصة الرابعة · {scene.setting==='classroom'?'القسم':scene.setting==='library'?'المكتبة':'المسرح'}</p>
+      <article ref={card} className="theatre-card" tabIndex={0} aria-label="نص المشهد وإرشادات المعلم">
+        <p className="theatre-eyebrow">✦ الحصة الرابعة · {scene.setting==='classroom'?'القسم':scene.setting==='library'?'المكتبة':'المسرح'}{scene.phase && ` · ${scene.phase}`}</p>
         <h1 ref={heading} tabIndex={-1}>{scene.title}</h1>
         <span className="theatre-speaker">{scene.speaker}</span>
         <p className="theatre-dialogue">{scene.text}</p>
+        {scene.example && <p className="theatre-example">{scene.example}</p>}
         {scene.prompt && <p className="theatre-prompt">{scene.prompt}</p>}
         {scene.finale && (mode==='review' ? <><p className="theatre-review">هذه مراجعة ولا تغيّر تقدّم الرحلة.</p><button className="theatre-finish" type="button" onClick={onBack}>العودة إلى رحلتي</button></> : <button className="theatre-finish" type="button" onClick={onComplete}>إنهاء الحصة ✓</button>)}
       </article>

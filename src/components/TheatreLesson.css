@@ -26,6 +26,7 @@
 .theatre-eyebrow { color:#824650; font-size:14px; font-weight:700; }
 .theatre-speaker { display:inline-block; padding:3px 10px; border-radius:999px; background:#e8ead8; color:#40583d; font-size:13px; font-weight:700; }
 .theatre-dialogue { margin:7px 0 0; font-size:clamp(17px,1.35vw,20px); line-height:1.6; font-weight:500; }
+.theatre-example { margin:9px 0 0; padding:8px 12px; border-right:4px solid #934751; border-radius:10px; background:#f5eee4; color:#4c3439; font-size:clamp(18px,1.4vw,21px); line-height:1.6; font-weight:700; }
 .theatre-prompt { margin:12px 0 0; padding:9px 12px; border-radius:12px; background:#f3e6d4; color:#583d35; font-size:15px; line-height:1.5; font-weight:700; }
 .theatre-review { margin-top:12px; font-size:14px; }
 .theatre-finish { min-height:44px; margin-top:14px; padding:8px 18px; border:0; border-radius:12px; background:#934751; color:white; font-weight:700; }
@@ -45,6 +46,7 @@
  .theatre-card { top:auto; right:12px; bottom:79px; transform:none; width:calc(100% - 24px); max-height:38%; padding:12px 15px; border-radius:19px; }
  .theatre-card h1 { font-size:21px; margin:2px 0 5px; }
  .theatre-dialogue { font-size:16px; line-height:1.45; margin-top:4px; }
+ .theatre-example { font-size:17px; line-height:1.4; margin-top:5px; padding:5px 9px; }
  .theatre-prompt { font-size:14px; line-height:1.4; margin-top:7px; padding:7px 10px; }
  .theatre-nav { right:12px; width:calc(100% - 24px); bottom:max(9px,env(safe-area-inset-bottom)); }
 }
@@ -55,6 +57,7 @@
  .theatre-card { top:54px; right:2%; transform:none; width:39%; max-height:calc(100% - 115px); padding:8px 12px; border-radius:16px; }
  .theatre-card h1 { font-size:19px; margin:1px 0 4px; } .theatre-eyebrow,.theatre-speaker { font-size:12px; }
  .theatre-dialogue,.theatre-prompt { font-size:14px; line-height:1.4; margin-top:4px; } .theatre-prompt { padding:5px 8px; }
+ .theatre-example { font-size:15px; line-height:1.35; margin-top:4px; padding:4px 8px; }
  .theatre-nav { right:2%; width:39%; bottom:6px; padding:4px; } .theatre-nav button { min-height:38px; }
 }
 

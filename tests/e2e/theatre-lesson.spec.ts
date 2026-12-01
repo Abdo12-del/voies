@@ -11,6 +11,13 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       await expect(page.locator('.theatre-dialogue')).toHaveText(scene.text);
       await expect(page.locator('.theatre-stage input, .theatre-stage textarea')).toHaveCount(0);
       for(const img of await page.locator('.theatre-stage img').all()) await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      if (scene.setting==='stage') {
+        const file=scene.audience==='audience-response' ? 'stage-maryam-response' : scene.audience==='audience-sara-response' ? 'stage-sara-response' : 'stage-audience';
+        const illustration=page.locator('.theatre-illustration');
+        await expect(illustration).toHaveCSS('background-image', new RegExp(`${file}\\.webp`));
+        await expect(illustration.locator('img')).toHaveCount(2);
+        expect(await page.evaluate(async path => {const image=new Image();image.src=path;try {await image.decode();return image.naturalWidth>0;} catch {return false;}}, `/lesson-four/${file}.webp`)).toBe(true);
+      }
       const layout=await page.evaluate(()=>{const c=document.querySelector('.theatre-card')!.getBoundingClientRect(),n=document.querySelector('.theatre-nav')!.getBoundingClientRect(),t=document.querySelector('.library-top')!.getBoundingClientRect();return {fits:c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight, clearNav:c.bottom<=n.top||c.right<=n.left||c.left>=n.right,clearTop:c.top>=t.bottom||c.right<=t.left||c.left>=t.right};});
       expect(layout.fits).toBe(true);expect(layout.clearNav).toBe(true);expect(layout.clearTop).toBe(true);
       if ([2,4,5,6,7,8,15].includes(i)) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});

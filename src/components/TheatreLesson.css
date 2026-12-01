@@ -3,7 +3,7 @@
 .theatre-stage.is-classroom { background:#eee1c9; }
 .theatre-stage.is-library { background-image:url('/lesson-three/library-background.webp'); }
  .theatre-stage.is-outside { background-image:url('/lesson-four/scene-exterior.webp'); }
-.theatre-stage.is-stage { background-image:url('/lesson-four/theatre-interior.webp'); }
+.theatre-stage.is-stage { background:#533438; }
 .theatre-stage.is-auditorium { background-image:url('/lesson-four/scene-auditorium.webp'); }
 .theatre-stage.is-doorway { background-image:url('/lesson-four/scene-doorway.webp'); }
 .theatre-stage.is-foyer { background-image:url('/lesson-four/scene-foyer.webp'); }
@@ -18,11 +18,11 @@
 .theatre-library { position:absolute; left:1%; top:6%; bottom:12%; width:59%; direction:ltr; }
 .theatre-library-group { position:absolute; left:0; bottom:0; width:82%; }
 .theatre-library-teacher { position:absolute; right:9%; bottom:0; width:28%; }
-.theatre-illustration { position:absolute; inset:0 39% 0 0; direction:ltr; pointer-events:none; }
-.theatre-actor,.theatre-coach { position:absolute; height:51%; width:auto; max-width:none; bottom:28%; filter:drop-shadow(0 5px 4px #3c252d55); }
-.theatre-actor { left:39%; }
-.theatre-coach { left:62%; }
-.theatre-audience { position:absolute; width:57%; left:0; bottom:3%; filter:drop-shadow(0 5px 4px #3c252d55); }
+/* Audience and seats belong to one illustration; only the performers are separate. */
+.theatre-illustration { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); background:center / 100% 100% no-repeat; direction:ltr; pointer-events:none; }
+.theatre-actor,.theatre-coach { position:absolute; height:48%; width:auto; max-width:none; bottom:29%; filter:drop-shadow(0 5px 4px #3c252d55); }
+.theatre-actor { left:35%; }
+.theatre-coach { left:48%; }
 .theatre-card { position:absolute; z-index:2; right:3%; top:50%; transform:translateY(-50%); width:min(38%,540px); max-height:calc(100% - 160px); overflow:auto; padding:clamp(16px,2vw,28px); border:1px solid #e7cbb5; border-radius:24px; background:#fffbf5f7; box-shadow:0 12px 36px #36232b44; }
 .theatre-card h1 { margin:3px 0 10px; font-size:clamp(22px,2.1vw,32px); line-height:1.25; outline-offset:3px; }
 .theatre-eyebrow { color:#824650; font-size:14px; font-weight:700; }
@@ -44,10 +44,7 @@
  .theatre-entry-scene { width:100%; top:70px; transform:translateX(-50%); }
  .theatre-entry-scene.is-doorway, .theatre-entry-scene.is-foyer, .theatre-entry-scene.is-auditorium { width:100%; aspect-ratio:1306 / 816; }
  .theatre-library { left:2%; width:96%; top:8%; bottom:45%; }
- .theatre-illustration { inset:7% 0 46% 0; }
- .theatre-actor,.theatre-coach { height:64%; bottom:29%; }
- .theatre-actor { left:43%; } .theatre-coach { left:66%; }
- .theatre-audience { width:65%; bottom:0; }
+ .theatre-illustration { width:100%; top:70px; transform:translateX(-50%); }
  .theatre-card { top:auto; right:12px; bottom:79px; transform:none; width:calc(100% - 24px); max-height:38%; padding:12px 15px; border-radius:19px; }
  .theatre-card h1 { font-size:21px; margin:2px 0 5px; }
  .theatre-dialogue { font-size:16px; line-height:1.45; margin-top:4px; }

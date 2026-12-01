@@ -5,7 +5,7 @@ export type TheatreScene = {
   setting: 'classroom' | 'library' | 'outside' | 'doorway' | 'foyer' | 'auditorium' | 'stage';
   actor?: 'actor-nabil' | 'actor-calm' | 'actor-question' | 'actor-wonder';
   coach?: 'coach-hadi' | 'coach-listen';
-  audience?: 'audience' | 'audience-response';
+  audience?: 'audience' | 'audience-response' | 'audience-sara-response';
   prompt?: string;
   finale?: boolean;
 };
@@ -32,5 +32,5 @@ export const THEATRE_STORY: readonly TheatreScene[] = [
   {title:'حوار قصير',speaker:'نبيل وهادي',setting:'stage',actor:'actor-question',coach:'coach-hadi',audience:'audience',text:'نبيل: هل تحب الحديقة؟ هادي: نعم، أحب أشجارها. نبيل: ما أجملها!',prompt:'المعلم: مثّل الأدوار، ثم ادعُ طفلين لقراءتها أو قولها دون إلزام بالحفظ.'},
   {title:'موضوع يخصني',speaker:'مريم',setting:'stage',actor:'actor-calm',coach:'coach-listen',audience:'audience-response',text:'أختار الرسم لأنه هوايتي وأعرفه جيدًا. أرسم الأشجار والزهور بعد المدرسة، وأشعر بالسعادة عندما أرسم!',prompt:'المعلم: ساعد كل طفل على اختيار موضوع يعرفه ويحبه، وذكر سبب اختياره وتفصيلين عنه.'},
   {title:'نتحدث بطريقتنا',speaker:'هادي، الممثل',setting:'stage',actor:'actor-nabil',coach:'coach-hadi',audience:'audience',text:'رتّبوا أفكاركم، ثم تحدثوا عنها بأصوات واضحة ومريحة. يمكنكم الوقوف قليلًا وتغيير نغمة الصوت بما يناسب المعنى.',prompt:'المعلم: استمع وشجّع كل محاولة، وقدّم ملاحظة لطيفة واحدة.'},
-  {title:'صوتي يعبّر',speaker:'سارة',setting:'stage',actor:'actor-wonder',coach:'coach-hadi',audience:'audience-response',text:'الآن أستطيع أن أختار ما أحب وأرتّب أفكاري، وأجرّب صوتي لأعبّر عنها. شكرًا لكما!',finale:true},
+  {title:'صوتي يعبّر',speaker:'سارة',setting:'stage',actor:'actor-wonder',coach:'coach-hadi',audience:'audience-sara-response',text:'الآن أستطيع أن أختار ما أحب وأرتّب أفكاري، وأجرّب صوتي لأعبّر عنها. شكرًا لكما!',finale:true},
 ];

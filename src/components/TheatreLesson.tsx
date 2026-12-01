@@ -110,10 +110,9 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       {scene.setting==='library' && <div className="theatre-library" aria-hidden="true"><img className="theatre-library-group" src="/lesson-three/seating/teacher-listening.webp" alt=""/><img className="theatre-library-teacher" src="/lesson-three/teacher-near/explain.webp" alt=""/></div>}
       {['outside','doorway','foyer'].includes(scene.setting) && <div className={`theatre-entry-scene is-${scene.setting}`} aria-hidden="true" />}
       {scene.setting==='auditorium' && <div className="theatre-entry-scene is-auditorium" aria-hidden="true" />}
-      {scene.setting==='stage' && <div className="theatre-illustration" aria-hidden="true">
+      {scene.setting==='stage' && <div className="theatre-illustration" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/${scene.audience==='audience-response' ? 'stage-maryam-response' : scene.audience==='audience-sara-response' ? 'stage-sara-response' : 'stage-audience'}.webp)`}}>
         <img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/>
-        <img className="theatre-audience" src={`/lesson-four/${scene.audience}.webp`} alt=""/>
       </div>}
       <article className="theatre-card" tabIndex={0} aria-label="نص المشهد وإرشادات المعلم">
         <p className="theatre-eyebrow">✦ الحصة الرابعة · {scene.setting==='classroom'?'القسم':scene.setting==='library'?'المكتبة':'المسرح'}</p>

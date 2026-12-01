@@ -37,12 +37,15 @@ test('the girls approach the same theatre, enter the foyer, then sit before the 
   for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
   for(const [title,setting] of [['زيارة المسرح','outside'],['عند المدخل','doorway'],['في بهو المسرح','foyer']] as const) {
     await expect(page.getByRole('heading',{name:title})).toBeFocused();
-    await expect(page.locator(`.theatre-entry-scene.is-${setting} .theatre-entry-girls`)).toHaveAttribute('src','/lesson-four/girls-entering.webp');
+    const scene = page.locator(`.theatre-entry-scene.is-${setting}`);
+    const file = setting === 'outside' ? 'exterior' : setting;
+    await expect(scene).toHaveCSS('background-image', new RegExp(`scene-${file}\\.webp`));
+    await expect(scene.locator('img')).toHaveCount(0);
     await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(0);
     await page.getByRole('button',{name:'التالي',exact:true}).click();
   }
   await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
-  await expect(page.locator('.theatre-audience')).toBeVisible();
+  await expect(page.locator('.theatre-entry-scene.is-auditorium')).toHaveCSS('background-image', /scene-auditorium\.webp/);
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(0);
   await page.getByRole('button',{name:'التالي',exact:true}).click();
   await expect(page.getByRole('heading',{name:'صوت له ألوان'})).toBeFocused();
@@ -59,20 +62,23 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
     await seedClassroom(page,3); await page.goto('/#/lesson/4');
     for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
     await expect(page.getByRole('main',{name:'الطريق من المكتبة إلى المسرح'})).toBeVisible();
-    await expect(page.locator('.theatre-journey-frame.is-route-0')).toBeVisible();
-    await expect(page.locator('.theatre-journey-walker img')).toHaveCount(4);
+    await expect(page.locator('.theatre-journey-frame.is-route-0 .theatre-library-group')).toBeVisible();
     await expect(page.getByRole('button',{name:'تخطّي الانتقال'})).toBeFocused();
-    const start = await page.locator('.theatre-journey-walkers').boundingBox();
-    await page.waitForTimeout(900);
-    const later = await page.locator('.theatre-journey-walkers').boundingBox();
-    expect(later!.x).toBeGreaterThan(start!.x + 5);
-    await expect(page.locator('.theatre-journey-frame.is-route-1')).toBeVisible();
-    await expect(page.getByRole('status')).toContainText('النافورة');
-    await expect(page.locator('.theatre-journey-frame.is-route-2 .theatre-journey-arrival')).toBeVisible();
-    await expect(page.locator('.theatre-journey-frame.is-route-3 .theatre-journey-arrival')).toBeVisible();
-    await expect(page.locator('.theatre-journey-frame.is-route-4 .theatre-journey-arrival')).toBeVisible();
-    await expect(page.locator('.theatre-journey-frame.is-route-5 .theatre-journey-audience')).toBeVisible();
-    await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
+    for (const [frame,file] of [[7,'library-inside'],[8,'library-threshold'],[1,'library-exit'],[2,'garden'],[3,'exterior']] as const) {
+      const image=page.locator(`.theatre-journey-frame.is-route-${frame}`);
+      await expect(image).toBeVisible();
+      await expect(image).toHaveCSS('background-image', 'none');
+      const background=await image.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+      expect(background).toContain(`scene-${file}.webp`);
+      await expect(image.locator('img')).toHaveCount(0);
+    }
+    await expect(page.getByRole('heading',{name:'زيارة المسرح'})).toBeFocused();
+    for (const [title,frame] of [['عند المدخل',4],['في بهو المسرح',5],['ندخل القاعة',6]] as const) {
+      await page.getByRole('button',{name:'التالي',exact:true}).click();
+      await expect(page.getByRole('main',{name:'الانتقال داخل المسرح'})).toBeVisible();
+      await expect(page.locator(`.theatre-journey-frame.is-route-${frame}`)).toBeVisible();
+      await expect(page.getByRole('heading',{name:title})).toBeFocused();
+    }
     await page.getByRole('button',{name:'السابق',exact:true}).click();
     await expect(page.getByRole('heading',{name:'في بهو المسرح'})).toBeFocused();
   });
@@ -80,7 +86,7 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
 
 test('journey can be skipped, including if a picture fails to load', async ({page}) => {
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.route('**/lesson-four/journey-garden.webp',route=>route.abort());
+  await page.route('**/lesson-four/scene-garden.webp',route=>route.abort());
   await seedClassroom(page,3); await page.goto('/#/lesson/4');
   for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
   await expect(page.getByRole('status')).toContainText('تعذّر تحميل الانتقال');
@@ -103,6 +109,7 @@ test('skipping a playing journey continues once and does not interrupt the lesso
   await page.getByRole('button',{name:'تخطّي الانتقال'}).click();
   await expect(page.getByRole('heading',{name:'زيارة المسرح'})).toBeFocused();
   await page.getByRole('button',{name:'التالي',exact:true}).click();
-  await page.waitForTimeout(19000);
+  await expect(page.getByRole('heading',{name:'عند المدخل'})).toBeFocused();
+  await page.waitForTimeout(18500);
   await expect(page.getByRole('heading',{name:'عند المدخل'})).toBeFocused();
 });

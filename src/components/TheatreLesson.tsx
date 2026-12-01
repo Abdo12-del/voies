@@ -7,10 +7,8 @@ import './TheatreLesson.css';
 interface Props { id:number; mode:'learn'|'review'; onBack:()=>void; onPickSpeaker:()=>void; onComplete:()=>void }
 
 const JOURNEY_IMAGES = [
-  '/lesson-three/entry/open.webp', '/lesson-four/journey-garden.webp',
-  '/lesson-four/theatre-exterior.webp', '/lesson-four/entrance-doors.webp', '/lesson-four/foyer.webp',
-  '/lesson-four/theatre-interior.webp', '/lesson-four/audience.webp', '/lesson-four/girls-entering.webp',
-  ...['maryam','sara','laila','laila-friend'].map(name => `/lesson-three/poses/${name}-walking.webp`),
+  '/lesson-three/library-background.webp', '/lesson-three/seating/teacher-listening.webp', '/lesson-three/teacher-near/explain.webp',
+  ...['library-inside','library-threshold','library-exit','garden','exterior','doorway','foyer','auditorium'].map(name => `/lesson-four/scene-${name}.webp`),
 ];
 
 /** A short, skippable journey between the library conversation and the theatre. */
@@ -33,36 +31,58 @@ function TheatreJourney({onFinish,onSkip}:{onFinish:()=>void;onSkip:()=>void}) {
   },[]);
   useEffect(() => {
     if (status !== 'ready') return;
-    const timings = [3300,7000,10000,13000,16000];
+    const timings = [1800,4200,6800,10200,14600];
     const timers = timings.map((time,i) => window.setTimeout(()=>setPhase(i+1),time));
-    timers.push(window.setTimeout(onFinish,18500));
+    timers.push(window.setTimeout(onFinish,18000));
     return () => timers.forEach(clearTimeout);
   },[status,onFinish]);
+  const frames = [0,7,8,1,2,3];
   return <main className="theatre-journey" dir="rtl" aria-label="الطريق من المكتبة إلى المسرح">
     <h1 className="sr-only">الطريق من المكتبة إلى المسرح</h1>
-    {status === 'ready' && [phase-1,phase].filter(frame=>frame>=0).map(frame => <div key={frame} className={`theatre-journey-frame is-route-${frame}`} aria-hidden="true">
-      {frame < 2 ? <div className="theatre-journey-walkers">
-        {['maryam','sara','laila','laila-friend'].map(name => <div key={name} className={`theatre-journey-walker is-${name}`}><img src={`/lesson-three/poses/${name}-walking.webp`} alt="" /></div>)}
-      </div> : frame < 5 ? <img className="theatre-journey-arrival" src="/lesson-four/girls-entering.webp" alt="" /> : <img className="theatre-journey-audience" src="/lesson-four/audience.webp" alt="" />}
+    {status === 'ready' && [phase-1,phase].filter(step=>step>=0).map(step => <div key={step} className={`theatre-journey-frame is-route-${frames[step]}`} aria-hidden="true">
+      {step === 0 && <div className="theatre-library" aria-hidden="true"><img className="theatre-library-group" src="/lesson-three/seating/teacher-listening.webp" alt=""/><img className="theatre-library-teacher" src="/lesson-three/teacher-near/explain.webp" alt=""/></div>}
     </div>)}
-    <p className="theatre-journey-status" role="status">{status === 'loading' ? 'نجهّز الطريق إلى المسرح...' : status === 'error' ? 'تعذّر تحميل الانتقال، يمكنكم الذهاب إلى المسرح مباشرةً.' : ['خرجت الفتيات من المكتبة متوجهات إلى المسرح.','تمشي الفتيات عبر الحديقة قرب ساحة النافورة.','اقتربت الفتيات من المسرح.','هيا نعبر المدخل معًا!','تمشي الفتيات في البهو نحو القاعة.','دخلت الفتيات القاعة وجلسن في انتظار الممثلين.'][phase]}</p>
+    <p className="theatre-journey-status" role="status">{status === 'loading' ? 'نجهّز الطريق إلى المسرح...' : status === 'error' ? 'تعذّر تحميل الانتقال، يمكنكم الذهاب إلى المسرح مباشرةً.' : ['تستعد الفتيات لزيارة المسرح.','تقترب الفتيات من باب المكتبة.','تعبر الفتيات باب المكتبة إلى الخارج.','خرجت الفتيات من المكتبة متوجهات إلى المسرح.','تمرّ الفتيات عبر الحديقة قرب ساحة النافورة.','اقتربت الفتيات من المسرح.'][phase]}</p>
     <button className="theatre-journey-skip" ref={skip} type="button" onClick={onSkip}>تخطّي الانتقال <span aria-hidden="true">←</span></button>
+  </main>;
+}
+
+// The teacher sees each spoken scene; only the movement between two scenes is automatic.
+function TheatrePassage({from,onFinish}:{from:4|5|6;onFinish:()=>void}) {
+  const [arriving,setArriving] = useState(false);
+  const skip=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    skip.current?.focus({preventScroll:true});
+    const transition=window.setTimeout(()=>setArriving(true),700);
+    const finish=window.setTimeout(onFinish,3600);
+    return ()=>{clearTimeout(transition);clearTimeout(finish);};
+  },[onFinish]);
+  const start=from-1, end=from;
+  return <main className="theatre-journey" dir="rtl" aria-label="الانتقال داخل المسرح">
+    <h1 className="sr-only">الانتقال داخل المسرح</h1>
+    {[start,...(arriving ? [end] : [])].map(frame=><div key={frame} className={`theatre-journey-frame is-route-${frame}`} aria-hidden="true">
+    </div>)}
+    <p className="theatre-journey-status" role="status">{from===4 ? 'تقترب الفتيات من مدخل المسرح.' : from===5 ? 'تدخل الفتيات إلى البهو.' : 'تتجه الفتيات إلى القاعة.'}</p>
+    <button className="theatre-journey-skip" ref={skip} type="button" onClick={onFinish}>تخطّي الانتقال <span aria-hidden="true">←</span></button>
   </main>;
 }
 
 export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   const [index,setIndex] = useState(0);
   const [journey,setJourney] = useState(false);
+  const [passage,setPassage] = useState<4|5|6|null>(null);
   const heading=useRef<HTMLHeadingElement>(null);
   const gesture=useRef<{x:number;y:number}|null>(null);
   const scene=THEATRE_STORY[index];
-  const finishJourney=useCallback(()=>{setJourney(false);setIndex(7);},[]);
-  const skipJourney=useCallback(()=>{setJourney(false);setIndex(4);},[]);
+  const finishJourney=useCallback(()=>{setJourney(false);setIndex(4);},[]);
+  const finishPassage=useCallback(()=>{if (passage!==null) setIndex(passage+1);setPassage(null);},[passage]);
   const goTo=useCallback((next:number)=>{
-    if (journey) return;
-    if (index===3 && next===4 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {setJourney(true);return;}
+    if (journey || passage!==null) return;
+    const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (index===3 && next===4 && animate) {setJourney(true);return;}
+    if ((index===4 || index===5 || index===6) && next===index+1 && animate) {setPassage(index);return;}
     setIndex(Math.max(0,Math.min(THEATRE_STORY.length-1,next)));
-  },[index,journey]);
+  },[index,journey,passage]);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[index]);
   useEffect(()=>{
     const handler=(event:KeyboardEvent)=>{
@@ -74,7 +94,8 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
     };
     window.addEventListener('keydown',handler);return ()=>window.removeEventListener('keydown',handler);
   },[index,goTo]);
-  if (journey) return <TheatreJourney onFinish={finishJourney} onSkip={skipJourney} />;
+  if (journey) return <TheatreJourney onFinish={finishJourney} onSkip={finishJourney} />;
+  if (passage!==null) return <TheatrePassage from={passage} onFinish={finishPassage} />;
   return <main className="theatre-lesson" dir="rtl" aria-label="الحصة الرابعة: موضوع يخصني">
     <div className="library-top">
       <button type="button" onClick={onBack}><Icon name="back" size={18}/> العودة إلى رحلتي</button>
@@ -87,10 +108,8 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       onTouchCancel={()=>{gesture.current=null;}}>
       {scene.setting==='classroom' && <div className="theatre-classroom" aria-hidden="true"><img src="/lesson-three/poses/teacher-classroom.webp" alt=""/></div>}
       {scene.setting==='library' && <div className="theatre-library" aria-hidden="true"><img className="theatre-library-group" src="/lesson-three/seating/teacher-listening.webp" alt=""/><img className="theatre-library-teacher" src="/lesson-three/teacher-near/explain.webp" alt=""/></div>}
-      {['outside','doorway','foyer'].includes(scene.setting) && <div className={`theatre-entry-scene is-${scene.setting}`} aria-hidden="true">
-        <img className="theatre-entry-girls" src="/lesson-four/girls-entering.webp" alt="" />
-      </div>}
-      {scene.setting==='auditorium' && <div className="theatre-illustration" aria-hidden="true"><img className="theatre-audience" src="/lesson-four/audience.webp" alt=""/></div>}
+      {['outside','doorway','foyer'].includes(scene.setting) && <div className={`theatre-entry-scene is-${scene.setting}`} aria-hidden="true" />}
+      {scene.setting==='auditorium' && <div className="theatre-entry-scene is-auditorium" aria-hidden="true" />}
       {scene.setting==='stage' && <div className="theatre-illustration" aria-hidden="true">
         <img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/>

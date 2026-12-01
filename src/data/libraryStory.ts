@@ -8,10 +8,11 @@ export interface LibraryScene {
   sara?: 'listen' | 'speaking' | 'writing';
   laila?: 'listen' | 'writing';
   friend?: 'listen' | 'writing';
-  teacher?: 'ask' | 'listen' | 'explain' | 'notes' | 'second-welcome' | 'second-explain';
-  seating?: 'second-two' | 'second-welcome' | 'second-sara' | 'second-friend' | 'second-laila';
+  teacher?: 'ask' | 'listen' | 'explain' | 'notes' | 'second-welcome' | 'second-explain' | 'third-reading';
+  seating?: 'second-two' | 'second-welcome' | 'second-sara' | 'second-friend' | 'second-laila' | 'third-book' | 'third-sara' | 'third-friend' | 'third-laila';
   question?: string;
   notes?: readonly string[];
+  prompt?: string;
   finale?: boolean;
 }
 
@@ -57,5 +58,26 @@ export const LIBRARY_STORY: readonly LibraryScene[] = [
   {title:'لماذا نحب المكان؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'لماذا تحبين هذا المكان؟',text:'يمكننا ذكر سبب أو شعور.'},
   {title:'شعور جميل',speaker:'زميلة ليلى',phase:'teach',teacher:'listen',seating:'second-friend',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب','الهدوء والسعادة'],text:'أحب الحديقة لأن أشجارها جميلة، وأشعر فيها بالهدوء والسعادة.'},
   {title:'نتحدث عن المكان',speaker:'ليلى',phase:'teach',teacher:'listen',seating:'second-laila',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب','الهدوء والسعادة'],text:'نحب حديقة الحي القريبة من بيوتنا. نقرأ ونلعب فيها، ونشعر بالسعادة بين أشجارها.'},
-  {title:'الأسئلة تفتح الأفكار',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',text:'أحسنتن! استخدمنا الأسئلة مع موضوع جديد، ورتّبت كل واحدة أفكارها. يمكننا أن نلتقي مرة أخرى ونتحدث عن موضوع آخر.',finale:true},
+  {title:'الأسئلة تفتح الأفكار',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',text:'أحسنتن! استخدمنا الأسئلة مع موضوع جديد، ورتّبت كل واحدة أفكارها. لنلتقِ مرة أخرى مع قصة جديدة.'},
+  // اللقاء الثالث: كلمات في سياق، ثم فهمها واستعمالها في سياقات جديدة.
+  {title:'لقاء جديد في المكتبة',speaker:'الراوي',phase:'teach',teacher:'second-welcome',seating:'third-book',text:'في لقاء جديد، جلست الفتيات حول طاولتهن. وضع الأستاذ قصة مصوّرة أمامهن.'},
+  {title:'كلمات تساعدنا',speaker:'مريم',phase:'teach',teacher:'listen',seating:'third-book',text:'لديّ أفكار عن الحديقة، لكنني أريد كلمات تصف ما أراه وما أشعر به.'},
+  {title:'نستمع إلى القصة',speaker:'الأستاذ',phase:'teach',teacher:'third-reading',seating:'third-book',text:'سأقرأ قصة قصيرة. لنستمع إلى الكلمات، ثم نتحدث عن معناها.',prompt:'المعلم: اقرأ القصة حيًّا، ودع الأطفال يستمعون.'},
+  {title:'صباح في الحديقة',speaker:'الأستاذ',phase:'teach',teacher:'third-reading',seating:'third-book',text:'صباحًا، ذهبت سلمى إلى حديقة هادئة. جلست قرب الأشجار، وشعرت بالاطمئنان.',prompt:'المعلم: اقرأ مرة ثانية بتمهّل.'},
+  {title:'كلمة لفتت انتباهي',speaker:'مريم',phase:'teach',teacher:'listen',seating:'third-book',text:'سمعت كلمة «هادئة». ماذا تعني في القصة؟'},
+  {title:'كيف كانت الحديقة؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما معنى «هادئة» في القصة؟',text:'استمعوا إلى إجابات بعضكم.'},
+  {title:'نفهم كلمة هادئة',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',seating:'third-book',text:'كانت الحديقة هادئة: ليس فيها ضجيج كثير. نستطيع أن نقول أيضًا: المكتبة هادئة.',prompt:'المعلم: اطلب مثالًا آخر، واقبل المساعدة.'},
+  {title:'هادئة في مكان آخر',speaker:'سارة',phase:'teach',teacher:'listen',seating:'third-sara',text:'أحب القراءة في غرفة هادئة، حيث أستطيع أن أركّز.',prompt:'المعلم: أين تجدون مكانًا هادئًا؟'},
+  {title:'كيف شعرت سلمى؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'كيف شعرت سلمى قرب الأشجار؟',text:'نتذكر ما سمعناه في القصة.'},
+  {title:'شعور الاطمئنان',speaker:'ليلى',phase:'teach',teacher:'listen',seating:'third-laila',text:'شعرت سلمى بالاطمئنان، أي شعرت بالراحة والأمان.',prompt:'المعلم: مثّل المعنى بصوتك وكلماتك.'},
+  {title:'الاطمئنان في موقف آخر',speaker:'زميلة ليلى',phase:'teach',teacher:'listen',seating:'third-friend',text:'أشعر بالاطمئنان عندما تساعدني صديقتي في موقف يقلقني.',prompt:'المعلم: ادعُ الأطفال لمثال؛ المشاركة اختيارية.'},
+  {title:'متى ذهبت سلمى؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'متى ذهبت سلمى إلى الحديقة؟',text:'نفكر في كلمة تدل على الوقت.'},
+  {title:'كلمة تدل على الوقت',speaker:'سارة',phase:'teach',teacher:'listen',seating:'third-sara',text:'ذهبت صباحًا. تخبرنا كلمة «صباحًا» بوقت الذهاب.',prompt:'المعلم: ما شيء تفعلونه صباحًا؟'},
+  {title:'صباحًا في حياتي',speaker:'مريم',phase:'teach',teacher:'listen',seating:'third-book',text:'أذهب إلى المدرسة صباحًا. استخدمتُ كلمة القصة لأتحدث عن يومي.',prompt:'المعلم: أعطِ وقتًا لأمثلة الأطفال.'},
+  {title:'نختار كلمة مناسبة',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',seating:'third-book',text:'أختار كلمة تساعد المستمع على فهمي: هل أصف المكان، أم الشعور، أم الوقت؟',notes:['هادئة · وصف','الاطمئنان · شعور','صباحًا · وقت'],prompt:'المعلم: اذكر موقفًا ودع الأطفال يختارون.'},
+  {title:'نتذكر معًا',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'أي كلمة تصف مكانًا ليس فيه ضجيج كثير؟',text:'نستمع إلى المحاولات.'},
+  {title:'كلمة وجملة',speaker:'ليلى',phase:'teach',teacher:'listen',seating:'third-laila',text:'المكتبة هادئة. وأستطيع استخدام الكلمة نفسها لوصف مكان آخر.',prompt:'المعلم: شجّع جملة أو إشارة أو مشاركة مع زميل.'},
+  {title:'قصتي بكلماتي',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',seating:'third-book',text:'اختاروا مكانًا تعرفونه. صفوه، واذكروا وقتًا أو شعورًا يناسبه.',prompt:'المعلم: ساعد من يحتاج، دون إلزام بالحفظ.'},
+  {title:'كلمات تبقى معنا',speaker:'سارة',phase:'teach',teacher:'listen',seating:'third-sara',text:'تعلّمنا كلمات من القصة، واستخدمناها لنتحدث عن أماكن ومواقف أخرى.'},
+  {title:'إلى لقاء آخر',speaker:'الأستاذ',phase:'teach',teacher:'second-welcome',seating:'third-book',text:'في لقائنا القادم سنحتفظ بكلماتنا ونجربها معًا.',prompt:'المعلم: احتفِ بكل محاولة.',finale:true},
 ];

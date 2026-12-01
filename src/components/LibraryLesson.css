@@ -170,3 +170,12 @@
   .library-thought.is-single-question .library-thought-words { top:42%; width:88%; }
   .library-thought.is-single-question .library-thought-teacher { left:4%; bottom:2%; width:clamp(70px,20vw,130px); }
 }
+
+/* Short, live teaching suggestions accompany the vocabulary meeting. */
+.library-prompt { margin:10px 0 0; padding:8px 10px; border-radius:12px; background:#f3e6d4; color:#583d35; font-size:15px; line-height:1.45; font-weight:700; }
+@media (max-width:1000px) and (orientation:portrait) {
+ .library-prompt { margin-top:6px; padding:6px 9px; font-size:14px; line-height:1.35; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait), (max-height:550px) and (orientation:landscape) {
+ .library-prompt { margin-top:4px; padding:4px 8px; font-size:13px; line-height:1.3; }
+}

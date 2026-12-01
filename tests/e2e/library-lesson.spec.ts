@@ -22,6 +22,8 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       if (scene.question) await expect(page.locator('.library-card')).toHaveCount(0);
       else {
       await expect(page.locator('.library-dialogue')).toHaveText(scene.text);
+      if (scene.prompt) await expect(page.locator('.library-prompt')).toHaveText(scene.prompt);
+      else await expect(page.locator('.library-prompt')).toHaveCount(0);
       const layout = await page.evaluate(() => {
         const card=document.querySelector<HTMLElement>('.library-card')!, nav=document.querySelector('.library-nav')!, top=document.querySelector('.library-top')!;
         const c=card.getBoundingClientRect(),n=nav.getBoundingClientRect(),t=top.getBoundingClientRect();
@@ -50,7 +52,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
         const size=await page.locator('.library-thought-question').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
         expect(size).toBeGreaterThanOrEqual(24);
       } else await expect(page.locator('.library-stage')).not.toHaveClass(/is-thought/);
-      if ([0,1,3,5,7,8,9,10,12,13,14,16,18,19,21,LIBRARY_STORY.length-1].includes(i) || ['نجتمع مجددًا','موضوع مختلف','في الحديقة','شعور جميل','نتحدث عن المكان'].includes(scene.title)) await page.screenshot({path:`artifacts/library-review/${viewport.width}-${i}.png`});
+      if ([0,1,3,5,7,8,9,10,12,13,14,16,18,19,21,LIBRARY_STORY.length-1].includes(i) || ['نجتمع مجددًا','موضوع مختلف','في الحديقة','شعور جميل','نتحدث عن المكان','صباح في الحديقة'].includes(scene.title)) await page.screenshot({path:`artifacts/library-review/${viewport.width}-${i}.png`});
       if ((i===9 || i===10) && (viewport.width===1440 || viewport.width===390)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
       if (i<LIBRARY_STORY.length-1) await next.click();
     }
@@ -131,7 +133,9 @@ test('the next day brings the girls back to the library for questions about a ne
   }
   await next.click(); await expect(page.getByRole('heading',{name:'نتحدث عن المكان'})).toBeFocused();
   await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','second-laila');
-  await next.click(); await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toBeVisible();
+  await next.click(); await expect(page.getByRole('heading',{name:'الأسئلة تفتح الأفكار'})).toBeFocused();
+  await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toHaveCount(0);
+  await next.click(); await expect(page.getByRole('heading',{name:'لقاء جديد في المكتبة'})).toBeFocused();
 });
 
 test('review does not advance progress',async ({page}) => {
@@ -145,7 +149,7 @@ test('review does not advance progress',async ({page}) => {
 
 test('seating artwork keeps the same canvas and transparent chair gaps',async ({page}) => {
   await seedClassroom(page,2); await page.goto('/#/lesson/3');
-  const result=await page.evaluate(async () => Promise.all(['empty','two','two-sara-speaking','group-concept','maryam-writing','writing','teacher-listening','teacher-maryam-writing','second-two','second-welcome','second-sara','second-friend','second-laila'].map(async name => {
+  const result=await page.evaluate(async () => Promise.all(['empty','two','two-sara-speaking','group-concept','maryam-writing','writing','teacher-listening','teacher-maryam-writing','second-two','second-welcome','second-sara','second-friend','second-laila','third-book','third-sara','third-friend','third-laila'].map(async name => {
     const image=new Image(); image.src=`/lesson-three/seating/${name}.webp`; await image.decode();
     const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
     const ctx=canvas.getContext('2d')!;ctx.drawImage(image,0,0);
@@ -279,3 +283,54 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
     expect(await seating.boundingBox()).toEqual(initial);
   });
 }
+
+test('third library meeting teaches words in context and in new situations',async ({page}) => {
+  const start=LIBRARY_STORY.findIndex(s=>s.title==='لقاء جديد في المكتبة');
+  expect(start).toBeGreaterThan(0);
+  const scenes=LIBRARY_STORY.slice(start);
+  expect(scenes.map(s=>s.title)).toEqual(expect.arrayContaining(['صباح في الحديقة','نفهم كلمة هادئة','شعور الاطمئنان','كلمة تدل على الوقت','قصتي بكلماتي']));
+  expect(scenes.filter(s=>s.finale)).toHaveLength(1);
+  await page.setViewportSize({width:390,height:844});
+  await seedClassroom(page,2); await page.goto('/#/lesson/3');
+  const next=page.getByRole('button',{name:'التالي',exact:true});
+  for (let i=0;i<start;i++) await next.click();
+  const original=await page.locator('.library-seating').boundingBox();
+  for (const scene of scenes) {
+    await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
+    if (!scene.question) {
+      expect(await page.locator('.library-seating').boundingBox()).toEqual(original);
+      if (scene.seating) await expect(page.locator('.library-seating')).toHaveAttribute('data-seating',scene.seating);
+      if (scene.teacher==='third-reading') {
+        await expect(page.locator('.library-standing-teacher img')).toHaveAttribute('src',/third-reading\.webp/);
+        await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','third-book');
+      }
+      if (scene.title==='صباح في الحديقة') {
+        await page.screenshot({path:'artifacts/library-third-meeting/reading-mobile.png'});
+        expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+        await page.waitForTimeout(1000);
+        await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
+      }
+    }
+    if (!scene.finale) await next.click();
+  }
+  await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toBeVisible();
+  await page.getByRole('button',{name:'السابق',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'كلمات تبقى معنا'})).toBeFocused();
+});
+
+test('third meeting keeps the same tabletop book and chair positions in each pose',async ({page}) => {
+  await page.goto('/#/map');
+  const result=await page.evaluate(async () => {
+    const get=async (name:string) => {const img=new Image(); img.src=`/lesson-three/seating/${name}.webp`;await img.decode();const canvas=document.createElement('canvas');canvas.width=1376;canvas.height=768;const ctx=canvas.getContext('2d')!;ctx.drawImage(img,0,0);return ctx.getImageData(0,0,1376,768).data;};
+    const names=['third-book','third-sara','third-friend','third-laila'];
+    const originals=['teacher-listening','second-sara','second-friend','second-laila'];
+    const variants=await Promise.all(names.map(get));const bases=await Promise.all(originals.map(get));
+    let bookDifference=0,chairDifference=0;
+    for(let k=0;k<names.length;k++) {
+      for(let y=385;y<420;y++) for(let x=610;x<785;x++) for(let c=0;c<4;c++) bookDifference+=Math.abs(variants[k][(y*1376+x)*4+c]-variants[0][(y*1376+x)*4+c]);
+      for(let y=470;y<768;y++) for(let x=0;x<1376;x++) for(let c=0;c<4;c++) chairDifference+=Math.abs(variants[k][(y*1376+x)*4+c]-bases[k][(y*1376+x)*4+c]);
+    }
+    return {bookDifference,chairDifference};
+  });
+  expect(result).toEqual({bookDifference:0,chairDifference:0});
+});

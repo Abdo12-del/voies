@@ -74,6 +74,7 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   const [index,setIndex] = useState(0);
   const [entering,setEntering] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const card = useRef<HTMLElement>(null);
   const gesture = useRef<{x:number;y:number}|null>(null);
   const scene = LIBRARY_STORY[index];
   const thoughtScene = Boolean(scene.question);
@@ -83,12 +84,12 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
     if (index === 0 && next === 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {setEntering(true);return;}
     setIndex(Math.max(0,Math.min(LIBRARY_STORY.length-1,next)));
   }, [entering,index]);
-  useEffect(() => { heading.current?.focus({preventScroll:true}); }, [index]);
+  useEffect(() => { if (card.current) card.current.scrollTop=0; heading.current?.focus({preventScroll:true}); }, [index]);
   useEffect(() => {
     const poses = ['maryam-walking','maryam-seated-listen','maryam-seated-worried','maryam-seated-writing','sara-walking','sara-seated-listen','sara-seated-speaking','sara-seated-writing','laila-walking','laila-seated-listen','laila-seated-writing','laila-friend-walking','laila-friend-seated-listen','laila-friend-seated-writing','teacher-walking','teacher-notice','teacher-ask','teacher-listen','teacher-explain','teacher-notes'];
     for (const name of poses) {const image = new Image(); image.src = pose(name);}
-    for (const name of ['empty','two','two-sara-speaking','group-concept','maryam-writing','writing','teacher-listening','teacher-maryam-writing','second-two','second-welcome','second-sara','second-friend','second-laila']) { const seating = new Image(); seating.src = `/lesson-three/seating/${name}.webp`; }
-    for (const name of ['notice','listen','ask','explain','notes','second-welcome','second-explain']) { const teacher = new Image(); teacher.src = `/lesson-three/teacher-near/${name}.webp`; }
+    for (const name of ['empty','two','two-sara-speaking','group-concept','maryam-writing','writing','teacher-listening','teacher-maryam-writing','second-two','second-welcome','second-sara','second-friend','second-laila','third-book','third-sara','third-friend','third-laila']) { const seating = new Image(); seating.src = `/lesson-three/seating/${name}.webp`; }
+    for (const name of ['notice','listen','ask','explain','notes','second-welcome','second-explain','third-reading']) { const teacher = new Image(); teacher.src = `/lesson-three/teacher-near/${name}.webp`; }
   }, []);
   useEffect(() => {
     const onKey = (event:KeyboardEvent) => {
@@ -121,12 +122,13 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
           <p className="library-thought-question">{scene.question}</p>
         </div>
       </div> : <div className="library-art"><People scene={scene} /></div>}
-      {!scene.question && <article className="library-card">
+      {!scene.question && <article ref={card} className="library-card" tabIndex={0} aria-label="نص المشهد وإرشادات المعلم">
         <p className="library-eyebrow">✦ الحصة الثالثة · {scene.phase === 'classroom' ? 'القسم' : 'المكتبة'}</p>
         <h1 ref={heading} tabIndex={-1}>{scene.title}</h1>
         <span className="library-speaker">{scene.speaker}</span>
         <p className="library-dialogue">{scene.text}</p>
-        {scene.notes && <div className="library-notes" aria-label="كلمات مريم لتذكّر أفكارها">{scene.notes.map(note => <span key={note}>{note}</span>)}</div>}
+        {scene.notes && <div className="library-notes" aria-label="كلمات للتذكّر">{scene.notes.map(note => <span key={note}>{note}</span>)}</div>}
+        {scene.prompt && <p className="library-prompt">{scene.prompt}</p>}
         {scene.finale && <>{mode === 'review' ? <><p className="library-review-note">هذه مراجعة ولا تغيّر تقدّم الرحلة.</p><button type="button" className="library-finish" onClick={onBack}>العودة إلى رحلتي</button></> : <button type="button" className="library-finish" onClick={onComplete}>إنهاء الحصة ✓</button>}</>}
       </article>}
     </section>

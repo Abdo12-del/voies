@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { THEATRE_STORY } from '../data/theatreStory';
 import { Icon } from './icons';
+import { VoiceCloseup } from './VoiceCloseup';
 import './LibraryLesson.css';
 import './TheatreLesson.css';
 
@@ -111,6 +112,7 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       {scene.setting==='classroom' && <div className="theatre-classroom" aria-hidden="true"><img src="/lesson-three/poses/teacher-classroom.webp" alt=""/></div>}
       {scene.setting==='library' && <div className="theatre-library" aria-hidden="true"><img className="theatre-library-group" src="/lesson-three/seating/teacher-listening.webp" alt=""/><img className="theatre-library-teacher" src="/lesson-three/teacher-near/explain.webp" alt=""/></div>}
       {['outside','doorway','foyer'].includes(scene.setting) && <div className={`theatre-entry-scene is-${scene.setting}`} aria-hidden="true" />}
+      {scene.setting==='voice' && <VoiceCloseup pose={scene.voicePose ?? 'explaining'} part={scene.voicePart ?? 'air'} />}
       {(scene.setting==='auditorium' || scene.setting==='stage') && <div className="theatre-illustration" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/${scene.audience==='audience-response' ? 'stage-maryam-response' : scene.audience==='audience-sara-response' ? 'stage-sara-response' : 'stage-audience'}.webp)`}}>
         {scene.setting==='stage' && <><img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/></>}

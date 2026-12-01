@@ -2,7 +2,9 @@ export type TheatreScene = {
   title: string;
   speaker: string;
   text: string;
-  setting: 'classroom' | 'library' | 'outside' | 'doorway' | 'foyer' | 'auditorium' | 'stage';
+  setting: 'classroom' | 'library' | 'outside' | 'doorway' | 'foyer' | 'auditorium' | 'stage' | 'voice';
+  voicePose?: 'explaining' | 'throat';
+  voicePart?: 'air' | 'folds' | 'mouth';
   actor?: 'actor-nabil' | 'actor-calm' | 'actor-question' | 'actor-wonder';
   coach?: 'coach-hadi' | 'coach-listen';
   audience?: 'audience' | 'audience-response' | 'audience-sara-response';
@@ -27,6 +29,10 @@ export const THEATRE_STORY: readonly TheatreScene[] = [
   {title:'هل هي معلومة؟',phase:'نلاحظ',speaker:'نبيل، الممثل',setting:'stage',actor:'actor-calm',coach:'coach-listen',audience:'audience',text:'أخبر صديقي بما حدث اليوم.',example:'وصلتِ اليوم.',prompt:'المعلم: قل الجملة كخبر بصوت مريح. ماذا أخبرتُ صديقي؟'},
   {title:'أم سؤال؟',phase:'نلاحظ',speaker:'نبيل، الممثل',setting:'stage',actor:'actor-question',coach:'coach-listen',audience:'audience',text:'والآن أريد أن أعرف إن كنتِ قد وصلتِ.',example:'وصلتِ اليوم؟',prompt:'المعلم: قل الكلمات نفسها كسؤال. هل كنتُ أخبر أم أسأل؟ استمع للمحاولات.'},
   {title:'نكتشف الفرق',phase:'نلاحظ',speaker:'مريم',setting:'stage',actor:'actor-calm',coach:'coach-hadi',audience:'audience-response',text:'الكلمات نفسها تقريبًا، لكنني سمعت فرقًا في طريقة الصوت، ففهمت أن الثانية سؤال.',prompt:'المعلم: أعد الجملتين ودع الأطفال يصفون ما سمعوه بكلماتهم أو بإشارة.'},
+  {title:'من أين يبدأ صوتي؟',phase:'نفهم',speaker:'هادي، الممثل',setting:'voice',voicePose:'explaining',voicePart:'air',text:'لنقترب لنرى كيف يتكوّن صوتنا. عندما نتكلم، يخرج الهواء من الرئتين ويمرّ نحو الحنجرة.',prompt:'المعلم: أشر إلى الرئتين ثم اتبع السهم إلى الحنجرة. تنفّس بشكل طبيعي دون حبس النفس.'},
+  {title:'الحنجرة والصوت',phase:'نفهم',speaker:'هادي، الممثل',setting:'voice',voicePose:'throat',voicePart:'folds',text:'في الحنجرة طيّتان صوتيتان. عندما نقول صوتًا مثل «ممم»، يمرّ الهواء وتَهتزّان، فينشأ الصوت.',prompt:'المعلم: أشر إلى الرسم المبسّط للطيتين. قل «ممم» بلطف، ثم ادعُ الأطفال لتجربته.'},
+  {title:'هل نشعر بالاهتزاز؟',phase:'نتدرّب',speaker:'هادي، الممثل',setting:'voice',voicePose:'throat',voicePart:'folds',text:'يمكننا أن نضع أصابعنا بخفة على مقدمة الرقبة ونقول «ممم» بصوت مريح لنلاحظ الاهتزاز.',prompt:'المعلم: التجربة اختيارية؛ المس الرقبة برفق دون ضغط، وتوقّف إذا شعر أحد بعدم ارتياح.'},
+  {title:'من الصوت إلى الكلمات',phase:'نفهم',speaker:'هادي، الممثل',setting:'voice',voicePose:'explaining',voicePart:'mouth',text:'بعد ذلك يساعدنا الفم واللسان والشفتان على تشكيل الأصوات والكلمات التي يسمعها الآخرون.',prompt:'المعلم: قل «ما» و«مو» ببطء، وادعُ الأطفال إلى ملاحظة حركة شفتيك وتجربتها.'},
   {title:'ما التنغيم؟',phase:'نفهم',speaker:'هادي، الممثل',setting:'stage',actor:'actor-calm',coach:'coach-hadi',audience:'audience',text:'التنغيم هو تغيّر درجة الصوت أثناء الكلام؛ فقد يصعد أو يهبط ليساعدنا على التعبير عن المعنى.',prompt:'المعلم: مثّل تغير الدرجة بيدك وأنت تتحدث، ودع الأطفال يقلّدونك إن أحبّوا.'},
   {title:'درجة الصوت وشدته',phase:'نفهم',speaker:'هادي، الممثل',setting:'stage',actor:'actor-calm',coach:'coach-hadi',audience:'audience',text:'الدرجة تعني حِدّة الصوت أو غِلَظه، أما الشدة فهي علوّه أو انخفاضه. لا نحتاج إلى الصراخ لنغيّر التنغيم.',prompt:'المعلم: قدّم صوتًا حادًّا وآخر غليظًا بشدة مريحة، ثم أكّد أن التعبير ليس صراخًا.'},
   {title:'صوت يقدّم خبرًا',phase:'نتدرّب',speaker:'نبيل، الممثل',setting:'stage',actor:'actor-calm',coach:'coach-listen',audience:'audience',text:'أخبركنّ بشيء أحبّه. أقول الجملة بوضوح وأنهي فكرتي براحة.',example:'أحب الرسم.',prompt:'المعلم: اقرأ نموذجًا، ثم اقرأ مع الأطفال، وبعدها ادعُ من يرغب إلى المحاولة.'},

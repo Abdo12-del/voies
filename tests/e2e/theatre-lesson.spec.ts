@@ -1,15 +1,17 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { seedClassroom } from './classroom-fixture';
-import { THEATRE_STORY } from '../../src/data/theatreStory';
+import { THEATRE_CURRICULUM_SESSIONS, THEATRE_STORY } from '../../src/data/theatreStory';
+import { audienceAsset } from '../../src/components/TheatreLesson';
 
 for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
   test(`the teacher can present every theatre scene at ${viewport.width}x${viewport.height}`,async ({page})=>{
-    test.setTimeout(90000);
+    test.setTimeout(150000);
     await page.setViewportSize(viewport); await seedClassroom(page,3); await page.goto('/#/lesson/4');
     for(const [i,scene] of THEATRE_STORY.entries()) {
       await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
       await expect(page.locator('.theatre-dialogue')).toHaveText(scene.text);
+      if (scene.session) await expect(page.locator('.theatre-eyebrow')).toContainText(THEATRE_CURRICULUM_SESSIONS[scene.session].label);
       if (scene.phase) await expect(page.locator('.theatre-eyebrow')).toContainText(scene.phase);
       if (scene.example) await expect(page.locator('.theatre-example')).toHaveText(scene.example);
       else await expect(page.locator('.theatre-example')).toHaveCount(0);
@@ -35,7 +37,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
         expect(closeup && card && (closeup.x+closeup.width<=card.x || closeup.x>=card.x+card.width || closeup.y+closeup.height<=card.y || closeup.y>=card.y+card.height)).toBeTruthy();
       }
       if (scene.setting==='auditorium' || scene.setting==='stage') {
-        const file=scene.audience==='audience-response' ? 'stage-maryam-response' : scene.audience==='audience-sara-response' ? 'stage-sara-response' : 'stage-audience';
+        const file=audienceAsset(scene.audience);
         const illustration=page.locator('.theatre-illustration');
         await expect(illustration).toHaveCSS('background-image', new RegExp(`${file}\\.webp`));
         await expect(illustration.locator('img')).toHaveCount(scene.setting==='stage' ? 2 : 0);
@@ -46,7 +48,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       }
       const layout=await page.evaluate(()=>{const c=document.querySelector('.theatre-card')!.getBoundingClientRect(),n=document.querySelector('.theatre-nav')!.getBoundingClientRect(),t=document.querySelector('.library-top')!.getBoundingClientRect();return {fits:c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight, clearNav:c.bottom<=n.top||c.right<=n.left||c.left>=n.right,clearTop:c.top>=t.bottom||c.right<=t.left||c.left>=t.right};});
       expect(layout.fits).toBe(true);expect(layout.clearNav).toBe(true);expect(layout.clearTop).toBe(true);
-      if ([2,4,5,6,7,8,15].includes(i) || (viewport.width===1440 && ['دور مريم على المسرح','ورقة مريم: الرسم'].includes(scene.title))) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});
+      if ([2,4,5,6,7,8,10,17,44,50,55,63].includes(i) && [1440,390].includes(viewport.width)) await page.screenshot({path:`artifacts/theatre-review/${viewport.width}-${i}.png`});
       if(i===7 && [1440,390].includes(viewport.width)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
       if(i<THEATRE_STORY.length-1) await page.getByRole('button',{name:'التالي',exact:true}).click();
     }
@@ -55,22 +57,47 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
   });
 }
 
-test('the close-up explains air, vocal folds and speech before returning to the theatre', async ({page})=>{
+test('the close-up explains air, vocal folds and speech before returning to abdominal breathing on stage', async ({page})=>{
   const closeups=THEATRE_STORY.filter(scene=>scene.setting==='voice');
   expect(closeups.map(scene=>scene.voicePart)).toEqual(['air','folds','folds','mouth']);
   expect(new Set(closeups.map(scene=>scene.voicePose)).size).toBe(2);
-  expect(closeups.every(scene=>scene.prompt && scene.speaker==='هادي، الممثل')).toBe(true);
+  expect(closeups.every(scene=>scene.prompt && scene.speaker==='هادي، الممثل' && scene.session===11)).toBe(true);
+  const firstVoice=THEATRE_STORY.findIndex(scene=>scene.setting==='voice');
   await seedClassroom(page,3); await page.goto('/#/lesson/4');
-  for(let i=0;i<12;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  for(let i=0;i<firstVoice;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
   for (const [title,part] of [['من أين يبدأ صوتي؟','الهواء من الرئتين'],['الحنجرة والصوت','الطيّتان الصوتيتان في الحنجرة'],['هل نشعر بالاهتزاز؟','الطيّتان الصوتيتان في الحنجرة'],['من الصوت إلى الكلمات','الفم واللسان والشفتان']] as const) {
     await expect(page.getByRole('heading',{name:title})).toBeFocused();
     await expect(page.locator('.voice-diagram-step.is-current')).toHaveText(part);
     await page.getByRole('button',{name:'التالي',exact:true}).click();
   }
-  await expect(page.getByRole('heading',{name:'ما التنغيم؟'})).toBeFocused();
+  await expect(page.getByRole('heading',{name:'التنفّس البطني المريح'})).toBeFocused();
   await expect(page.locator('.voice-closeup')).toHaveCount(0);
   await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-audience\.webp/);
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(2);
+});
+
+test('station 4 covers expressive reading (sessions 9–10) and vocal delivery (sessions 11–12) in sequence', ()=>{
+  const sessionBlocks = THEATRE_STORY.reduce<number[]>((acc, scene) => {
+    if (scene.session && acc[acc.length - 1] !== scene.session) acc.push(scene.session);
+    return acc;
+  }, []);
+  expect(sessionBlocks).toEqual([9, 10, 11, 12]);
+  expect(THEATRE_STORY.filter(scene => scene.finale)).toHaveLength(1);
+  expect(THEATRE_STORY[THEATRE_STORY.length - 1].finale).toBe(true);
+  for (const [session, titles] of [
+    [9, ['نفهم النص أولًا', 'أين نقف؟', 'متى نصل ومتى نقف؟', 'سارة توظّف علامات الترقيم']],
+    [10, ['ما التنغيم؟', 'ما النبر في الجملة؟', 'السارد وشخصيات الحوار', 'ورقة مريم: الرسم']],
+    [11, ['التنفّس البطني المريح', 'درجة الصوت وشدته', 'درجة الإسماع بحسب المسافة', 'أتحكّم في سرعتي']],
+    [12, ['نبرة راتبة أم نبرة حيّة؟', 'الصمت والوقفة للتعبير', 'أوفّق بين صوتي والموقف', 'مريم تتحدث بلا ورقة', 'أقدّم موضوعي']],
+  ] as const) {
+    for (const title of titles) {
+      expect(THEATRE_STORY.some(scene => scene.session === session && scene.title === title)).toBe(true);
+    }
+  }
+  for (const actor of ['actor-reading', 'actor-project', 'actor-monotone'] as const) expect(THEATRE_STORY.some(s => s.actor === actor)).toBe(true);
+  for (const coach of ['coach-pause', 'coach-breathing'] as const) expect(THEATRE_STORY.some(s => s.coach === coach)).toBe(true);
+  for (const aud of ['audience-laila-response', 'audience-friend-response'] as const) expect(THEATRE_STORY.some(s => s.audience === aud)).toBe(true);
+  expect(THEATRE_STORY.some(s => s.performer === 'maryam-speaking')).toBe(true);
 });
 
 test('the lesson builds from listening to supported practice and personal speaking', async ({page})=>{

@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { THEATRE_STORY } from '../data/theatreStory';
+import { THEATRE_CURRICULUM_SESSIONS, THEATRE_STORY, type TheatreScene } from '../data/theatreStory';
 import { Icon } from './icons';
 import { VoiceCloseup } from './VoiceCloseup';
 import './LibraryLesson.css';
 import './TheatreLesson.css';
 
 interface Props { id:number; mode:'learn'|'review'; onBack:()=>void; onPickSpeaker:()=>void; onComplete:()=>void }
+
+export function audienceAsset(audience?: TheatreScene['audience']) {
+  if (audience === 'audience-response') return 'stage-maryam-response';
+  if (audience === 'audience-sara-response') return 'stage-sara-response';
+  if (audience === 'audience-laila-response') return 'stage-laila-response';
+  if (audience === 'audience-friend-response') return 'stage-friend-response';
+  return 'stage-audience';
+}
 
 const JOURNEY_IMAGES = [
   '/lesson-three/library-background.webp', '/lesson-three/seating/teacher-listening.webp', '/lesson-three/teacher-near/explain.webp',
@@ -88,6 +96,12 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   },[index,journey,passage]);
   useEffect(()=>{if (card.current) card.current.scrollTop=0;heading.current?.focus({preventScroll:true});},[index]);
   useEffect(()=>{
+    for (const name of ['stage-audience','stage-maryam-response','stage-sara-response','stage-laila-response','stage-friend-response','actor-nabil','actor-calm','actor-question','actor-wonder','actor-reading','actor-project','actor-monotone','coach-hadi','coach-listen','coach-pause','coach-breathing','performance-maryam','performance-sara','performance-laila','performance-friend','performance-maryam-speaking']) {
+      const img = new Image();
+      img.src = `/lesson-four/${name}.webp`;
+    }
+  },[]);
+  useEffect(()=>{
     const handler=(event:KeyboardEvent)=>{
       if(document.querySelector('[role=dialog], dialog[open]') || (event.target as HTMLElement|null)?.closest('input, textarea, select, [contenteditable]')) return;
       if(event.key==='ArrowLeft') {event.preventDefault();goTo(index+1);}
@@ -118,12 +132,12 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
         <p className="performance-paper-label">ورقة القراءة · {scene.speaker}</p>
         {scene.paperLines?.map(line => <p className="performance-paper-line" key={line}>{line}</p>)}
       </div>}
-      {(scene.setting==='auditorium' || scene.setting==='stage') && <div className="theatre-illustration" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/${scene.audience==='audience-response' ? 'stage-maryam-response' : scene.audience==='audience-sara-response' ? 'stage-sara-response' : 'stage-audience'}.webp)`}}>
+      {(scene.setting==='auditorium' || scene.setting==='stage') && <div className="theatre-illustration" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/${audienceAsset(scene.audience)}.webp)`}}>
         {scene.setting==='stage' && <><img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/></>}
       </div>}
       <article ref={card} className="theatre-card" tabIndex={0} aria-label="نص المشهد وإرشادات المعلم">
-        <p className="theatre-eyebrow">✦ الحصة الرابعة · {scene.setting==='classroom'?'القسم':scene.setting==='library'?'المكتبة':'المسرح'}{scene.phase && ` · ${scene.phase}`}</p>
+        <p className="theatre-eyebrow">✦ {scene.session ? THEATRE_CURRICULUM_SESSIONS[scene.session].label : `المحطة الرابعة · ${scene.setting==='classroom'?'القسم':scene.setting==='library'?'المكتبة':'المسرح'}`}{scene.phase && ` · ${scene.phase}`}</p>
         <h1 ref={heading} tabIndex={-1}>{scene.title}</h1>
         <span className="theatre-speaker">{scene.speaker}</span>
         <p className="theatre-dialogue">{scene.text}</p>

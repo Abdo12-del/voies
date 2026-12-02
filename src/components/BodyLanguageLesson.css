@@ -111,27 +111,27 @@
 }
 
 .plaza-yasmin {
-  left: 42%;
-  bottom: 11.5%;
-  height: 51%;
+  left: 46.2%;
+  bottom: 12%;
+  height: 49.5%;
 }
 
 .plaza-yassin {
-  left: 52.8%;
-  bottom: 12%;
-  height: 51.5%;
+  left: 57.2%;
+  bottom: 12.4%;
+  height: 50%;
 }
 
 .is-shot-maryam-practice .plaza-yasmin {
-  left: 54.6%;
-  bottom: 16.5%;
-  height: 43.5%;
+  left: 55.8%;
+  bottom: 18%;
+  height: 40.5%;
 }
 
 .is-shot-maryam-practice .plaza-yassin {
-  left: 62.4%;
-  bottom: 17%;
-  height: 44%;
+  left: 64.6%;
+  bottom: 18.4%;
+  height: 41%;
 }
 
 /* Visual interlude cards for Speaker Stance & Presence Zone with both twins */
@@ -367,8 +367,10 @@
 }
 
 @media (min-width: 1001px) and (min-height: 650px) {
+  .plaza-shot.is-shot-plaza-quiet .plaza-illustration,
   .plaza-shot.is-shot-plaza-mime .plaza-illustration {
-    left: -5%;
+    width: max(106.5%, 179.166667vh);
+    left: -6.5%;
   }
   .plaza-shot.is-shot-bench-front .plaza-illustration {
     width: max(106%, 172vh);
@@ -379,12 +381,12 @@
     width: min(27.5%, 392px);
   }
   .plaza-shot.is-shot-maryam-practice .plaza-illustration {
-    width: max(108%, 172vh);
-    left: -7.5%;
+    width: max(111%, 179.166667vh);
+    left: -11%;
   }
   .plaza-stage.is-maryam-practice .plaza-card {
     right: 1.2%;
-    width: min(25%, 358px);
+    width: min(24%, 342px);
   }
 }
 
@@ -394,6 +396,10 @@
     left: -7%;
     top: 68px;
     transform: none;
+  }
+  .plaza-shot.is-shot-maryam-practice .plaza-illustration {
+    width: 122%;
+    left: -10%;
   }
   .plaza-shot.is-shot-bench-front .plaza-illustration {
     width: 118%;
@@ -524,14 +530,31 @@
 }
 
 @media (max-height: 550px) and (orientation: landscape) {
+  .plaza-shot.is-shot-plaza-quiet .plaza-illustration,
   .plaza-shot.is-shot-plaza-mime .plaza-illustration {
-    left: -6%;
+    width: max(108%, 179.166667vh);
+    left: -8%;
   }
   .plaza-shot.is-shot-bench-front .plaza-illustration {
+    width: max(106%, 179.166667vh);
     left: -6%;
   }
   .plaza-shot.is-shot-maryam-practice .plaza-illustration {
-    left: -10%;
+    width: max(116%, 179.166667vh);
+    left: -16%;
+  }
+  .is-shot-maryam-practice .plaza-yasmin {
+    left: 55.4%;
+    height: 39%;
+  }
+  .is-shot-maryam-practice .plaza-yassin {
+    left: 63.8%;
+    height: 39.5%;
+  }
+  .plaza-stage.is-maryam-practice .plaza-card,
+  .plaza-stage.is-maryam-practice ~ .plaza-nav {
+    right: 1.5%;
+    width: 28.5%;
   }
   .plaza-guide {
     top: 54px;

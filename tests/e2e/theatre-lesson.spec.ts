@@ -65,12 +65,12 @@ test('the close-up explains air, vocal folds and speech before returning to abdo
   const firstVoice=THEATRE_STORY.findIndex(scene=>scene.setting==='voice');
   await seedClassroom(page,3); await page.goto('/#/lesson/4');
   for(let i=0;i<firstVoice;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
-  for (const [title,part] of [['من أين يبدأ صوتي؟','الهواء من الرئتين'],['الحنجرة والصوت','الطيّتان الصوتيتان في الحنجرة'],['هل نشعر بالاهتزاز؟','الطيّتان الصوتيتان في الحنجرة'],['من الصوت إلى الكلمات','الفم واللسان والشفتان']] as const) {
+  for (const [title,part] of [['من أين يبدأ صوتي؟','الهواء من الرئتين'],['الحنجرة والصوت','الأوتار الصوتية في الحنجرة'],['هل نشعر بالاهتزاز؟','الأوتار الصوتية في الحنجرة'],['من الصوت إلى الكلمات','الفم واللسان والشفتان']] as const) {
     await expect(page.getByRole('heading',{name:title})).toBeFocused();
     await expect(page.locator('.voice-diagram-step.is-current')).toHaveText(part);
     await page.getByRole('button',{name:'التالي',exact:true}).click();
   }
-  await expect(page.getByRole('heading',{name:'التنفّس البطني المريح'})).toBeFocused();
+  await expect(page.getByRole('heading',{name:'نَفَسٌ هادئٌ ومريح'})).toBeFocused();
   await expect(page.locator('.voice-closeup')).toHaveCount(0);
   await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-audience\.webp/);
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(2);
@@ -85,10 +85,10 @@ test('station 4 covers expressive reading (sessions 9–10) and vocal delivery (
   expect(THEATRE_STORY.filter(scene => scene.finale)).toHaveLength(1);
   expect(THEATRE_STORY[THEATRE_STORY.length - 1].finale).toBe(true);
   for (const [session, titles] of [
-    [9, ['نفهم النص أولًا', 'أين نقف؟', 'متى نصل ومتى نقف؟', 'سارة توظّف علامات الترقيم']],
-    [10, ['ما التنغيم؟', 'ما النبر في الجملة؟', 'السارد وشخصيات الحوار', 'ورقة مريم: الرسم']],
-    [11, ['التنفّس البطني المريح', 'درجة الصوت وشدته', 'درجة الإسماع بحسب المسافة', 'أتحكّم في سرعتي']],
-    [12, ['نبرة راتبة أم نبرة حيّة؟', 'الصمت والوقفة للتعبير', 'أوفّق بين صوتي والموقف', 'مريم تتحدث بلا ورقة', 'أقدّم موضوعي']],
+    [9, ['نفهم النص أولًا', 'أين نقف؟', 'متى نصل ومتى نقف؟', 'سارة تقرأ مع الفاصلة والنقطة']],
+    [10, ['كيف تتلوّن نغمة صوتي؟', 'كيف أُظهر الكلمة المهمّة؟', 'الراوي وشخصيات القصة', 'ورقة مريم: الرسم']],
+    [11, ['نَفَسٌ هادئٌ ومريح', 'صوتٌ مريحٌ بلا صراخ', 'قوّة صوتي على قدر المسافة', 'أتحكّم في سرعتي']],
+    [12, ['صوتٌ كالآلة أم صوتٌ حيّ؟', 'الصمت والوقفة للتعبير', 'صوتي يناسب الموقف', 'مريم تتحدث بلا ورقة', 'أقدّم موضوعي']],
   ] as const) {
     for (const title of titles) {
       expect(THEATRE_STORY.some(scene => scene.session === session && scene.title === title)).toBe(true);
@@ -104,7 +104,7 @@ test('the lesson builds from listening to supported practice and personal speaki
   const stages=THEATRE_STORY.filter(scene=>scene.setting==='stage');
   expect([...new Set(stages.map(scene=>scene.phase))]).toEqual(['نلاحظ','نفهم','نتدرّب','نمثّل','نطبّق','نراجع']);
   expect(stages.every(scene=>scene.prompt && scene.actor && scene.coach && scene.audience)).toBe(true);
-  for (const title of ['درجة الصوت وشدته','أسئلة مختلفة','أين نقف؟','موقف في الحديقة','موقف في المكتبة','أختار موضوعي','ماذا تعلّمنا؟']) expect(stages.some(scene=>scene.title===title)).toBe(true);
+  for (const title of ['صوتٌ مريحٌ بلا صراخ','أسئلة مختلفة','أين نقف؟','موقف في الحديقة','موقف في المكتبة','أختار موضوعي','ماذا تعلّمنا؟']) expect(stages.some(scene=>scene.title===title)).toBe(true);
   await page.setViewportSize({width:320,height:568});
   await seedClassroom(page,3); await page.goto('/#/lesson/4');
   for(let i=0;i<10;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();

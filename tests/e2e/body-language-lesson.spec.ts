@@ -212,12 +212,12 @@ for (const vp of VIEWPORTS) {
       path: `artifacts/lesson-five/qa/shot-bench-aha-${vp.width}x${vp.height}.png`,
     });
 
-    // Scene 14: Yassin framing Presence Zone silently
+    // Scene 14: Yassin framing hand area silently
     for (let i = 0; i < 6; i++) {
       await page.getByRole("button", { name: "التالي" }).click();
     }
     await expect(
-      page.getByRole("heading", { name: "ياسين يرسم مربّع الحضور في الهواء!" }),
+      page.getByRole("heading", { name: "ياسين يرسم مربّع اليدين في الهواء!" }),
     ).toBeVisible();
     await page.screenshot({
       path: `artifacts/lesson-five/qa/shot-twins-zone-${vp.width}x${vp.height}.png`,

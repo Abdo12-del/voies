@@ -137,8 +137,8 @@ function BodyLanguageGuide({
       <figure className="plaza-guide-diagram">
         <figcaption>
           {isPosture
-            ? "ركائز وقفة المتحدث المتزنة"
-            : "إيماءات منطقة الحضور (الصدر – الخصر)"}
+            ? "كيف أقف بثبات وراحة؟"
+            : "ثلاث حركات لليدين (بين الصدر والخصر)"}
         </figcaption>
         <div className="plaza-guide-list">
           {isPosture ? (
@@ -151,8 +151,8 @@ function BodyLanguageGuide({
                   </svg>
                 </span>
                 <div className="plaza-guide-copy">
-                  <strong>١. قدمان ثابتتان باتساع مريح</strong>
-                  <span>وزنٌ متوازن على الأرض بلا تأرجح</span>
+                  <strong>١. قدماي ثابتتان على الأرض</strong>
+                  <span>أقف براحةٍ من غير تمايل</span>
                 </div>
               </div>
               <div className="plaza-guide-item">
@@ -164,8 +164,8 @@ function BodyLanguageGuide({
                   </svg>
                 </span>
                 <div className="plaza-guide-copy">
-                  <strong>٢. كتفان مسترخيان وصدر مفتوح</strong>
-                  <span>يمنحان التنفّس والصوت راحةً وثباتًا</span>
+                  <strong>٢. كتفاي مرتاحان وظهري معتدل</strong>
+                  <span>لأتنفّس وأتكلّم بسهولة</span>
                 </div>
               </div>
               <div className="plaza-guide-item">
@@ -176,8 +176,8 @@ function BodyLanguageGuide({
                   </svg>
                 </span>
                 <div className="plaza-guide-copy">
-                  <strong>٣. نظرٌ دافئ موزّع بلطف</strong>
-                  <span>ثانيتان لكلّ جهة من دون تحديق مرهق</span>
+                  <strong>٣. أنظر إلى مَن يسمعني بلطف</strong>
+                  <span>أنقل نظري بهدوءٍ من شخصٍ إلى آخر</span>
                 </div>
               </div>
             </>
@@ -190,8 +190,8 @@ function BodyLanguageGuide({
                   </svg>
                 </span>
                 <div className="plaza-guide-copy">
-                  <strong>١. فتح الكفّين بوضوح</strong>
-                  <span>للترحيب وعرض الفكرة بصدقٍ وودّ</span>
+                  <strong>١. أفتح كفّيّ بلطف</strong>
+                  <span>لأرحّب بزملائي وأعرض فكرتي</span>
                 </div>
               </div>
               <div className="plaza-guide-item">
@@ -202,8 +202,8 @@ function BodyLanguageGuide({
                   </svg>
                 </span>
                 <div className="plaza-guide-copy">
-                  <strong>٢. التعداد بالأصابع</strong>
-                  <span>لترتيب النقاط: أولًا، ثانيًا، ثالثًا</span>
+                  <strong>٢. أعدّ بأصابعي</strong>
+                  <span>لأرتّب أفكاري: أوّلًا، ثانيًا، ثالثًا</span>
                 </div>
               </div>
               <div className="plaza-guide-item">
@@ -213,8 +213,8 @@ function BodyLanguageGuide({
                   </svg>
                 </span>
                 <div className="plaza-guide-copy">
-                  <strong>٣. تمثيل الحجم أو الاتجاه</strong>
-                  <span>إشارة هادئة لا تغطّي الوجه ولا تشتّت</span>
+                  <strong>٣. أوضّح الكبير والصغير بيديّ</strong>
+                  <span>بحركةٍ هادئة لا تغطّي وجهي</span>
                 </div>
               </div>
             </>
@@ -317,10 +317,10 @@ export function BodyLanguageLesson({
 
   const angleLabel =
     scene.setting === "bench-front"
-      ? "زاوية المقعد"
+      ? "عند المقعد"
       : scene.setting === "guide"
-        ? "الخلاصة البصرية"
-        : "زاوية الساحة";
+        ? "بطاقة التذكّر"
+        : "في الساحة";
 
   return (
     <main

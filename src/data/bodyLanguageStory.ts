@@ -14,7 +14,12 @@ export type BenchFrontPose =
   | "bench-aha"
   | "bench-listening";
 
-export type SamiPose = "sami-surprised" | "sami-introducing";
+export type SamiPose =
+  | "sami-surprised"
+  | "sami-greeting-twins"
+  | "sami-theatre-regular"
+  | "sami-introducing"
+  | "sami-proud-wave";
 
 export type YasminPose =
   | "yasmin-welcome"
@@ -525,15 +530,39 @@ export const BODY_LANGUAGE_STORY: BodyLanguageScene[] = [
     setting: "plaza-mime",
     session: "lesson14",
     phase: "سامي يعرف الشقيقَين",
-    audience: "plaza-laila-response",
-    sami: "sami-introducing",
-    yasmin: "yasmin-wave",
+    audience: "plaza-sara-response",
+    sami: "sami-greeting-twins",
+    yasmin: "yasmin-welcome",
     yassin: "yassin-introduce-self",
     title: "لقد تعرّفتنّ على الشقيقَين!",
     speaker: "سامي",
-    text: "ابتسم سامي بسعادةٍ ولوّح للشقيقَين ياسمين وياسين فردّا تحيّته بابتسامةٍ صامتةٍ دافئة، ثمّ قال لأختَيه وصديقتيهما: «لقد تعرّفتنّ إذن على الشقيقَين ياسمين وياسين! أنا أعرفهما جيّدًا؛ فأنا آتي دائمًا إلى المسرح وأحبّ مشاهدة عروضهما الصامتة!»",
-    example:
-      "فرح سامي حين رأى أختَيه وصديقتيهما قد تعلّمن من الشقيقَين حركات الترحيب والتعريف والإشارة والمشاعر وتوافق الحركة مع الصوت الواضح.",
+    text: "وضع سامي كفّه على صدره بابتسامةٍ دافئةٍ وأشار بكفّه المفتوحة بلطفٍ نحو ياسمين وياسين فردّا تحيّته الصامتة بمودّة، ثمّ قال لأختَيه وصديقتيهما: «لقد تعرّفتنّ إذن على الشقيقَين ياسمين وياسين! أنا أعرفهما جيّدًا!»",
+  },
+  {
+    id: "sami-theatre-regular",
+    setting: "plaza-mime",
+    session: "lesson14",
+    phase: "زائر المسرح الدائم",
+    audience: "plaza-maryam-response",
+    sami: "sami-theatre-regular",
+    yasmin: "yasmin-silent-bravo",
+    yassin: "yassin-calm-rest",
+    title: "أحبّ عروض المسرح دائماً!",
+    speaker: "سامي",
+    text: "أشار سامي بيده نحو المسرح الكبير خلفه قائلًا بحماس: «أنا آتي دائمًا إلى هذا المسرح وأحبّ مشاهدة عروض الشقيقَين الصامتة؛ فكلّ حركةٍ منهما تشرح المعنى بوضوحٍ وجمال!»",
+  },
+  {
+    id: "sami-praises-girls",
+    setting: "plaza-mime",
+    session: "lesson14",
+    phase: "تشجيع سامي",
+    audience: "plaza-sara-response",
+    sami: "sami-introducing",
+    yasmin: "yasmin-gaze",
+    yassin: "yassin-introduce-self",
+    title: "فخورٌ بما تعلّمتنّه اليوم!",
+    speaker: "سامي",
+    text: "التفت سامي بكفّه المفتوحة نحو أختَيه وصديقتيهما مشجّعًا وقال: «كم أنا فخورٌ بكنّ! الآن صارت لكنّ وقفةٌ مريحةٌ وإشاراتٌ لطيفةٌ ترافق صوتكنّ الواضح في كلّ مكان!»",
   },
   {
     id: "station-five-finale",
@@ -541,12 +570,12 @@ export const BODY_LANGUAGE_STORY: BodyLanguageScene[] = [
     session: "lesson14",
     phase: "ختام المحطة الخامسة",
     audience: "plaza-audience",
-    sami: "sami-introducing",
+    sami: "sami-proud-wave",
     yasmin: "yasmin-wave",
     yassin: "yassin-introduce-self",
     title: "صوتٌ واضح وجسدٌ صادق",
     speaker: "الراوي",
-    text: "ودّعت الفتياتُ وأخوهما سامي الشقيقَين الصامتَين ياسمين وياسين بتلويحةٍ صامتةٍ دافئةٍ عند نافورة المسرح، مستعدّاتٍ لمواصلة رحلتهنّ بصوتٍ واضحٍ وحركةٍ صادقةٍ مريحة.",
+    text: "لوّح سامي والفتياتُ للشقيقَين الصامتَين ياسمين وياسين بتلويحةٍ دافئةٍ عند نافورة المسرح، مستعدّاتٍ لمواصلة رحلتهنّ بصوتٍ واضحٍ وحركةٍ صادقةٍ مريحة.",
     finale: true,
   },
 ];

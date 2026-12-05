@@ -112,13 +112,17 @@
 }
 
 .plaza-sami {
-  left: 45.4%;
+  left: 45.6%;
   bottom: 14.5%;
   height: 48.5%;
 }
 
 .plaza-illustration[data-sami="sami-surprised"] .plaza-sami {
-  left: 44.8%;
+  left: 45.1%;
+}
+
+.plaza-illustration[data-sami="sami-greeting-twins"] .plaza-sami {
+  left: 45.5%;
 }
 
 .plaza-yasmin {

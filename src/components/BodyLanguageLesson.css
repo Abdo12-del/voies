@@ -411,9 +411,17 @@
     width: max(106%, 172vh);
     left: -5.5%;
   }
+  .plaza-shot.is-shot-bench-front .plaza-illustration[data-bench="bench-surprised"] {
+    width: max(108.5%, 175vh);
+    left: -8.5%;
+  }
   .plaza-stage.is-bench-front .plaza-card {
     right: 1.6%;
     width: min(27.8%, 396px);
+  }
+  .plaza-stage.is-bench-front[data-bench="bench-surprised"] .plaza-card {
+    right: 1.3%;
+    width: min(23.5%, 342px);
   }
   .plaza-stage[data-has-sami="true"] .plaza-card {
     right: 1.5%;
@@ -444,6 +452,10 @@
   .plaza-shot.is-shot-bench-front .plaza-illustration {
     width: 118%;
     left: -3%;
+  }
+  .plaza-shot.is-shot-bench-front .plaza-illustration[data-bench="bench-surprised"] {
+    width: 120%;
+    left: -8%;
   }
   .plaza-guide {
     top: 68px;
@@ -616,6 +628,15 @@
   .plaza-shot.is-shot-bench-front .plaza-illustration {
     width: max(106%, 179.166667vh);
     left: -6%;
+  }
+  .plaza-shot.is-shot-bench-front .plaza-illustration[data-bench="bench-surprised"] {
+    width: max(112%, 179.166667vh);
+    left: -10.5%;
+  }
+  .plaza-stage.is-bench-front[data-bench="bench-surprised"] .plaza-card,
+  .plaza-stage.is-bench-front[data-bench="bench-surprised"] ~ .plaza-nav {
+    right: 1.4%;
+    width: 26%;
   }
   .plaza-shot.is-shot-maryam-practice .plaza-illustration,
   .plaza-shot.is-shot-plaza-mime .plaza-illustration[data-has-sami="true"] {

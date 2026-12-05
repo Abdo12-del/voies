@@ -96,6 +96,7 @@ function SceneVisual({
       <div
         className="plaza-illustration"
         data-has-sami={scene.sami ? "true" : undefined}
+        data-bench={scene.bench ?? ""}
         data-sami={scene.sami ?? ""}
         data-yasmin={scene.yasmin ?? ""}
         data-yassin={scene.yassin ?? ""}
@@ -446,6 +447,7 @@ export function BodyLanguageLesson({
       <section
         className={`plaza-stage is-${scene.setting}${cameraTransition ? ` is-panning-${cameraTransition.direction}` : ""}`}
         data-has-sami={scene.sami ? "true" : undefined}
+        data-bench={scene.bench}
         aria-label={`المشهد ${index + 1} من ${BODY_LANGUAGE_STORY.length}: ${scene.title}`}
         onTouchStart={(event) => {
           const p = event.changedTouches[0];

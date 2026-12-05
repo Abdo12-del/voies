@@ -308,7 +308,7 @@ for (const vp of VIEWPORTS) {
       guideCardOverlap: false,
     });
 
-    // Scene 33: Girls surprised on the bench
+    // Scene 33: Girls surprised on the bench looking directly at Sami
     await nextBtn.click();
     await expect(
       page.getByRole("heading", { name: "أخونا سامي هنا؟!" }),
@@ -319,6 +319,9 @@ for (const vp of VIEWPORTS) {
       topCardOverlap: false,
       cardNavOverlap: false,
       guideCardOverlap: false,
+    });
+    await page.screenshot({
+      path: `artifacts/lesson-five/qa/shot-bench-surprised-${vp.width}x${vp.height}.png`,
     });
 
     // Scene 34: Sami greets & gestures toward the twin siblings (sami-greeting-twins)

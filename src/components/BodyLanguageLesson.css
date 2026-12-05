@@ -112,13 +112,13 @@
 }
 
 .plaza-sami {
-  left: 40.2%;
-  bottom: 11.8%;
-  height: 50.5%;
+  left: 45.4%;
+  bottom: 14.5%;
+  height: 48.5%;
 }
 
 .plaza-illustration[data-sami="sami-surprised"] .plaza-sami {
-  left: 39%;
+  left: 44.8%;
 }
 
 .plaza-yasmin {
@@ -134,15 +134,15 @@
 }
 
 .plaza-illustration[data-has-sami="true"] .plaza-yasmin {
-  left: 49.4%;
-  bottom: 12.2%;
-  height: 47.5%;
+  left: 54.2%;
+  bottom: 14.5%;
+  height: 46%;
 }
 
 .plaza-illustration[data-has-sami="true"] .plaza-yassin {
-  left: 56.8%;
-  bottom: 12.5%;
-  height: 48%;
+  left: 61.4%;
+  bottom: 14.8%;
+  height: 46.5%;
 }
 
 .plaza-illustration[data-yassin="yassin-point-thing"] .plaza-yasmin {
@@ -399,14 +399,21 @@
     width: max(106.5%, 179.166667vh);
     left: -6.5%;
   }
+  .plaza-shot.is-shot-plaza-mime .plaza-illustration[data-has-sami="true"] {
+    width: max(110.5%, 179.166667vh);
+    left: -10.5%;
+  }
   .plaza-shot.is-shot-bench-front .plaza-illustration {
     width: max(106%, 172vh);
     left: -5.5%;
   }
-  .plaza-stage.is-bench-front .plaza-card,
-  .plaza-stage[data-has-sami="true"] .plaza-card {
+  .plaza-stage.is-bench-front .plaza-card {
     right: 1.6%;
     width: min(27.8%, 396px);
+  }
+  .plaza-stage[data-has-sami="true"] .plaza-card {
+    right: 1.5%;
+    width: min(26.5%, 382px);
   }
   .plaza-shot.is-shot-maryam-practice .plaza-illustration {
     width: max(111%, 179.166667vh);
@@ -425,7 +432,8 @@
     top: 68px;
     transform: none;
   }
-  .plaza-shot.is-shot-maryam-practice .plaza-illustration {
+  .plaza-shot.is-shot-maryam-practice .plaza-illustration,
+  .plaza-shot.is-shot-plaza-mime .plaza-illustration[data-has-sami="true"] {
     width: 122%;
     left: -10%;
   }
@@ -577,16 +585,19 @@
     left: 42%;
   }
   .is-shot-plaza-mime .plaza-illustration[data-has-sami="true"] .plaza-sami {
-    left: 38.6%;
-    height: 48.5%;
+    left: 44.8%;
+    height: 46.5%;
+  }
+  .is-shot-plaza-mime .plaza-illustration[data-has-sami="true"][data-sami="sami-surprised"] .plaza-sami {
+    left: 44.2%;
   }
   .is-shot-plaza-mime .plaza-illustration[data-has-sami="true"] .plaza-yasmin {
-    left: 47.4%;
-    height: 45.5%;
+    left: 53.6%;
+    height: 44%;
   }
   .is-shot-plaza-mime .plaza-illustration[data-has-sami="true"] .plaza-yassin {
-    left: 54.4%;
-    height: 46%;
+    left: 60.4%;
+    height: 44.5%;
   }
   .plaza-stage.is-plaza-mime .plaza-card,
   .plaza-stage.is-plaza-mime ~ .plaza-nav {
@@ -596,13 +607,14 @@
   .plaza-stage[data-has-sami="true"] .plaza-card,
   .plaza-stage[data-has-sami="true"] ~ .plaza-nav {
     right: 1.4%;
-    width: 32%;
+    width: 29.5%;
   }
   .plaza-shot.is-shot-bench-front .plaza-illustration {
     width: max(106%, 179.166667vh);
     left: -6%;
   }
-  .plaza-shot.is-shot-maryam-practice .plaza-illustration {
+  .plaza-shot.is-shot-maryam-practice .plaza-illustration,
+  .plaza-shot.is-shot-plaza-mime .plaza-illustration[data-has-sami="true"] {
     width: max(116%, 179.166667vh);
     left: -16%;
   }

@@ -9,6 +9,8 @@ const VIEWPORTS = [
   { width: 844, height: 390 },
 ];
 
+const TOTAL_SCENES = 32;
+
 test("map anchors station 5 at the theatre plaza and opens lesson 5 cleanly", async ({
   page,
 }) => {
@@ -59,7 +61,7 @@ test("map anchors station 5 at the theatre plaza and opens lesson 5 cleanly", as
   ).toBeFocused();
 });
 
-test("alternates camera shots between puzzled girls on bench and silent twins without twins ever speaking", async ({
+test("teaches all practical body-language movements with silent twins and alternating bench shots", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -67,23 +69,28 @@ test("alternates camera shots between puzzled girls on bench and silent twins wi
   await seedClassroom(page, 4);
   await page.goto("/#/lesson/5");
 
-  const forbiddenPattern = /كاميرا|عدسة|فيديو|استوديو|تسجيل/;
+  const forbiddenPattern = /كاميرا|عدسة|فيديو|استوديو|تسجيل|منطقة الحضور|الإيماءات/;
   const nextBtn = page.getByRole("button", { name: "التالي" });
   let benchScenesCount = 0;
+  let guideScenesCount = 0;
   let sawPanToBench = false;
   let sawPanToPlaza = false;
+  const visitedTitles: string[] = [];
 
-  for (let step = 0; step < 24; step++) {
+  for (let step = 0; step < TOTAL_SCENES; step++) {
     await expect(page.locator(".plaza-nav span")).toContainText(
-      `المشهد ${step + 1} من 24`,
+      `المشهد ${step + 1} من ${TOTAL_SCENES}`,
     );
     const stageClass = (await page.locator(".plaza-stage").getAttribute("class")) ?? "";
     if (stageClass.includes("is-bench-front")) benchScenesCount++;
+    if (stageClass.includes("is-guide")) guideScenesCount++;
     if (stageClass.includes("is-panning-to-bench")) sawPanToBench = true;
     if (stageClass.includes("is-panning-to-plaza")) sawPanToPlaza = true;
 
+    const title = (await page.locator(".plaza-card h1").innerText()).trim();
+    visitedTitles.push(title);
+
     const speaker = (await page.locator(".plaza-speaker").innerText()).trim();
-    // Ensure neither Yasmin nor Yassin is ever credited as a spoken speaker without silent qualifier
     expect(["ياسمين", "ياسين", "ياسمين وياسين", "ياسين وياسمين"]).not.toContain(
       speaker,
     );
@@ -101,14 +108,30 @@ test("alternates camera shots between puzzled girls on bench and silent twins wi
     );
     expect(imgsLoaded).toBe(true);
 
-    if (step < 23) {
+    if (step < TOTAL_SCENES - 1) {
       await nextBtn.click();
     }
   }
 
   expect(benchScenesCount).toBeGreaterThanOrEqual(6);
+  expect(guideScenesCount).toBe(4);
   expect(sawPanToBench).toBe(true);
   expect(sawPanToPlaza).toBe(true);
+
+  // Verify every required movement topic was explicitly taught
+  expect(visitedTitles).toEqual(
+    expect.arrayContaining([
+      "حركة الترحيب بلا حرفٍ واحد!",
+      "حركة تعريف النفس: «أنا...»",
+      "حركات المشاعر: الفرح والدهشة!",
+      "حركات المشاعر: التفكير والتعاطف!",
+      "حركة «لا أعرف» بصدقٍ وهدوء!",
+      "حركة الإشارة لشخصٍ بلطف!",
+      "حركة الإشارة لشيءٍ في المكان!",
+      "كيف نحرّك يدينا عند الحديث؟",
+    ]),
+  );
+
   await expect(nextBtn).toBeDisabled();
   await expect(
     page.getByRole("heading", { name: "صوتٌ واضح وجسدٌ صادق" }),
@@ -139,6 +162,9 @@ for (const vp of VIEWPORTS) {
         const top = r(".library-top");
         const card = r(".plaza-card");
         const nav = r(".plaza-nav");
+        const guide = document
+          .querySelector<HTMLElement>(".plaza-guide")
+          ?.getBoundingClientRect();
         const hit = (a: DOMRect, b: DOMRect) =>
           a.left < b.right &&
           a.right > b.left &&
@@ -157,70 +183,119 @@ for (const vp of VIEWPORTS) {
             nav.bottom <= innerHeight,
           topCardOverlap: hit(top, card),
           cardNavOverlap: hit(card, nav),
+          guideCardOverlap: guide ? hit(guide, card) : false,
         };
       });
 
-    // Scene 3: Reverse camera shot on puzzled girls seated on the wooden bench
-    await page.getByRole("button", { name: "التالي" }).click();
-    await page.getByRole("button", { name: "التالي" }).click();
+    const nextBtn = page.getByRole("button", { name: "التالي" });
+
+    // Scene 2: Greeting wave
+    await nextBtn.click();
     await expect(
-      page.getByRole("heading", { name: "كيف سنتعلّم وهما صامتان؟!" }),
+      page.getByRole("heading", { name: "حركة الترحيب بلا حرفٍ واحد!" }),
     ).toBeVisible();
     expect(await checkNoOverlap()).toEqual({
       cardFits: true,
       navFits: true,
       topCardOverlap: false,
       cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // Scene 6: Self-introduction ("أنا...")
+    for (let i = 0; i < 4; i++) await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "حركة تعريف النفس: «أنا...»" }),
+    ).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+    await page.screenshot({
+      path: `artifacts/lesson-five/qa/shot-self-intro-${vp.width}x${vp.height}.png`,
+    });
+
+    // Scene 13: Emotions (joy & surprise)
+    for (let i = 0; i < 7; i++) await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "حركات المشاعر: الفرح والدهشة!" }),
+    ).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+    await page.screenshot({
+      path: `artifacts/lesson-five/qa/shot-emotions-${vp.width}x${vp.height}.png`,
+    });
+
+    // Scene 15: Emotions guide card
+    await nextBtn.click();
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "كيف تظهر مشاعري في حركتي؟" }),
+    ).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
     });
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-bench-puzzled-${vp.width}x${vp.height}.png`,
+      path: `artifacts/lesson-five/qa/shot-emotions-guide-${vp.width}x${vp.height}.png`,
     });
 
-    // Scene 4: Cut back to silent twins trying to explain without words
-    await page.getByRole("button", { name: "التالي" }).click();
+    // Scene 18: "لا أعرف" gesture
+    for (let i = 0; i < 3; i++) await nextBtn.click();
     await expect(
-      page.getByRole("heading", { name: "لا كلام... راقبن بعيونكنّ!" }),
-    ).toBeVisible();
-    await expect(page.locator(".plaza-yasmin")).toBeVisible();
-    await expect(page.locator(".plaza-yassin")).toBeVisible();
-    expect(await checkNoOverlap()).toEqual({
-      cardFits: true,
-      navFits: true,
-      topCardOverlap: false,
-      cardNavOverlap: false,
-    });
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-twins-silent-explain-${vp.width}x${vp.height}.png`,
-    });
-
-    // Scene 8: Bench Aha discovery shot
-    for (let i = 0; i < 4; i++) {
-      await page.getByRole("button", { name: "التالي" }).click();
-    }
-    await expect(
-      page.getByRole("heading", { name: "فهمنا الدرس الأوّل بلا كلمة!" }),
+      page.getByRole("heading", { name: "حركة «لا أعرف» بصدقٍ وهدوء!" }),
     ).toBeVisible();
     expect(await checkNoOverlap()).toEqual({
       cardFits: true,
       navFits: true,
       topCardOverlap: false,
       cardNavOverlap: false,
+      guideCardOverlap: false,
     });
     await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-bench-aha-${vp.width}x${vp.height}.png`,
+      path: `artifacts/lesson-five/qa/shot-dont-know-${vp.width}x${vp.height}.png`,
     });
 
-    // Scene 14: Yassin framing hand area silently
-    for (let i = 0; i < 6; i++) {
-      await page.getByRole("button", { name: "التالي" }).click();
-    }
+    // Scene 19: Gesture to person
+    await nextBtn.click();
     await expect(
-      page.getByRole("heading", { name: "ياسين يرسم مربّع اليدين في الهواء!" }),
+      page.getByRole("heading", { name: "حركة الإشارة لشخصٍ بلطف!" }),
     ).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+
+    // Scene 20: Point to thing
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "حركة الإشارة لشيءٍ في المكان!" }),
+    ).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
     await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-twins-zone-${vp.width}x${vp.height}.png`,
+      path: `artifacts/lesson-five/qa/shot-point-thing-${vp.width}x${vp.height}.png`,
     });
   });
 }

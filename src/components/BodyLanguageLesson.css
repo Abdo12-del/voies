@@ -111,15 +111,19 @@
 }
 
 .plaza-yasmin {
-  left: 46.2%;
+  left: 44.6%;
   bottom: 12%;
   height: 49.5%;
 }
 
 .plaza-yassin {
-  left: 57.2%;
+  left: 55.8%;
   bottom: 12.4%;
   height: 50%;
+}
+
+.plaza-illustration[data-yassin="yassin-point-thing"] .plaza-yasmin {
+  left: 43.2%;
 }
 
 .is-shot-maryam-practice .plaza-yasmin {
@@ -490,7 +494,9 @@
 
 @media (max-width: 700px) and (max-height: 600px) and (orientation: portrait) {
   .plaza-guide {
-    height: 28vh;
+    top: 66px;
+    height: 31vh;
+    align-items: flex-start;
   }
   .plaza-guide-diagram {
     padding: 5px 7px;
@@ -532,8 +538,24 @@
 @media (max-height: 550px) and (orientation: landscape) {
   .plaza-shot.is-shot-plaza-quiet .plaza-illustration,
   .plaza-shot.is-shot-plaza-mime .plaza-illustration {
-    width: max(108%, 179.166667vh);
-    left: -8%;
+    width: max(112%, 179.166667vh);
+    left: -12%;
+  }
+  .is-shot-plaza-mime .plaza-yasmin {
+    left: 43.2%;
+    height: 47.5%;
+  }
+  .is-shot-plaza-mime .plaza-yassin {
+    left: 53.2%;
+    height: 48%;
+  }
+  .is-shot-plaza-mime .plaza-illustration[data-yassin="yassin-point-thing"] .plaza-yasmin {
+    left: 42%;
+  }
+  .plaza-stage.is-plaza-mime .plaza-card,
+  .plaza-stage.is-plaza-mime ~ .plaza-nav {
+    right: 1.5%;
+    width: 33.5%;
   }
   .plaza-shot.is-shot-bench-front .plaza-illustration {
     width: max(106%, 179.166667vh);

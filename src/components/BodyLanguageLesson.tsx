@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BODY_LANGUAGE_SESSIONS,
   BODY_LANGUAGE_STORY,
+  type BodyLanguageGuideTopic,
   type BodyLanguageScene,
   type YasminPose,
   type YassinPose,
@@ -30,6 +31,11 @@ const PRELOAD_ASSETS = [
   "bench-aha",
   "bench-listening",
   "yasmin-welcome",
+  "yasmin-wave",
+  "yasmin-dont-know",
+  "yasmin-gesture-person",
+  "yasmin-joy",
+  "yasmin-empathy",
   "yasmin-silent-shh",
   "yasmin-silent-bravo",
   "yasmin-slouch",
@@ -37,6 +43,10 @@ const PRELOAD_ASSETS = [
   "yasmin-counting",
   "yasmin-gaze",
   "yassin-welcome",
+  "yassin-introduce-self",
+  "yassin-point-thing",
+  "yassin-surprise",
+  "yassin-thinking",
   "yassin-point-eyes",
   "yassin-mime-zone",
   "yassin-slouch",
@@ -82,6 +92,8 @@ function SceneVisual({
     >
       <div
         className="plaza-illustration"
+        data-yasmin={scene.yasmin ?? ""}
+        data-yassin={scene.yassin ?? ""}
         style={{ backgroundImage: `url(/lesson-five/${bg}.webp)` }}
       >
         {(scene.setting === "plaza-mime" || scene.setting === "maryam-practice") &&
@@ -105,18 +117,172 @@ function SceneVisual({
   );
 }
 
+const GUIDE_CONTENT: Record<
+  BodyLanguageGuideTopic,
+  {
+    caption: string;
+    items: {
+      title: string;
+      subtitle: string;
+      icon: JSX.Element;
+    }[];
+  }
+> = {
+  posture: {
+    caption: "كيف أقف بثبات وراحة؟",
+    items: [
+      {
+        title: "١. قدماي ثابتتان على الأرض",
+        subtitle: "أقف براحةٍ من غير تمايل",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 20h3v-6H8zM13 20h3v-6h-3zM6 20h12" />
+            <path d="M12 4v7" />
+          </svg>
+        ),
+      },
+      {
+        title: "٢. كتفاي مرتاحان وظهري معتدل",
+        subtitle: "لأتنفّس وأتكلّم بسهولة",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="6" r="2.5" />
+            <path d="M5 13c2-2 4.5-2.5 7-2.5s5 .5 7 2.5" />
+            <path d="M9 14v5M15 14v5" />
+          </svg>
+        ),
+      },
+      {
+        title: "٣. أنظر إلى مَن يسمعني بلطف",
+        subtitle: "أنقل نظري بهدوءٍ من شخصٍ إلى آخر",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" />
+            <circle cx="12" cy="12" r="2.8" />
+          </svg>
+        ),
+      },
+    ],
+  },
+  emotions: {
+    caption: "حركات المشاعر في الوجه واليدين",
+    items: [
+      {
+        title: "١. الفرح والحماس",
+        subtitle: "ابتسامةٌ مشرقة وذراعان مفتوحتان بحيويّة",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8.5 14.2c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3" />
+            <path d="M9 9.5h.01M15 9.5h.01" />
+          </svg>
+        ),
+      },
+      {
+        title: "٢. الدهشة والتفكير",
+        subtitle: "عينان متّسعتان للتعجّب، أو يدٌ على الذقن للتفكير",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="15" r="1.8" />
+            <path d="M8.5 9.5h.01M15.5 9.5h.01" />
+          </svg>
+        ),
+      },
+      {
+        title: "٣. التعاطف والحنان",
+        subtitle: "ملامح لطيفة هادئة وكفّان قريبتان من القلب",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
+          </svg>
+        ),
+      },
+    ],
+  },
+  everyday: {
+    caption: "الترحيب والتعريف و«لا أعرف»",
+    items: [
+      {
+        title: "١. حركة الترحيب",
+        subtitle: "ألوّح بيدي أو أفتح كفّيّ بابتسامةٍ دافئة",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 14l-3-3a1.5 1.5 0 0 1 2-2l3 3V6a1.5 1.5 0 0 1 3 0v5h1V7a1.5 1.5 0 0 1 3 0v5h1V9a1.5 1.5 0 0 1 3 0v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-6z" />
+          </svg>
+        ),
+      },
+      {
+        title: "٢. حركة تعريف النفس",
+        subtitle: "أضع كفّي برفقٍ على صدري وأقول اسمي بثقة",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="6.5" r="3" />
+            <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+            <path d="M10 14.5h4" />
+          </svg>
+        ),
+      },
+      {
+        title: "٣. حركة «لا أعرف»",
+        subtitle: "أرفع كفّيّ المفتوحتين بلطفٍ وصدقٍ بلا خجل",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 11l3 3h3M20 11l-3 3h-3" />
+            <circle cx="12" cy="7.5" r="2.5" />
+            <path d="M9 20v-4h6v4" />
+          </svg>
+        ),
+      },
+    ],
+  },
+  gestures: {
+    caption: "الإشارة وتحريك اليدين عند الحديث",
+    items: [
+      {
+        title: "١. الإشارة لشخص",
+        subtitle: "أمدّ كفّي المفتوحة نحوه بلطف، لا بإصبعٍ حادّ",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 13h11l4-2a1.6 1.6 0 0 1 1.5 2.8L14 17H7l-4-2" />
+          </svg>
+        ),
+      },
+      {
+        title: "٢. الإشارة لشيء",
+        subtitle: "أمدّ يدي بوضوحٍ نحوه وأبقى مواجِهًا لمَن يسمعني",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12h13M13 8l4 4-4 4" />
+            <rect x="18" y="6" width="3" height="12" rx="1" />
+          </svg>
+        ),
+      },
+      {
+        title: "٣. تحريك اليدين عند الحديث",
+        subtitle: "أعدّ وأصف بهدوءٍ بين الصدر والخصر ثمّ أريحهما",
+        icon: (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3" />
+          </svg>
+        ),
+      },
+    ],
+  },
+};
+
 function BodyLanguageGuide({
   topic,
   yasmin,
   yassin,
   transitionClass,
 }: {
-  topic: "posture" | "gestures";
+  topic: BodyLanguageGuideTopic;
   yasmin: YasminPose;
   yassin: YassinPose;
   transitionClass?: string;
 }) {
-  const isPosture = topic === "posture";
+  const guide = GUIDE_CONTENT[topic];
   return (
     <div
       className={`plaza-guide${transitionClass ? ` ${transitionClass}` : ""}`}
@@ -135,90 +301,17 @@ function BodyLanguageGuide({
         />
       </div>
       <figure className="plaza-guide-diagram">
-        <figcaption>
-          {isPosture
-            ? "كيف أقف بثبات وراحة؟"
-            : "ثلاث حركات لليدين (بين الصدر والخصر)"}
-        </figcaption>
+        <figcaption>{guide.caption}</figcaption>
         <div className="plaza-guide-list">
-          {isPosture ? (
-            <>
-              <div className="plaza-guide-item">
-                <span className="plaza-guide-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M8 20h3v-6H8zM13 20h3v-6h-3zM6 20h12" />
-                    <path d="M12 4v7" />
-                  </svg>
-                </span>
-                <div className="plaza-guide-copy">
-                  <strong>١. قدماي ثابتتان على الأرض</strong>
-                  <span>أقف براحةٍ من غير تمايل</span>
-                </div>
+          {guide.items.map((item) => (
+            <div key={item.title} className="plaza-guide-item">
+              <span className="plaza-guide-icon">{item.icon}</span>
+              <div className="plaza-guide-copy">
+                <strong>{item.title}</strong>
+                <span>{item.subtitle}</span>
               </div>
-              <div className="plaza-guide-item">
-                <span className="plaza-guide-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="6" r="2.5" />
-                    <path d="M5 13c2-2 4.5-2.5 7-2.5s5 .5 7 2.5" />
-                    <path d="M9 14v5M15 14v5" />
-                  </svg>
-                </span>
-                <div className="plaza-guide-copy">
-                  <strong>٢. كتفاي مرتاحان وظهري معتدل</strong>
-                  <span>لأتنفّس وأتكلّم بسهولة</span>
-                </div>
-              </div>
-              <div className="plaza-guide-item">
-                <span className="plaza-guide-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" />
-                    <circle cx="12" cy="12" r="2.8" />
-                  </svg>
-                </span>
-                <div className="plaza-guide-copy">
-                  <strong>٣. أنظر إلى مَن يسمعني بلطف</strong>
-                  <span>أنقل نظري بهدوءٍ من شخصٍ إلى آخر</span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="plaza-guide-item">
-                <span className="plaza-guide-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M7 14l-3-3a1.5 1.5 0 0 1 2-2l3 3V6a1.5 1.5 0 0 1 3 0v5h1V7a1.5 1.5 0 0 1 3 0v5h1V9a1.5 1.5 0 0 1 3 0v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-6z" />
-                  </svg>
-                </span>
-                <div className="plaza-guide-copy">
-                  <strong>١. أفتح كفّيّ بلطف</strong>
-                  <span>لأرحّب بزملائي وأعرض فكرتي</span>
-                </div>
-              </div>
-              <div className="plaza-guide-item">
-                <span className="plaza-guide-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M8 13V5a1.2 1.2 0 0 1 2.4 0v6M10.4 11V4.5a1.2 1.2 0 0 1 2.4 0V11M12.8 11V6a1.2 1.2 0 0 1 2.4 0v7" />
-                    <path d="M7 13c0 4 2 7 5.5 7S17 17.5 17 14v-1" />
-                  </svg>
-                </span>
-                <div className="plaza-guide-copy">
-                  <strong>٢. أعدّ بأصابعي</strong>
-                  <span>لأرتّب أفكاري: أوّلًا، ثانيًا، ثالثًا</span>
-                </div>
-              </div>
-              <div className="plaza-guide-item">
-                <span className="plaza-guide-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3" />
-                  </svg>
-                </span>
-                <div className="plaza-guide-copy">
-                  <strong>٣. أوضّح الكبير والصغير بيديّ</strong>
-                  <span>بحركةٍ هادئة لا تغطّي وجهي</span>
-                </div>
-              </div>
-            </>
-          )}
+            </div>
+          ))}
         </div>
       </figure>
     </div>

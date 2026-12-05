@@ -9,7 +9,7 @@ const VIEWPORTS = [
   { width: 844, height: 390 },
 ];
 
-const TOTAL_SCENES = 32;
+const TOTAL_SCENES = 35;
 
 test("map anchors station 5 at the theatre plaza and opens lesson 5 cleanly", async ({
   page,
@@ -118,11 +118,14 @@ test("teaches all practical body-language movements with silent twins and altern
   expect(sawPanToBench).toBe(true);
   expect(sawPanToPlaza).toBe(true);
 
-  // Verify every required movement topic was explicitly taught
+  // Verify every required movement topic and brother Sami's surprise scene were explicitly taught
   expect(visitedTitles).toEqual(
     expect.arrayContaining([
       "حركة الترحيب بلا حرفٍ واحد!",
       "حركة تعريف النفس: «أنا...»",
+      "مفاجأةٌ في ساحة المسرح!",
+      "أخونا سامي هنا؟!",
+      "لقد تعرّفتنّ على الشقيقَين!",
       "حركات المشاعر: الفرح والدهشة!",
       "حركات المشاعر: التفكير والتعاطف!",
       "حركة «لا أعرف» بصدقٍ وهدوء!",
@@ -215,11 +218,58 @@ for (const vp of VIEWPORTS) {
       cardNavOverlap: false,
       guideCardOverlap: false,
     });
+
+    // Scene 7: Brother Sami's surprise arrival
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "مفاجأةٌ في ساحة المسرح!" }),
+    ).toBeVisible();
+    await expect(page.locator(".plaza-sami")).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
     await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-self-intro-${vp.width}x${vp.height}.png`,
+      path: `artifacts/lesson-five/qa/shot-sami-surprise-${vp.width}x${vp.height}.png`,
     });
 
-    // Scene 13: Emotions (joy & surprise)
+    // Scene 8: Girls surprised on the bench
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "أخونا سامي هنا؟!" }),
+    ).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+    await page.screenshot({
+      path: `artifacts/lesson-five/qa/shot-bench-surprised-${vp.width}x${vp.height}.png`,
+    });
+
+    // Scene 9: Sami knows the twin siblings & comes to the theatre often
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "لقد تعرّفتنّ على الشقيقَين!" }),
+    ).toBeVisible();
+    await expect(page.locator(".plaza-sami")).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+    await page.screenshot({
+      path: `artifacts/lesson-five/qa/shot-sami-introducing-${vp.width}x${vp.height}.png`,
+    });
+
+    // Scene 16: Emotions (joy & surprise)
     for (let i = 0; i < 7; i++) await nextBtn.click();
     await expect(
       page.getByRole("heading", { name: "حركات المشاعر: الفرح والدهشة!" }),

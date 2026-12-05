@@ -27,9 +27,12 @@ const PRELOAD_ASSETS = [
   "plaza-friend-response",
   "plaza-maryam-practice",
   "bench-puzzled",
+  "bench-surprised",
   "bench-guessing",
   "bench-aha",
   "bench-listening",
+  "sami-surprised",
+  "sami-introducing",
   "yasmin-welcome",
   "yasmin-wave",
   "yasmin-dont-know",
@@ -92,10 +95,19 @@ function SceneVisual({
     >
       <div
         className="plaza-illustration"
+        data-has-sami={scene.sami ? "true" : undefined}
+        data-sami={scene.sami ?? ""}
         data-yasmin={scene.yasmin ?? ""}
         data-yassin={scene.yassin ?? ""}
         style={{ backgroundImage: `url(/lesson-five/${bg}.webp)` }}
       >
+        {scene.setting === "plaza-mime" && scene.sami && (
+          <img
+            className="plaza-sami"
+            src={`/lesson-five/${scene.sami}.webp`}
+            alt=""
+          />
+        )}
         {(scene.setting === "plaza-mime" || scene.setting === "maryam-practice") &&
           scene.yasmin && (
             <img
@@ -433,6 +445,7 @@ export function BodyLanguageLesson({
 
       <section
         className={`plaza-stage is-${scene.setting}${cameraTransition ? ` is-panning-${cameraTransition.direction}` : ""}`}
+        data-has-sami={scene.sami ? "true" : undefined}
         aria-label={`المشهد ${index + 1} من ${BODY_LANGUAGE_STORY.length}: ${scene.title}`}
         onTouchStart={(event) => {
           const p = event.changedTouches[0];

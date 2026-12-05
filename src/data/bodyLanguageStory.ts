@@ -9,9 +9,12 @@ export type PlazaAudiencePose =
 
 export type BenchFrontPose =
   | "bench-puzzled"
+  | "bench-surprised"
   | "bench-guessing"
   | "bench-aha"
   | "bench-listening";
+
+export type SamiPose = "sami-surprised" | "sami-introducing";
 
 export type YasminPose =
   | "yasmin-welcome"
@@ -58,6 +61,7 @@ export interface BodyLanguageScene {
   phase?: string;
   audience?: PlazaAudiencePose;
   bench?: BenchFrontPose;
+  sami?: SamiPose;
   yasmin?: YasminPose;
   yassin?: YassinPose;
   guideTopic?: BodyLanguageGuideTopic;
@@ -166,6 +170,44 @@ export const BODY_LANGUAGE_STORY: BodyLanguageScene[] = [
       "حركة الترحيب وتعريف النفس معًا: ألوّح بيدي مبتسمًا «أهلًا بكم»، ثمّ أضع كفّي برفقٍ على صدري «أنا...».",
     prompt:
       "يقف كلّ طفلٍ في مكانه، يلوّح بيده للترحيب، ثمّ يضع كفّه برفقٍ على صدره ويقول بصوتٍ واضح: «أهلًا بكم، أنا...».",
+  },
+  {
+    id: "sami-surprise-arrival",
+    setting: "plaza-mime",
+    session: "lesson13",
+    phase: "قدوم الأخ سامي",
+    audience: "plaza-maryam-response",
+    sami: "sami-surprised",
+    yasmin: "yasmin-gaze",
+    yassin: "yassin-calm-rest",
+    title: "مفاجأةٌ في ساحة المسرح!",
+    speaker: "سامي (أخو ليلى ومريم)",
+    text: "وبينما الفتيات يتأمّلن التوأمين، أقبل أخوهما سامي نحو باب المسرح كعادته، فتوقّف فجأةً في وسط الساحة وعيناه متّسعتان من الدهشة والفرح حين رأى أختَيه ليلى ومريم وصديقتيهما، وهتف متفاجئًا: «ليلى؟! مريم؟! أنتنّ هنا في ساحة المسرح؟!»",
+  },
+  {
+    id: "girls-surprised-by-sami",
+    setting: "bench-front",
+    session: "lesson13",
+    phase: "دهشة الفتيات",
+    bench: "bench-surprised",
+    title: "أخونا سامي هنا؟!",
+    speaker: "مريم وليلى",
+    text: "تفاجأت الفتيات الأربع بقدوم سامي غير المتوقّع؛ فاتّسعت عيون مريم وليلى ورفعتا أيديهما في دهشةٍ سارّة، وهتفت مريم ضاحكةً: «أخي سامي؟! يا للمفاجأة الجميلة! ما الذي جاء بك إلى هنا؟!»",
+  },
+  {
+    id: "sami-knows-the-twins",
+    setting: "plaza-mime",
+    session: "lesson13",
+    phase: "سامي يعرف الشقيقَين",
+    audience: "plaza-laila-response",
+    sami: "sami-introducing",
+    yasmin: "yasmin-wave",
+    yassin: "yassin-introduce-self",
+    title: "لقد تعرّفتنّ على الشقيقَين!",
+    speaker: "سامي",
+    text: "ابتسم سامي بسعادةٍ ولوّح للشقيقَين ياسمين وياسين فردّا تحيّته بابتسامةٍ صامتةٍ دافئة، ثمّ قال لأختَيه وصديقتيهما: «لقد تعرّفتنّ إذن على الشقيقَين ياسمين وياسين! أنا أعرفهما جيّدًا؛ فأنا آتي دائمًا إلى المسرح وأحبّ مشاهدة عروضهما الصامتة!»",
+    example:
+      "قال سامي مشجّعًا قبل أن يدخل المسرح: «لا تتعجّبن من صمت الشقيقَين؛ راقبن حركاتهما جيّدًا، فكلّ حركةٍ منهما تشرح الفكرة أوضح من الكلام!»",
   },
   {
     id: "yassin-invisible-wall",

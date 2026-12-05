@@ -118,7 +118,13 @@ test("teaches all practical body-language movements with silent twins and altern
   expect(sawPanToBench).toBe(true);
   expect(sawPanToPlaza).toBe(true);
 
-  // Verify every required movement topic and brother Sami's surprise scene were explicitly taught
+  // Verify brother Sami appears in the final act right before the finale
+  expect(visitedTitles.slice(-4)).toEqual([
+    "مفاجأةٌ في ساحة المسرح!",
+    "أخونا سامي هنا؟!",
+    "لقد تعرّفتنّ على الشقيقَين!",
+    "صوتٌ واضح وجسدٌ صادق",
+  ]);
   expect(visitedTitles).toEqual(
     expect.arrayContaining([
       "حركة الترحيب بلا حرفٍ واحد!",
@@ -219,57 +225,7 @@ for (const vp of VIEWPORTS) {
       guideCardOverlap: false,
     });
 
-    // Scene 7: Brother Sami's surprise arrival
-    await nextBtn.click();
-    await expect(
-      page.getByRole("heading", { name: "مفاجأةٌ في ساحة المسرح!" }),
-    ).toBeVisible();
-    await expect(page.locator(".plaza-sami")).toBeVisible();
-    expect(await checkNoOverlap()).toEqual({
-      cardFits: true,
-      navFits: true,
-      topCardOverlap: false,
-      cardNavOverlap: false,
-      guideCardOverlap: false,
-    });
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-sami-surprise-${vp.width}x${vp.height}.png`,
-    });
-
-    // Scene 8: Girls surprised on the bench
-    await nextBtn.click();
-    await expect(
-      page.getByRole("heading", { name: "أخونا سامي هنا؟!" }),
-    ).toBeVisible();
-    expect(await checkNoOverlap()).toEqual({
-      cardFits: true,
-      navFits: true,
-      topCardOverlap: false,
-      cardNavOverlap: false,
-      guideCardOverlap: false,
-    });
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-bench-surprised-${vp.width}x${vp.height}.png`,
-    });
-
-    // Scene 9: Sami knows the twin siblings & comes to the theatre often
-    await nextBtn.click();
-    await expect(
-      page.getByRole("heading", { name: "لقد تعرّفتنّ على الشقيقَين!" }),
-    ).toBeVisible();
-    await expect(page.locator(".plaza-sami")).toBeVisible();
-    expect(await checkNoOverlap()).toEqual({
-      cardFits: true,
-      navFits: true,
-      topCardOverlap: false,
-      cardNavOverlap: false,
-      guideCardOverlap: false,
-    });
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-sami-introducing-${vp.width}x${vp.height}.png`,
-    });
-
-    // Scene 16: Emotions (joy & surprise)
+    // Scene 13: Emotions (joy & surprise)
     for (let i = 0; i < 7; i++) await nextBtn.click();
     await expect(
       page.getByRole("heading", { name: "حركات المشاعر: الفرح والدهشة!" }),
@@ -280,9 +236,6 @@ for (const vp of VIEWPORTS) {
       topCardOverlap: false,
       cardNavOverlap: false,
       guideCardOverlap: false,
-    });
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-emotions-${vp.width}x${vp.height}.png`,
     });
 
     // Scene 15: Emotions guide card
@@ -299,9 +252,6 @@ for (const vp of VIEWPORTS) {
       guideCardOverlap: false,
     });
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-emotions-guide-${vp.width}x${vp.height}.png`,
-    });
 
     // Scene 18: "لا أعرف" gesture
     for (let i = 0; i < 3; i++) await nextBtn.click();
@@ -314,9 +264,6 @@ for (const vp of VIEWPORTS) {
       topCardOverlap: false,
       cardNavOverlap: false,
       guideCardOverlap: false,
-    });
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-dont-know-${vp.width}x${vp.height}.png`,
     });
 
     // Scene 19: Gesture to person
@@ -344,8 +291,64 @@ for (const vp of VIEWPORTS) {
       cardNavOverlap: false,
       guideCardOverlap: false,
     });
-    await page.screenshot({
-      path: `artifacts/lesson-five/qa/shot-point-thing-${vp.width}x${vp.height}.png`,
+
+    // Scene 32: Brother Sami's surprise arrival at the end!
+    for (let i = 0; i < 12; i++) await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "مفاجأةٌ في ساحة المسرح!" }),
+    ).toBeVisible();
+    await expect(page.locator(".plaza-sami")).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
     });
+
+    // Scene 33: Girls surprised on the bench
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "أخونا سامي هنا؟!" }),
+    ).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+
+    // Scene 34: Sami knows the twin siblings & comes to the theatre often
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "لقد تعرّفتنّ على الشقيقَين!" }),
+    ).toBeVisible();
+    await expect(page.locator(".plaza-sami")).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+
+    // Scene 35: Finale with Sami and the twin siblings
+    await nextBtn.click();
+    await expect(
+      page.getByRole("heading", { name: "صوتٌ واضح وجسدٌ صادق" }),
+    ).toBeVisible();
+    await expect(page.locator(".plaza-sami")).toBeVisible();
+    expect(await checkNoOverlap()).toEqual({
+      cardFits: true,
+      navFits: true,
+      topCardOverlap: false,
+      cardNavOverlap: false,
+      guideCardOverlap: false,
+    });
+    await page.screenshot({
+      path: `artifacts/lesson-five/qa/shot-finale-${vp.width}x${vp.height}.png`,
+    });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }

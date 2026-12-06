@@ -17,9 +17,12 @@
 .theatre-library { position:absolute; left:1%; top:6%; bottom:12%; width:59%; direction:ltr; }
 .theatre-library-group { position:absolute; left:0; bottom:0; width:82%; }
 .theatre-library-teacher { position:absolute; right:9%; bottom:0; width:28%; }
-/* Audience and seats belong to one illustration; only the performers are separate. */
+/* The stage is an empty plate; audience and performers are independent transparent poses. */
 .theatre-illustration { position:absolute; left:0; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translateY(-50%); background:center / 100% 100% no-repeat; direction:ltr; pointer-events:none; }
 .theatre-actor,.theatre-coach { position:absolute; height:48%; width:auto; max-width:none; bottom:29%; filter:drop-shadow(0 5px 4px #3c252d55); }
+.theatre-performance-figure { position:absolute; left:52.5%; bottom:33.5%; height:57%; width:auto; max-width:none; transform:translateX(-50%); object-fit:contain; object-position:center bottom; filter:drop-shadow(0 6px 5px #3c252d55); }
+.theatre-audience-figure { position:absolute; width:auto; max-width:none; transform:translateX(-50%); object-fit:contain; object-position:center bottom; filter:drop-shadow(0 5px 4px #3c252d55); }
+.theatre-audience-figure.is-flipped { transform:translateX(-50%) scaleX(-1); }
 .theatre-actor { left:35%; }
 .theatre-coach { left:48%; }
 /* A close-up teaching interlude, separate from the auditorium view. */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   CREATORS_CLUB_SESSIONS,
   CREATORS_CLUB_STORY,
@@ -28,6 +28,176 @@ const PRELOAD_ASSETS = [
   "club-seats-applause",
 ];
 
+// كل ملف في cast لوحة شفافة مستقلة على Canvas موحّد وخط قدم واحد.
+// لذلك لا نغيّر ارتفاع مريم أو ليلى أو سامي من مشهد إلى آخر؛ ما نغيّره
+// هو الوضعية والموضع فقط. الخلفية لا تحتوي أي شخص مرسوم.
+const CAST = {
+  maryam: {
+    greet: "maryam-greet",
+    confident: "maryam-confident",
+    asking: "maryam-asking",
+    practice: "maryam-practice",
+    seated: "maryam-seated",
+    walking: "maryam-walking",
+  },
+  laila: {
+    example: "laila-example",
+    explain: "laila-explain",
+    greet: "laila-greet",
+    reassure: "laila-reassure",
+    seated: "laila-seated",
+    walking: "laila-walking",
+  },
+  sara: {
+    standing: "sara-standing",
+    seated: "sara-seated",
+    walking: "sara-walking",
+  },
+  friend: {
+    standing: "friend-standing",
+    seated: "friend-seated",
+    walking: "friend-walking",
+  },
+  sami: {
+    monotone: "sami-monotone",
+    expressive: "sami-introducing",
+    walking: "sami-walking",
+  },
+} as const;
+
+const CAST_PRELOADS = [...new Set(Object.values(CAST).flatMap((poses) => Object.values(poses)))];
+
+type Figure = {
+  name: string;
+  x: number;
+  bottom: number;
+  height: number;
+  flip?: boolean;
+  clipBottom?: number;
+  performer?: boolean;
+};
+
+const figure = (
+  name: string,
+  x: number,
+  bottom: number,
+  height: number,
+  extra: Partial<Pick<Figure, "flip" | "clipBottom" | "performer">> = {},
+): Figure => ({ name, x, bottom, height, ...extra });
+
+// الجالسات حول طاولة المكتبة: تُقصّ أطراف الصورة السفلية فقط حتى
+// تبدو الأجسام خلف الطاولة، لا موضوعة فوقها.
+const LIBRARY_GIRLS: readonly Figure[] = [
+  figure(CAST.maryam.seated, 16, 20, 76, { clipBottom: 30 }),
+  figure(CAST.sara.seated, 31, 18, 76, { clipBottom: 30, flip: true }),
+  figure(CAST.laila.seated, 47, 20, 76, { clipBottom: 30 }),
+  figure(CAST.friend.seated, 62, 22, 76, { clipBottom: 30, flip: true }),
+];
+
+const LIBRARY_GIRLS_WITH_SAMI: readonly Figure[] = [
+  figure(CAST.maryam.seated, 14, 20, 76, { clipBottom: 30 }),
+  figure(CAST.sara.seated, 26, 18, 76, { clipBottom: 30, flip: true }),
+  figure(CAST.laila.seated, 39, 20, 76, { clipBottom: 30 }),
+  figure(CAST.friend.seated, 52, 22, 76, { clipBottom: 30, flip: true }),
+];
+
+const WALKING_GROUP: readonly Figure[] = [
+  figure(CAST.maryam.walking, 17, 20, 54),
+  figure(CAST.sara.walking, 30, 18, 54),
+  figure(CAST.laila.walking, 43, 21, 54),
+  figure(CAST.friend.walking, 56, 19, 54),
+  figure(CAST.sami.walking, 70, 22, 54),
+];
+
+const CLUB_GROUP: readonly Figure[] = [
+  figure(CAST.maryam.greet, 12, 22, 62),
+  figure(CAST.sara.standing, 23, 22, 62, { flip: true }),
+  figure(CAST.laila.explain, 35, 22, 62),
+  figure(CAST.friend.standing, 47, 22, 62),
+  figure(CAST.sami.expressive, 58, 22, 62),
+];
+
+const SEATED_GIRLS = {
+  maryam: (x: number) => figure(CAST.maryam.seated, x, 8, 70),
+  sara: (x: number) => figure(CAST.sara.seated, x, 8, 70, { flip: true }),
+  laila: (x: number) => figure(CAST.laila.seated, x, 8, 70),
+  friend: (x: number) => figure(CAST.friend.seated, x, 8, 70, { flip: true }),
+};
+
+function stageAudience(except?: "maryam" | "laila" | "sara" | "friend") {
+  const girls: Record<string, (x: number) => Figure> = SEATED_GIRLS;
+  const names = ["maryam", "sara", "laila", "friend"].filter(
+    (name) => name !== except,
+  );
+  const positions = names.length === 4 ? [10, 23, 38, 50] : [12, 28, 47];
+  const audience = names.map((name, index) => girls[name](positions[index]));
+  // سامي واقف في الصف الخلفي؛ لذلك يبقى أطول من الجالسات بصورة طبيعية.
+  audience.push(figure(CAST.sami.expressive, 60, 11, 54));
+  return audience;
+}
+
+function performerFigure(performer: ClubPerformer, x = 44): Figure {
+  const source = performer.startsWith("sami-")
+    ? CAST.sami[performer === "sami-monotone" ? "monotone" : "expressive"]
+    : performer.startsWith("maryam-")
+      ? CAST.maryam[performer.replace("maryam-", "") as keyof typeof CAST.maryam]
+      : CAST.laila.example;
+  return figure(source, x, 27, 62, { performer: true });
+}
+
+function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
+  switch (scene.setting) {
+    case "library-whisper":
+      return LIBRARY_GIRLS;
+    case "library-sami":
+      return [
+        ...LIBRARY_GIRLS_WITH_SAMI,
+        figure(CAST.sami.expressive, 62, 17, 64),
+      ];
+    case "club-exterior":
+      return WALKING_GROUP;
+    case "club-interior":
+      return CLUB_GROUP;
+    case "sami-stage":
+      return [
+        ...stageAudience(),
+        performerFigure(scene.performer ?? "sami-expressive"),
+      ];
+    case "maryam-stage":
+      return [
+        ...stageAudience("maryam"),
+        performerFigure(scene.performer ?? "maryam-greet"),
+      ];
+    case "laila-stage":
+      return [
+        ...stageAudience("laila"),
+        performerFigure(scene.performer ?? "laila-example"),
+      ];
+    case "group-stage": {
+      const performers = scene.performers ?? ["maryam-confident", "laila-example"];
+      const positions = [38, 53];
+      return [
+        figure(CAST.sara.seated, 16, 8, 70, { flip: true }),
+        figure(CAST.friend.seated, 50, 8, 70),
+        figure(CAST.sami.expressive, 60, 11, 54),
+        ...performers.map((performer, index) =>
+          performerFigure(performer, positions[index] ?? 44),
+        ),
+      ];
+    }
+    case "club-listening":
+    case "club-applause":
+      return [
+        ...stageAudience("maryam"),
+        performerFigure("maryam-confident"),
+      ];
+  }
+}
+
+function castSrc(name: string) {
+  return `/lesson-six/cast/${name}.webp`;
+}
+
 const BACKGROUND: Record<ClubSetting, string> = {
   "library-whisper": "library-quiet-whisper",
   "library-sami": "library-sami-arrives",
@@ -40,14 +210,6 @@ const BACKGROUND: Record<ClubSetting, string> = {
   "club-listening": "club-seats-listening",
   "club-applause": "club-seats-applause",
 };
-
-function performerSrc(performer: ClubPerformer) {
-  // اللوحات موحّدة المقياس وخط القدم، لكن ارتفاع الجسم مقصود: مريم الأصغر،
-  // ثم ليلى (10 سنوات)، ثم سامي الأكبر؛ لا تُسوَّ الأطوال بين الشخصيات.
-  if (performer === "sami-monotone") return "/lesson-six/poses/sami-monotone.webp";
-  if (performer === "sami-expressive") return "/lesson-five/sami-introducing.webp";
-  return `/lesson-six/poses/${performer}.webp`;
-}
 
 function ClubGuide({ kind }: { kind: "integration" | "finale-plan" }) {
   const integration = kind === "integration";
@@ -85,7 +247,7 @@ function ClubGuide({ kind }: { kind: "integration" | "finale-plan" }) {
 
 function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
   const background = BACKGROUND[scene.setting];
-  const performers = scene.performers ?? (scene.performer ? [scene.performer] : []);
+  const figures = sceneFigures(scene);
   return (
     <>
       <div
@@ -93,13 +255,21 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
         style={{ backgroundImage: `url(/lesson-six/${background}.webp)` }}
         aria-hidden="true"
       >
-        {performers.map((performer) => (
+        {figures.map((item, index) => (
           <img
-            key={performer}
-            className={`club-performer is-${performer}`}
-            src={performerSrc(performer)}
+            key={`${item.name}-${index}`}
+            className={`club-figure${item.performer ? " club-performer" : ""} is-${item.name}${item.flip ? " is-flipped" : ""}`}
+            src={castSrc(item.name)}
             alt=""
             draggable={false}
+            style={
+              {
+                "--figure-x": `${item.x}%`,
+                "--figure-bottom": `${item.bottom}%`,
+                "--figure-height": `${item.height}%`,
+                "--figure-clip": `${item.clipBottom ?? 0}%`,
+              } as CSSProperties
+            }
           />
         ))}
       </div>
@@ -143,17 +313,9 @@ export function CreatorsClubLesson({
       const image = new Image();
       image.src = `/lesson-six/${name}.webp`;
     }
-    for (const path of [
-      "/lesson-six/poses/sami-monotone.webp",
-      "/lesson-five/sami-introducing.webp",
-      "/lesson-six/poses/maryam-greet.webp",
-      "/lesson-six/poses/maryam-practice.webp",
-      "/lesson-six/poses/maryam-asking.webp",
-      "/lesson-six/poses/maryam-confident.webp",
-      "/lesson-six/poses/laila-example.webp",
-    ]) {
+    for (const name of CAST_PRELOADS) {
       const image = new Image();
-      image.src = path;
+      image.src = castSrc(name);
     }
   }, []);
 

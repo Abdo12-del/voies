@@ -7,13 +7,27 @@ import './TheatreLesson.css';
 
 interface Props { id:number; mode:'learn'|'review'; onBack:()=>void; onPickSpeaker:()=>void; onComplete:()=>void }
 
-export function audienceAsset(audience?: TheatreScene['audience']) {
-  if (audience === 'audience-response') return 'stage-maryam-response';
-  if (audience === 'audience-sara-response') return 'stage-sara-response';
-  if (audience === 'audience-laila-response') return 'stage-laila-response';
-  if (audience === 'audience-friend-response') return 'stage-friend-response';
-  return 'stage-audience';
+export function audienceAsset(_audience?: TheatreScene['audience']) {
+  // منصة واحدة نظيفة؛ الفتيات يُركَّبن كوضعيات شفافة فوقها في كل لقطة.
+  return 'stage-empty';
 }
+
+const THEATRE_AUDIENCE: ReadonlyArray<{src:string;left:number;bottom:number;height:number;flip?:boolean}> = [
+  { src:'/lesson-six/cast/maryam-seated.webp', left:3, bottom:3, height:58 },
+  { src:'/lesson-six/cast/sara-seated.webp', left:12, bottom:4, height:58, flip:true },
+  { src:'/lesson-six/cast/laila-seated.webp', left:22, bottom:3, height:58 },
+  { src:'/lesson-six/cast/friend-seated.webp', left:32, bottom:4, height:58, flip:true },
+] as const;
+
+// الأداء المسرحي يُركّب الآن من منصة نظيفة ووضعيات شفافة مستقلة.
+// لا نعيد رسم الطفلة داخل الخلفية؛ وهكذا تبقى فروق العمر والطول ثابتة.
+const PERFORMANCE_CAST: Record<NonNullable<TheatreScene['performer']>,string> = {
+  maryam:'/lesson-six/cast/maryam-confident.webp',
+  'maryam-speaking':'/lesson-six/cast/maryam-asking.webp',
+  sara:'/lesson-six/cast/sara-standing.webp',
+  laila:'/lesson-six/cast/laila-example.webp',
+  friend:'/lesson-six/cast/friend-standing.webp',
+};
 
 const JOURNEY_IMAGES = [
   '/lesson-three/library-background.webp', '/lesson-three/seating/teacher-listening.webp', '/lesson-three/teacher-near/explain.webp',
@@ -96,7 +110,11 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
   },[index,journey,passage]);
   useEffect(()=>{if (card.current) card.current.scrollTop=0;heading.current?.focus({preventScroll:true});},[index]);
   useEffect(()=>{
-    for (const name of ['stage-audience','stage-maryam-response','stage-sara-response','stage-laila-response','stage-friend-response','actor-nabil','actor-calm','actor-question','actor-wonder','actor-reading','actor-project','actor-monotone','coach-hadi','coach-listen','coach-pause','coach-breathing','performance-maryam','performance-sara','performance-laila','performance-friend','performance-maryam-speaking']) {
+    for (const path of Object.values(PERFORMANCE_CAST)) {
+      const image = new Image();
+      image.src = path;
+    }
+    for (const name of ['stage-empty','actor-nabil','actor-calm','actor-question','actor-wonder','actor-reading','actor-project','actor-monotone','coach-hadi','coach-listen','coach-pause','coach-breathing','performance-stage']) {
       const img = new Image();
       img.src = `/lesson-four/${name}.webp`;
     }
@@ -127,12 +145,15 @@ export function TheatreLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
       {scene.setting==='library' && <div className="theatre-library" aria-hidden="true"><img className="theatre-library-group" src="/lesson-three/seating/teacher-listening.webp" alt=""/><img className="theatre-library-teacher" src="/lesson-three/teacher-near/explain.webp" alt=""/></div>}
       {['outside','doorway','foyer'].includes(scene.setting) && <div className={`theatre-entry-scene is-${scene.setting}`} aria-hidden="true" />}
       {scene.setting==='voice' && <VoiceCloseup pose={scene.voicePose ?? 'explaining'} part={scene.voicePart ?? 'air'} />}
-      {scene.setting==='performance' && <div className="theatre-illustration theatre-performance" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/performance-${scene.performer}.webp)`}} />}
+      {scene.setting==='performance' && <div className="theatre-illustration theatre-performance" aria-hidden="true" style={{backgroundImage:'url(/lesson-four/performance-stage.webp)'}}>
+        <img className={`theatre-performance-figure is-${scene.performer}`} src={PERFORMANCE_CAST[scene.performer ?? 'maryam']} alt="" draggable={false}/>
+      </div>}
       {scene.setting==='paper' && <div className="performance-paper" role="region" aria-label={`نص قراءة ${scene.speaker}`}>
         <p className="performance-paper-label">ورقة القراءة · {scene.speaker}</p>
         {scene.paperLines?.map(line => <p className="performance-paper-line" key={line}>{line}</p>)}
       </div>}
       {(scene.setting==='auditorium' || scene.setting==='stage') && <div className="theatre-illustration" aria-hidden="true" style={{backgroundImage:`url(/lesson-four/${audienceAsset(scene.audience)}.webp)`}}>
+        {THEATRE_AUDIENCE.map(girl=><img key={girl.src} className={`theatre-audience-figure${girl.flip ? ' is-flipped' : ''}`} src={girl.src} alt="" draggable={false} style={{left:`${girl.left}%`,bottom:`${girl.bottom}%`,height:`${girl.height}%`}} />)}
         {scene.setting==='stage' && <><img className="theatre-actor" src={`/lesson-four/${scene.actor}.webp`} alt=""/>
         <img className="theatre-coach" src={`/lesson-four/${scene.coach}.webp`} alt=""/></>}
       </div>}

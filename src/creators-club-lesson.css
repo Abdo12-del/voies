@@ -27,31 +27,22 @@
   pointer-events: none;
 }
 
-.club-performer {
+.club-figure {
   position: absolute;
-  left: 52%;
-  bottom: 27%;
-  height: 58%;
+  left: var(--figure-x);
+  bottom: var(--figure-bottom);
+  height: var(--figure-height);
   width: auto;
   max-width: none;
   transform: translateX(-50%);
   object-fit: contain;
   object-position: center bottom;
+  clip-path: inset(0 0 var(--figure-clip) 0);
   filter: drop-shadow(0 7px 6px #3d352a42);
 }
 
-.is-sami-stage .club-performer {
-  left: 54.2%;
-  bottom: 30.5%;
-  height: 58%;
-}
-
-.is-group-stage .is-maryam-confident {
-  left: 46.5%;
-}
-
-.is-group-stage .is-laila-example {
-  left: 58.5%;
+.club-figure.is-flipped {
+  transform: translateX(-50%) scaleX(-1);
 }
 
 .club-card {
@@ -283,15 +274,15 @@
 }
 
 @media (min-width: 1001px) and (min-height: 650px) {
-  .is-library-whisper,
-  .is-library-sami,
-  .is-club-exterior {
+  .club-shot.is-library-whisper,
+  .club-shot.is-library-sami,
+  .club-shot.is-club-exterior {
     width: max(106%, 179.166667vh);
     left: 47%;
   }
-  .is-sami-stage,
-  .is-club-listening,
-  .is-club-applause {
+  .club-shot.is-sami-stage,
+  .club-shot.is-club-listening,
+  .club-shot.is-club-applause {
     width: max(104%, 179.166667vh);
   }
 }

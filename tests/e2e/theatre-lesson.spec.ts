@@ -20,8 +20,10 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
       for(const img of await page.locator('.theatre-stage img').all()) await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       if (scene.setting==='performance') {
         const illustration=page.locator('.theatre-performance');
-        await expect(illustration).toHaveCSS('background-image', new RegExp(`performance-${scene.performer}\\.webp`));
-        expect(await page.evaluate(async path=>{const image=new Image();image.src=path;try {await image.decode();return image.naturalWidth>0;} catch {return false;}}, `/lesson-four/performance-${scene.performer}.webp`)).toBe(true);
+        const cast={maryam:'maryam-confident','maryam-speaking':'maryam-asking',sara:'sara-standing',laila:'laila-example',friend:'friend-standing'} as const;
+        await expect(illustration).toHaveCSS('background-image', /performance-stage\.webp/);
+        await expect(illustration.locator('img')).toHaveAttribute('src', new RegExp(`/lesson-six/cast/${cast[scene.performer ?? 'maryam']}\\.webp`));
+        expect(await page.evaluate(async path=>{const image=new Image();image.src=path;try {await image.decode();return image.naturalWidth>0;} catch {return false;}}, '/lesson-four/performance-stage.webp')).toBe(true);
       }
       if (scene.setting==='paper') {
         const paper=page.getByRole('region',{name:`نص قراءة ${scene.speaker}`});
@@ -40,7 +42,7 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
         const file=audienceAsset(scene.audience);
         const illustration=page.locator('.theatre-illustration');
         await expect(illustration).toHaveCSS('background-image', new RegExp(`${file}\\.webp`));
-        await expect(illustration.locator('img')).toHaveCount(scene.setting==='stage' ? 2 : 0);
+        await expect(illustration.locator('img')).toHaveCount(scene.setting==='stage' ? 6 : 4);
         expect(await page.evaluate(async path => {const image=new Image();image.src=path;try {await image.decode();return image.naturalWidth>0;} catch {return false;}}, `/lesson-four/${file}.webp`)).toBe(true);
         // The girls' heads and shoulders remain on screen and clear of the dialogue card.
         const visible=await page.evaluate(()=>{const image=document.querySelector('.theatre-illustration')!.getBoundingClientRect(),card=document.querySelector('.theatre-card')!.getBoundingClientRect();const girls={left:image.left+image.width*.04,right:image.left+image.width*.39,top:image.top+image.height*.59,bottom:image.top+image.height*.85};return girls.left>=0 && girls.right<=innerWidth && girls.top>=0 && girls.bottom<=innerHeight && (girls.right<=card.left || girls.left>=card.right || girls.bottom<=card.top || girls.top>=card.bottom);});
@@ -72,7 +74,7 @@ test('the close-up explains air, vocal folds and speech before returning to abdo
   }
   await expect(page.getByRole('heading',{name:'نَفَسٌ هادئٌ ومريح'})).toBeFocused();
   await expect(page.locator('.voice-closeup')).toHaveCount(0);
-  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-audience\.webp/);
+  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-empty\.webp/);
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(2);
 });
 
@@ -137,12 +139,12 @@ test('the girls approach the same theatre, enter the foyer, then sit before the 
     await page.getByRole('button',{name:'التالي',exact:true}).click();
   }
   await expect(page.getByRole('heading',{name:'ندخل القاعة'})).toBeFocused();
-  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-audience\.webp/);
+  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-empty\.webp/);
   const before=await page.locator('.theatre-illustration').boundingBox();
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(0);
   await page.getByRole('button',{name:'التالي',exact:true}).click();
   await expect(page.getByRole('heading',{name:'صوت له ألوان'})).toBeFocused();
-  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-audience\.webp/);
+  await expect(page.locator('.theatre-illustration')).toHaveCSS('background-image', /stage-empty\.webp/);
   expect(await page.locator('.theatre-illustration').boundingBox()).toEqual(before);
   await expect(page.locator('.theatre-actor, .theatre-coach')).toHaveCount(2);
   await page.getByRole('button',{name:'السابق',exact:true}).click();

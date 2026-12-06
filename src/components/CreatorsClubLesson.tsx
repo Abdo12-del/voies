@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import {
   CREATORS_CLUB_SESSIONS,
   CREATORS_CLUB_STORY,
+  type ClubGirl,
   type ClubPerformer,
   type ClubSetting,
   type CreatorsClubScene,
@@ -37,6 +38,16 @@ const CAST = {
     confident: "maryam-confident",
     asking: "maryam-asking",
     practice: "maryam-practice",
+    wave: "maryam-wave",
+    introduce: "maryam-introduce",
+    present: "maryam-present",
+    intonate: "maryam-intonate",
+    describe: "maryam-describe",
+    point: "maryam-point",
+    listen: "maryam-listen",
+    respond: "maryam-respond",
+    thank: "maryam-thank",
+    proud: "maryam-proud",
     seated: "maryam-seated",
     walking: "maryam-walking",
   },
@@ -45,17 +56,47 @@ const CAST = {
     explain: "laila-explain",
     greet: "laila-greet",
     reassure: "laila-reassure",
+    wave: "laila-wave",
+    introduce: "laila-introduce",
+    present: "laila-present",
+    intonate: "laila-intonate",
+    describe: "laila-describe",
+    point: "laila-point",
+    listen: "laila-listen",
+    respond: "laila-respond",
+    thank: "laila-thank",
+    proud: "laila-proud",
     seated: "laila-seated",
     walking: "laila-walking",
   },
   sara: {
     standing: "sara-standing",
     speaking: "sara-speaking",
+    wave: "sara-wave",
+    introduce: "sara-introduce",
+    present: "sara-present",
+    intonate: "sara-intonate",
+    describe: "sara-describe",
+    point: "sara-point",
+    listen: "sara-listen",
+    respond: "sara-respond",
+    thank: "sara-thank",
+    proud: "sara-proud",
     seated: "sara-seated",
     walking: "sara-walking",
   },
   friend: {
     standing: "friend-standing",
+    wave: "friend-wave",
+    introduce: "friend-introduce",
+    present: "friend-present",
+    intonate: "friend-intonate",
+    describe: "friend-describe",
+    point: "friend-point",
+    listen: "friend-listen",
+    respond: "friend-respond",
+    thank: "friend-thank",
+    proud: "friend-proud",
     seated: "friend-seated",
     walking: "friend-walking",
   },
@@ -96,26 +137,26 @@ const LIBRARY_GIRLS: readonly Figure[] = [
 ];
 
 const LIBRARY_GIRLS_WITH_SAMI: readonly Figure[] = [
-  figure(CAST.maryam.seated, 14, 20, 76, { clipBottom: 30 }),
-  figure(CAST.sara.seated, 26, 18, 76, { clipBottom: 30, flip: true }),
-  figure(CAST.laila.seated, 39, 20, 76, { clipBottom: 30 }),
-  figure(CAST.friend.seated, 52, 22, 76, { clipBottom: 30, flip: true }),
+  figure(CAST.maryam.seated, 10, 20, 76, { clipBottom: 30 }),
+  figure(CAST.sara.seated, 21, 18, 76, { clipBottom: 30, flip: true }),
+  figure(CAST.laila.seated, 32, 20, 76, { clipBottom: 30 }),
+  figure(CAST.friend.seated, 43, 22, 76, { clipBottom: 30, flip: true }),
 ];
 
 const WALKING_GROUP: readonly Figure[] = [
-  figure(CAST.maryam.walking, 17, 20, 54),
-  figure(CAST.sara.walking, 30, 18, 54),
-  figure(CAST.laila.walking, 43, 21, 54),
-  figure(CAST.friend.walking, 56, 19, 54),
-  figure(CAST.sami.walking, 70, 22, 54),
+  figure(CAST.maryam.walking, 13, 20, 54),
+  figure(CAST.sara.walking, 24, 18, 54),
+  figure(CAST.laila.walking, 35, 21, 54),
+  figure(CAST.friend.walking, 48, 19, 54),
+  figure(CAST.sami.walking, 60, 22, 54),
 ];
 
 const CLUB_GROUP: readonly Figure[] = [
-  figure(CAST.maryam.greet, 12, 22, 62),
-  figure(CAST.sara.speaking, 23, 22, 62, { flip: true }),
-  figure(CAST.laila.explain, 35, 22, 62),
-  figure(CAST.friend.standing, 47, 22, 62),
-  figure(CAST.sami.expressive, 58, 22, 62),
+  figure(CAST.maryam.greet, 11, 22, 62),
+  figure(CAST.sara.speaking, 22, 22, 62, { flip: true }),
+  figure(CAST.laila.explain, 33, 22, 62),
+  figure(CAST.friend.standing, 45, 22, 62),
+  figure(CAST.sami.expressive, 59, 22, 62),
 ];
 
 const SEATED_GIRLS = {
@@ -125,25 +166,65 @@ const SEATED_GIRLS = {
   friend: (x: number) => figure(CAST.friend.seated, x, 8, 70, { flip: true }),
 };
 
-function stageAudience(except?: "maryam" | "laila" | "sara" | "friend") {
+function stageAudience(
+  except?: "maryam" | "laila" | "sara" | "friend",
+  includeSami = true,
+) {
   const girls: Record<string, (x: number) => Figure> = SEATED_GIRLS;
   const names = ["maryam", "sara", "laila", "friend"].filter(
     (name) => name !== except,
   );
-  const positions = names.length === 4 ? [10, 23, 38, 50] : [12, 28, 47];
+  const positions = names.length === 4 ? [8, 20, 32, 44] : [8, 20, 32];
   const audience = names.map((name, index) => girls[name](positions[index]));
-  // سامي واقف في الصف الخلفي؛ لذلك يبقى أطول من الجالسات بصورة طبيعية.
-  audience.push(figure(CAST.sami.expressive, 60, 11, 54));
+  if (includeSami) {
+    // سامي واقف في الصف الأوسط؛ والمؤدية تكون إلى يمينه بعيدًا عن البطاقة.
+    audience.push(
+      figure(CAST.sami.expressive, names.length === 4 ? 56 : 43, 11, 54),
+    );
+  }
   return audience;
 }
 
-function performerFigure(performer: ClubPerformer, x = 44): Figure {
-  const source = performer.startsWith("sami-")
-    ? CAST.sami[performer === "sami-monotone" ? "monotone" : "expressive"]
-    : performer.startsWith("maryam-")
-      ? CAST.maryam[performer.replace("maryam-", "") as keyof typeof CAST.maryam]
-      : CAST.laila.example;
-  return figure(source, x, 27, 62, { performer: true });
+function performerSource(performer: ClubPerformer): string {
+  const [owner, action] = performer.split("-");
+  if (owner === "sami") {
+    return action === "monotone" ? CAST.sami.monotone : CAST.sami.expressive;
+  }
+  const girl = owner as ClubGirl;
+  const poses = CAST[girl] as Record<string, string>;
+  return poses[action] ?? poses.present ?? poses.standing;
+}
+
+function performerFigure(
+  performer: ClubPerformer,
+  x = 58,
+  height = 62,
+  bottom = 27,
+): Figure {
+  return figure(performerSource(performer), x, bottom, height, {
+    performer: true,
+  });
+}
+
+const ALL_GIRLS_FALLBACK: readonly ClubPerformer[] = [
+  "maryam-present",
+  "sara-present",
+  "laila-present",
+  "friend-present",
+];
+
+function allGirlsStage(performers?: readonly ClubPerformer[]): readonly Figure[] {
+  const selected = ALL_GIRLS_FALLBACK.map(
+    (fallback, index) => performers?.[index] ?? fallback,
+  );
+  const positions = [18, 30, 42, 56];
+  return [
+    // سامي يتابع العرض من الطرف البعيد عن بطاقة النص، من غير أن يزاحم الفتيات.
+    figure(CAST.sami.expressive, 5, 13, 52),
+    ...selected.map((performer, index) =>
+      performerFigure(performer, positions[index], 48, 26),
+    ),
+  ];
 }
 
 function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
@@ -153,7 +234,7 @@ function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
     case "library-sami":
       return [
         ...LIBRARY_GIRLS_WITH_SAMI,
-        figure(CAST.sami.expressive, 62, 17, 64),
+        figure(CAST.sami.expressive, 55, 17, 64),
       ];
     case "club-exterior":
       return WALKING_GROUP;
@@ -161,7 +242,7 @@ function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
       return CLUB_GROUP;
     case "sami-stage":
       return [
-        ...stageAudience(),
+        ...stageAudience(undefined, false),
         performerFigure(scene.performer ?? "sami-expressive"),
       ];
     case "maryam-stage":
@@ -169,23 +250,35 @@ function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
         ...stageAudience("maryam"),
         performerFigure(scene.performer ?? "maryam-greet"),
       ];
+    case "sara-stage":
+      return [
+        ...stageAudience("sara"),
+        performerFigure(scene.performer ?? "sara-introduce"),
+      ];
     case "laila-stage":
       return [
         ...stageAudience("laila"),
         performerFigure(scene.performer ?? "laila-example"),
       ];
+    case "friend-stage":
+      return [
+        ...stageAudience("friend"),
+        performerFigure(scene.performer ?? "friend-introduce"),
+      ];
     case "group-stage": {
       const performers = scene.performers ?? ["maryam-confident", "laila-example"];
-      const positions = [38, 53];
+      const positions = [45, 58];
       return [
-        figure(CAST.sara.seated, 16, 8, 70, { flip: true }),
-        figure(CAST.friend.seated, 50, 8, 70),
-        figure(CAST.sami.expressive, 60, 11, 54),
+        figure(CAST.sara.seated, 8, 8, 70, { flip: true }),
+        figure(CAST.friend.seated, 20, 8, 70),
+        figure(CAST.sami.expressive, 32, 11, 54),
         ...performers.map((performer, index) =>
           performerFigure(performer, positions[index] ?? 44),
         ),
       ];
     }
+    case "all-girls-stage":
+      return allGirlsStage(scene.performers);
     case "club-listening":
     case "club-applause":
       return [
@@ -206,8 +299,11 @@ const BACKGROUND: Record<ClubSetting, string> = {
   "club-interior": "club-interior-wide",
   "sami-stage": "club-stage-girls-seated",
   "maryam-stage": "club-interior-wide",
+  "sara-stage": "club-interior-wide",
   "laila-stage": "club-interior-wide",
+  "friend-stage": "club-interior-wide",
   "group-stage": "club-interior-wide",
+  "all-girls-stage": "club-interior-wide",
   "club-listening": "club-seats-listening",
   "club-applause": "club-seats-applause",
 };

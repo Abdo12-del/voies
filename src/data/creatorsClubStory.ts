@@ -25,19 +25,40 @@ export type ClubSetting =
   | 'club-interior'
   | 'sami-stage'
   | 'maryam-stage'
+  | 'sara-stage'
   | 'laila-stage'
+  | 'friend-stage'
   | 'group-stage'
+  | 'all-girls-stage'
   | 'club-listening'
   | 'club-applause';
+
+export type ClubGirl = 'maryam' | 'sara' | 'laila' | 'friend';
+export type ClubGirlPose =
+  | 'greet'
+  | 'confident'
+  | 'asking'
+  | 'practice'
+  | 'example'
+  | 'explain'
+  | 'reassure'
+  | 'standing'
+  | 'speaking'
+  | 'wave'
+  | 'introduce'
+  | 'present'
+  | 'intonate'
+  | 'describe'
+  | 'point'
+  | 'listen'
+  | 'respond'
+  | 'thank'
+  | 'proud';
 
 export type ClubPerformer =
   | 'sami-monotone'
   | 'sami-expressive'
-  | 'maryam-greet'
-  | 'maryam-practice'
-  | 'maryam-asking'
-  | 'maryam-confident'
-  | 'laila-example';
+  | `${ClubGirl}-${ClubGirlPose}`;
 
 export interface CreatorsClubScene {
   id: string;
@@ -238,13 +259,57 @@ export const CREATORS_CLUB_STORY: readonly CreatorsClubScene[] = [
     example: 'أحبّ اللون الأخضر لأنّه يذكّرني بالأشجار. لذلك أرسم حديقتنا كثيرًا.',
   },
   {
+    id: 'sara-turn',
+    title: 'سارة تقدّم نفسها وموضوعها',
+    speaker: 'سارة',
+    setting: 'sara-stage',
+    session: 15,
+    phase: 'نطبّق',
+    performer: 'sara-introduce',
+    text: 'أقف براحة كما تعلّمنا، وأبدأ بتحية ثم أعرّف بنفسي وأذكر موضوعي في جملة قصيرة وواضحة.',
+    example: 'مرحبًا! أنا سارة، وأحبّ القراءة. سأحدّثكم عن قصّةٍ أعجبتني.',
+  },
+  {
+    id: 'sara-intonation',
+    title: 'سارة تسأل بنغمةٍ واضحة',
+    speaker: 'سارة',
+    setting: 'sara-stage',
+    session: 15,
+    phase: 'نطبّق',
+    performer: 'sara-intonate',
+    text: 'أجعل نغمة صوتي تناسب السؤال، وأرفع كفّي بلطف وأنتظر حتى يصل السؤال إلى أصدقائي.',
+    example: 'هل تحبّون الحكايات التي نتعلّم منها شيئًا جديدًا؟',
+  },
+  {
+    id: 'friend-turn',
+    title: 'زميلة ليلى تقدّم فكرتها',
+    speaker: 'زميلة ليلى',
+    setting: 'friend-stage',
+    session: 15,
+    phase: 'نطبّق',
+    performer: 'friend-introduce',
+    text: 'أبدأ بتحية، ثم أقول ما أحبّ بوضوح، وأُبقي يديّ قريبتين من جسمي ووجهي نحو المستمعين.',
+    example: 'مرحبًا! يسعدني أن أشارككم ما أحبّ: أشجار حديقة الحيّ وأزهارها.',
+  },
+  {
+    id: 'friend-intonation',
+    title: 'نغمةٌ وحركةٌ تساعدان المعنى',
+    speaker: 'زميلة ليلى',
+    setting: 'friend-stage',
+    session: 15,
+    phase: 'نطبّق',
+    performer: 'friend-intonate',
+    text: 'ألوّن نغمتي بحسب المعنى، وأستعمل كفّي المفتوحة بهدوء بدل أن أحرّكها بلا هدف.',
+    example: 'هل تحبّون الجلوس قرب الأشجار مثلي؟',
+  },
+  {
     id: 'laila-turn',
     title: 'ليلى تضيف إشارةً لطيفة',
     speaker: 'ليلى',
     setting: 'laila-stage',
     session: 15,
     phase: 'نطبّق',
-    performer: 'laila-example',
+    performer: 'laila-point',
     text: 'سأشير إلى الشيء بكفّي المفتوحة من غير أن أدير ظهري للمستمعين، وأُبقي صوتي واضحًا وحركتي قريبةً من معنى كلامي.',
     example: 'انظروا إلى هذه اللوحة؛ فيها أشجارٌ وأزهار.',
   },
@@ -252,11 +317,11 @@ export const CREATORS_CLUB_STORY: readonly CreatorsClubScene[] = [
     id: 'group-practice',
     title: 'نتدرّب معًا',
     speaker: 'مريم وليلى',
-    setting: 'group-stage',
+    setting: 'all-girls-stage',
     session: 15,
     phase: 'نتدرّب',
-    performers: ['maryam-confident', 'laila-example'],
-    text: 'نقف معًا على المنصة، ونتدرّب على جملةٍ واحدة بأصواتٍ واضحة ونغماتٍ مناسبة وحركاتٍ هادئة، ثم نتبادل الأدوار مع سارة والصديقة.',
+    performers: ['maryam-describe', 'sara-intonate', 'laila-point', 'friend-present'],
+    text: 'نقف معًا على المنصة، ونتدرّب على جملةٍ واحدة بأصواتٍ واضحة ونغماتٍ مناسبة وحركاتٍ هادئة، ثم نتبادل الأدوار.',
     example: 'ما أجمل أن نتعلّم ونبدع معًا!',
     prompt: 'المعلم: ادعُ الأطفال إلى تجربة الجملة مع زميل، مع إتاحة الاكتفاء بالمشاهدة أو الإشارة.',
   },
@@ -264,10 +329,10 @@ export const CREATORS_CLUB_STORY: readonly CreatorsClubScene[] = [
     id: 'feedback',
     title: 'نلاحظ ونشجّع',
     speaker: 'سامي',
-    setting: 'group-stage',
+    setting: 'all-girls-stage',
     session: 15,
     phase: 'نراجع',
-    performers: ['maryam-confident', 'laila-example'],
+    performers: ['maryam-proud', 'sara-listen', 'laila-respond', 'friend-proud'],
     text: 'رأيتكنّ تجمعن بين الصوت والنغمة والحركة. يمكننا أن نقول لزميلتنا شيئًا أعجبنا، ثم نقترح خطوةً صغيرة واحدة للتحسين.',
   },
 
@@ -285,25 +350,25 @@ export const CREATORS_CLUB_STORY: readonly CreatorsClubScene[] = [
   },
   {
     id: 'finale-start',
-    title: 'بدايةٌ واضحة',
-    speaker: 'مريم',
-    setting: 'maryam-stage',
+    title: 'نبدأ بالتحية والتعريف',
+    speaker: 'الفتيات',
+    setting: 'all-girls-stage',
     session: 16,
     phase: 'نطبّق',
-    performer: 'maryam-greet',
-    text: 'أبدأ أدائي الختامي بتحيةٍ واضحة ووقفةٍ مريحة، وأنظر إلى أصدقائي قبل أن أنتقل إلى فكرتي.',
-    example: 'مرحبًا بكم! موضوعي اليوم عن شيءٍ أحبّه: الرسم.',
+    performers: ['maryam-wave', 'sara-wave', 'laila-wave', 'friend-wave'],
+    text: 'تقف الفتيات معًا بوقفةٍ مريحة، ويلوّحن للجمهور ويبدأن العرض بتحيةٍ واضحة قبل أن تقدّم كلّ واحدة نفسها.',
+    example: 'مرحبًا بكم! يسعدنا أن نشارككم ما تعلّمناه.',
   },
   {
     id: 'finale-middle',
-    title: 'وسطٌ فيه صوتي وجسدي',
-    speaker: 'مريم',
-    setting: 'maryam-stage',
+    title: 'وسطٌ فيه أصواتنا وأجسادنا',
+    speaker: 'الفتيات',
+    setting: 'all-girls-stage',
     session: 16,
     phase: 'نطبّق',
-    performer: 'maryam-confident',
-    text: 'أشرح فكرتي بجملٍ قصيرة، وأُظهر الكلمات المهمّة بنغمتي، وأستعمل يديّ بهدوءٍ لأصف ما أراه.',
-    example: 'أرسم بعد المدرسة. أرسم الأشجار والزهور، وأشعر بالسعادة بين ألواني.',
+    performers: ['maryam-present', 'sara-describe', 'laila-intonate', 'friend-point'],
+    text: 'تقدّم كلّ واحدة فكرتها بجملٍ قصيرة، وتُظهر الكلمات المهمّة بنغمتها، وتستعمل يديها ونظراتها بهدوءٍ لتصف ما تريد.',
+    example: 'أرسم الأشجار… أحبّ القصص… انظروا إلى الأزهار الجميلة!',
   },
   {
     id: 'finale-question',
@@ -312,7 +377,7 @@ export const CREATORS_CLUB_STORY: readonly CreatorsClubScene[] = [
     setting: 'maryam-stage',
     session: 16,
     phase: 'نطبّق',
-    performer: 'maryam-asking',
+    performer: 'maryam-intonate',
     text: 'أتفاعل مع أصدقائي بسؤالٍ واضح، ثم أنتظر وأستمع إلى الإجابة من غير مقاطعة.',
     example: 'ما الشيء الجميل الذي تحبّون رسمه أو صنعه؟',
   },
@@ -332,46 +397,83 @@ export const CREATORS_CLUB_STORY: readonly CreatorsClubScene[] = [
     setting: 'maryam-stage',
     session: 16,
     phase: 'نطبّق',
-    performer: 'maryam-confident',
+    performer: 'maryam-thank',
     text: 'أجيب عن المشاركة القصيرة، ثم أعود إلى خاتمتي وأشكر أصدقائي على حسن استماعهم.',
     example: 'فكرة جميلة يا سارة! شكرًا لاستماعكم، وكان هذا حديثي.',
   },
   {
+    id: 'finale-sara',
+    title: 'سارة تقدّم عرضها',
+    speaker: 'سارة',
+    setting: 'sara-stage',
+    session: 16,
+    phase: 'نطبّق',
+    performer: 'sara-present',
+    text: 'تقدّم سارة عرضها هي أيضًا: تعرّف بنفسها، وتذكر موضوعها، وتلوّن نغمتها، وتشير بيدها إلى الفكرة من غير تسرّع.',
+    example: 'أنا سارة. أحبّ القصص، وسأروي لكم موقفًا قصيرًا بنغمةٍ تناسب شخصياته.',
+  },
+  {
+    id: 'finale-laila',
+    title: 'ليلى تجمع الصوت والحركة',
+    speaker: 'ليلى',
+    setting: 'laila-stage',
+    session: 16,
+    phase: 'نطبّق',
+    performer: 'laila-describe',
+    text: 'تجمع ليلى ما تعلّمناه في عرضها: وقفةٌ ثابتة، ونظرةٌ إلى المستمعين، ونغمةٌ واضحة، وحركةٌ تصف المعنى.',
+    example: 'أنا ليلى. سأصف لكم حديقتنا، وأستعمل يديّ لأساعدكم على تخيّل الأشجار والأزهار.',
+  },
+  {
+    id: 'finale-friend',
+    title: 'زميلة ليلى تكمل العرض',
+    speaker: 'زميلة ليلى',
+    setting: 'friend-stage',
+    session: 16,
+    phase: 'نطبّق',
+    performer: 'friend-point',
+    text: 'تقدّم زميلة ليلى موضوعها هي أيضًا؛ فتحيّة الجمهور، وتشرح فكرتها، ثم تشير إلى الصورة التي في خيالها وتسأل سؤالًا قصيرًا.',
+    example: 'أحبّ حديقة الحيّ. انظروا إلى الأشجار الجميلة… هل تحبّون زيارتها مثلي؟',
+  },
+  {
     id: 'skill-proud',
-    title: 'مهارةٌ أفتخر بها',
-    speaker: 'مريم',
-    setting: 'club-applause',
+    title: 'مهارةٌ نفتخر بها',
+    speaker: 'الفتيات',
+    setting: 'all-girls-stage',
     session: 16,
     phase: 'نراجع',
-    text: 'أنا فخورة بأنّني صرت أجمع بين الصوت الواضح والنغمة المعبّرة ولغة الجسد، وأستطيع أن أستجيب لسؤالٍ من الجمهور.',
+    performers: ['maryam-proud', 'sara-proud', 'laila-proud', 'friend-proud'],
+    text: 'نحن فخورات لأنّنا صرنا نجمع بين الصوت الواضح والنغمة المعبّرة ولغة الجسد، ونستطيع أن نستجيب لأسئلة الجمهور.',
   },
   {
     id: 'next-step',
-    title: 'خطوةٌ أتدرّب عليها',
-    speaker: 'ليلى',
-    setting: 'club-applause',
+    title: 'خطوةٌ نتدرّب عليها',
+    speaker: 'الفتيات',
+    setting: 'all-girls-stage',
     session: 16,
     phase: 'نراجع',
-    text: 'وأنا سأواصل تدريب وقفتي ونظري وحركة يديّ. الخطوة الصغيرة التي أختارها الآن هي أن أوزّع نظري على المستمعين أكثر من ذي قبل.',
+    performers: ['maryam-listen', 'sara-present', 'laila-respond', 'friend-listen'],
+    text: 'سنواصل تدريب وقفتنا ونظراتنا وحركات أيدينا. تختار كلّ واحدة منّا خطوةً صغيرة تناسبها للمستوى التالي.',
     prompt: 'المعلم: ساعد كل طفل على تسمية مهارة أتقنها وخطوة واحدة واضحة للمستوى التالي.',
   },
   {
     id: 'club-applause-scene',
     title: 'أداءٌ يصل إلى القلوب',
     speaker: 'سامي',
-    setting: 'club-applause',
+    setting: 'all-girls-stage',
     session: 16,
     phase: 'نراجع',
-    text: 'صفّق سامي والأصدقاء لمريم؛ فقد قدّمت بدايةً ووسطًا وخاتمة، وتفاعلت مع سؤالهم بصوتٍ واضح وحركةٍ صادقة.',
+    performers: ['maryam-thank', 'sara-thank', 'laila-thank', 'friend-thank'],
+    text: 'صفّق سامي والأصدقاء للفتيات؛ فقد قدّمن تحيةً وتعريفًا وبدايةً ووسطًا وخاتمة، وتفاعلن مع الأسئلة بأصواتٍ واضحة وحركاتٍ صادقة.',
   },
   {
     id: 'finale',
     title: 'صوتٌ واضح وجسدٌ معبّر',
     speaker: 'الراوي',
-    setting: 'club-applause',
+    setting: 'all-girls-stage',
     session: 16,
     phase: 'نراجع',
+    performers: ['maryam-proud', 'sara-proud', 'laila-proud', 'friend-proud'],
     finale: true,
-    text: 'في نادي المبدعين طبّقت الفتيات ما تعلّمْنَه معًا: إلقاءً واضحًا، وتنغيمًا يناسب المعنى، ولغة جسدٍ مريحة وصادقة. وهكذا صرن مستعدّاتٍ للمرحلة التالية!',
+    text: 'في نادي المبدعين قدّمت الفتيات عرضهنّ كاملًا: عرّفن بأنفسهنّ، وألقين بوضوح، ولوّنّ نغماتهنّ، واستعملن لغة الجسد، واستمعن إلى الجمهور وأجبن عن أسئلته. وهكذا صرن مستعدّاتٍ للمرحلة التالية!',
   },
 ];

@@ -9,7 +9,7 @@ const VIEWPORTS = [
   { width: 844, height: 390 },
 ];
 
-const TOTAL_SCENES = 33;
+const TOTAL_SCENES = 40;
 
 test("map anchors station 6 at the creators club and opens lesson 6", async ({
   page,
@@ -164,11 +164,27 @@ test("integrates projection, intonation and body language then completes the fin
         /sami-introducing\.webp/,
       );
     }
-    if (step === 23) {
+    if (step === 27) {
       await expect(page.locator(".club-card")).toContainText("الحصة 16");
       await expect(page.locator(".club-guide")).toContainText("البداية");
       await expect(page.locator(".club-guide")).toContainText("الوسط");
       await expect(page.locator(".club-guide")).toContainText("الخاتمة");
+    }
+    if (step === 28) {
+      await expect(page.locator(".club-card h1")).toHaveText(
+        "نبدأ بالتحية والتعريف",
+      );
+      const performers = page.locator(".club-performer");
+      await expect(performers).toHaveCount(4);
+      const sources = await performers.evaluateAll((images) =>
+        images.map((image) => (image as HTMLImageElement).getAttribute("src")),
+      );
+      expect(sources).toEqual([
+        "/lesson-six/cast/maryam-wave.webp",
+        "/lesson-six/cast/sara-wave.webp",
+        "/lesson-six/cast/laila-wave.webp",
+        "/lesson-six/cast/friend-wave.webp",
+      ]);
     }
     if (step < TOTAL_SCENES - 1) await next.click();
   }
@@ -182,12 +198,20 @@ test("integrates projection, intonation and body language then completes the fin
       "نغمةٌ تناسب المعنى",
       "سؤالٌ من الجمهور",
       "أجيب وأكمل حديثي",
+      "سارة تقدّم نفسها وموضوعها",
+      "سارة تسأل بنغمةٍ واضحة",
+      "زميلة ليلى تقدّم فكرتها",
+      "نغمةٌ وحركةٌ تساعدان المعنى",
       "ليلى تضيف إشارةً لطيفة",
       "نتدرّب معًا",
       "أستعدّ لأدائي الختامي",
+      "نبدأ بالتحية والتعريف",
+      "سارة تقدّم عرضها",
+      "ليلى تجمع الصوت والحركة",
+      "زميلة ليلى تكمل العرض",
       "سؤالٌ للجمهور",
-      "مهارةٌ أفتخر بها",
-      "خطوةٌ أتدرّب عليها",
+      "مهارةٌ نفتخر بها",
+      "خطوةٌ نتدرّب عليها",
       "صوتٌ واضح وجسدٌ معبّر",
     ]),
   );
@@ -195,9 +219,9 @@ test("integrates projection, intonation and body language then completes the fin
   await expect(
     page.getByRole("heading", { name: "صوتٌ واضح وجسدٌ معبّر" }),
   ).toBeFocused();
-  await expect(page.locator(".club-card")).toContainText("إلقاءً واضحًا");
-  await expect(page.locator(".club-card")).toContainText("تنغيمًا يناسب المعنى");
-  await expect(page.locator(".club-card")).toContainText("لغة جسدٍ مريحة");
+  await expect(page.locator(".club-card")).toContainText("ألقين بوضوح");
+  await expect(page.locator(".club-card")).toContainText("لوّنّ نغماتهنّ");
+  await expect(page.locator(".club-card")).toContainText("لغة الجسد");
 
   await page.getByRole("button", { name: /إنهاء الحصة/ }).click();
   await expect(page).toHaveURL(/#\/map/);

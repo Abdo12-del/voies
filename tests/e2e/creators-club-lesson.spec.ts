@@ -126,6 +126,15 @@ test("integrates projection, intonation and body language then completes the fin
     const title = (await page.locator(".club-card h1").innerText()).trim();
     visited.push(title);
 
+    const figureSources = await page
+      .locator(".club-figure")
+      .evaluateAll((images) =>
+        images.map((image) => (image as HTMLImageElement).getAttribute("src")),
+      );
+    expect(figureSources.length).toBeGreaterThan(0);
+    expect(
+      figureSources.every((src) => src?.startsWith("/lesson-six/cast/")),
+    ).toBe(true);
     const imagesLoaded = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLImageElement>(".club-stage img")].every(
         (image) => image.complete && image.naturalWidth > 0,

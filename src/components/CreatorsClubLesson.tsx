@@ -50,6 +50,7 @@ const CAST = {
   },
   sara: {
     standing: "sara-standing",
+    speaking: "sara-speaking",
     seated: "sara-seated",
     walking: "sara-walking",
   },
@@ -111,7 +112,7 @@ const WALKING_GROUP: readonly Figure[] = [
 
 const CLUB_GROUP: readonly Figure[] = [
   figure(CAST.maryam.greet, 12, 22, 62),
-  figure(CAST.sara.standing, 23, 22, 62, { flip: true }),
+  figure(CAST.sara.speaking, 23, 22, 62, { flip: true }),
   figure(CAST.laila.explain, 35, 22, 62),
   figure(CAST.friend.standing, 47, 22, 62),
   figure(CAST.sami.expressive, 58, 22, 62),

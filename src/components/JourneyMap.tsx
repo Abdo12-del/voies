@@ -129,12 +129,12 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
   };
   return (
     <main className="city-shell" aria-label="مدينة المتحدث الصغير">
-      <div className="map-viewport city-viewport" ref={viewport} tabIndex={0} role="region" aria-label="خريطة المدينة، اسحب للاستكشاف. مواقع الحصص بعد المسرح تجريبية" onKeyDown={handleKey} onScroll={onScroll} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
+      <div className="map-viewport city-viewport" ref={viewport} tabIndex={0} role="region" aria-label="خريطة المدينة، اسحب للاستكشاف. مواقع الحصص بعد نادي المبدعين تجريبية" onKeyDown={handleKey} onScroll={onScroll} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
         <div className="city-canvas" style={{ width: `max(100%, ${WIDTH * zoom}px)`, height: `max(100%, ${HEIGHT * zoom}px)` }}>
         <div ref={world} className="city-world" style={{ width: WIDTH * zoom, height: HEIGHT * zoom }}>
           <img src="/city/city-map.webp" alt="" draggable={false} className="city-art" />
           <svg className="city-route" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-            {/* Later locations remain provisional; do not draw a misleading return trip from the theatre. */}
+            {/* Continue from the theatre plaza to the creators club, then through provisional later stops. */}
             <g className={`city-home-school${progress.completed >= 1 && progress.pendingUnlock !== 2 ? " is-complete" : ""}${unlockingId === 2 ? " is-animating" : ""}`}>
               {HOME_TO_SCHOOL_DOTS.map(([x, y], index) => <circle key={index} className="city-travel-dot" cx={x * WIDTH / 100} cy={y * HEIGHT / 100} r="4.5" style={{ "--dot-index": index } as CSSProperties} />)}
             </g>
@@ -143,9 +143,9 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
             <polyline className="city-route-outline" points={THEATRE_TO_PLAZA.map(point).join(" ")} />
             <polyline className="city-route-dashes" points={THEATRE_TO_PLAZA.map(point).join(" ")} />
             {progress.completed >= 4 && <polyline className="city-route-complete" points={THEATRE_TO_PLAZA.map(point).join(" ")} />}
-            <polyline className="city-route-outline" points={CITY_ROUTE.slice(5).map(point).join(" ")} />
-            <polyline className="city-route-dashes" points={CITY_ROUTE.slice(5).map(point).join(" ")} />
-            {progress.completed >= 6 && <polyline className="city-route-complete" points={CITY_ROUTE.slice(5, Math.min(32, progress.completed + 1)).map(point).join(" ")} />}
+            <polyline className="city-route-outline" points={CITY_ROUTE.slice(4).map(point).join(" ")} />
+            <polyline className="city-route-dashes" points={CITY_ROUTE.slice(4).map(point).join(" ")} />
+            {progress.completed >= 6 && <polyline className="city-route-complete" points={CITY_ROUTE.slice(4, Math.min(32, progress.completed + 1)).map(point).join(" ")} />}
           </svg>
           {SESSIONS.map((session, index) => {
             const status = statusOf(session.id, progress.completed);
@@ -153,7 +153,8 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
               {status === "current" && <span className="city-stop-here">محطتك هنا</span>}
               {session.id === 4 && <span className="city-landmark-label" aria-hidden="true">المسرح</span>}
               {session.id === 5 && <span className="city-landmark-label" aria-hidden="true">ساحة العروض</span>}
-              <button type="button" className="city-stop-button" data-station-button={session.id} onClick={() => onOpenStation(session.id)} aria-label={`الحصة ${session.id}${session.id === 1 ? "، المنزل" : session.id === 2 ? "، المدرسة" : session.id === 3 ? "، المكتبة" : session.id === 4 ? "، المسرح" : session.id === 5 ? "، ساحة العروض" : ""}، ${status === "current" ? "متاحة الآن" : status === "completed" ? "مكتملة" : "مغلقة"}: ${session.title}`} aria-current={status === "current" ? "step" : undefined}>
+              {session.id === 6 && <span className="city-landmark-label" aria-hidden="true">نادي المبدعين</span>}
+              <button type="button" className="city-stop-button" data-station-button={session.id} onClick={() => onOpenStation(session.id)} aria-label={`الحصة ${session.id}${session.id === 1 ? "، المنزل" : session.id === 2 ? "، المدرسة" : session.id === 3 ? "، المكتبة" : session.id === 4 ? "، المسرح" : session.id === 5 ? "، ساحة العروض" : session.id === 6 ? "، نادي المبدعين" : ""}، ${status === "current" ? "متاحة الآن" : status === "completed" ? "مكتملة" : "مغلقة"}: ${session.title}`} aria-current={status === "current" ? "step" : undefined}>
                 {status === "completed" ? <Icon name="check" size={21} /> : <span>{session.id}</span>}
               </button>
             </div>;
@@ -172,7 +173,7 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
       </div>
       {current ? <section className="city-current current-card" dir="rtl" aria-labelledby="current-station-title">
         <div className="city-current-icon"><Icon name={current.icon} size={25} /></div>
-        <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : current.id === 4 ? " · المسرح" : current.id === 5 ? " · ساحة العروض" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>
+        <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : current.id === 4 ? " · المسرح" : current.id === 5 ? " · ساحة العروض" : current.id === 6 ? " · نادي المبدعين" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>
         <button type="button" className="city-start current-start" onClick={() => onStart(current.id)} disabled={!!unlockingId}><Icon name="play" size={17} /> ابدأ الحصة</button>
       </section> : <div className="city-current city-finished" dir="rtl">✦ أكملت رحلتك في المدينة!</div>}
     </main>

@@ -1,8 +1,9 @@
-/** The home, school, library, theatre and theatre plaza are anchored to their
- * landmarks. Later story locations are provisional; the city artwork is 1584 × 672. */
+/** The home, school, library, theatre, theatre plaza and creators club are
+ * anchored to their landmarks. Later story locations remain provisional;
+ * the city artwork is 1584 × 672. */
 const artworkPoints: ReadonlyArray<readonly [number, number]> = [
-  [292, 201], [418, 260], [300, 245], [1350, 350], [1265, 385], [175, 253],
-  [135, 278], [125, 320], [140, 360], [165, 395], [185, 437], [245, 478],
+  [292, 201], [418, 260], [300, 245], [1350, 350], [1265, 385], [148, 520],
+  [210, 585], [295, 610], [380, 590], [445, 540], [470, 480], [390, 390],
   [300, 460], [350, 478], [400, 478], [440, 450],
   [490, 420], [540, 405], [590, 410], [640, 425], [695, 442], [750, 464],
   [805, 490], [860, 515], [915, 538], [970, 548], [1020, 535], [1060, 507],

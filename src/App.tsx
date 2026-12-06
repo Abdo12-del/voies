@@ -12,6 +12,7 @@ import { SchoolLesson } from "./components/SchoolLesson";
 import { LibraryLesson } from "./components/LibraryLesson";
 import { TheatreLesson } from "./components/TheatreLesson";
 import { BodyLanguageLesson } from "./components/BodyLanguageLesson";
+import { CreatorsClubLesson } from "./components/CreatorsClubLesson";
 import { StationSheet, type SheetTarget } from "./components/StationSheet";
 import { SpeakerWheel } from "./components/SpeakerWheel";
 import { TeacherPanel } from "./components/TeacherPanel";
@@ -334,7 +335,7 @@ export default function App() {
     statusOf(route.id, progress.completed) !== "locked"
       ? route
       : null;
-  const LessonComponent = lesson?.id === 1 ? SistersLesson : lesson?.id === 2 ? SchoolLesson : lesson?.id === 3 ? LibraryLesson : lesson?.id === 4 ? TheatreLesson : lesson?.id === 5 ? BodyLanguageLesson : LessonView;
+  const LessonComponent = lesson?.id === 1 ? SistersLesson : lesson?.id === 2 ? SchoolLesson : lesson?.id === 3 ? LibraryLesson : lesson?.id === 4 ? TheatreLesson : lesson?.id === 5 ? BodyLanguageLesson : lesson?.id === 6 ? CreatorsClubLesson : LessonView;
   return (
     <>
       {route.name === "welcome" ? (

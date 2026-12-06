@@ -1,0 +1,464 @@
+.club-lesson {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #2f3842;
+  background: #d8e5ec;
+}
+
+.club-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #b8d8e8 0%, #e8dec9 58%, #d3c3a8 100%);
+}
+
+.club-shot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 179.166667vh);
+  aspect-ratio: 43 / 24;
+  transform: translate(-50%, -50%);
+  background: center / 100% 100% no-repeat;
+  direction: ltr;
+  pointer-events: none;
+}
+
+.club-performer {
+  position: absolute;
+  left: 52%;
+  bottom: 27%;
+  height: 58%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 7px 6px #3d352a42);
+}
+
+.is-sami-stage .club-performer {
+  left: 54.2%;
+  bottom: 30.5%;
+  height: 58%;
+}
+
+.is-group-stage .is-maryam-confident {
+  left: 46.5%;
+}
+
+.is-group-stage .is-laila-example {
+  left: 58.5%;
+}
+
+.club-card {
+  position: absolute;
+  z-index: 3;
+  right: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(31%, 435px);
+  max-height: calc(100% - 160px);
+  overflow: auto;
+  padding: clamp(15px, 1.8vw, 24px);
+  border: 1px solid #dfd0b6;
+  border-radius: 24px;
+  background: #fffdf8f5;
+  box-shadow: 0 12px 36px #2d292338;
+}
+
+.club-card h1 {
+  margin: 3px 0 8px;
+  font-size: clamp(21px, 1.9vw, 28px);
+  line-height: 1.25;
+  color: #25384b;
+  outline-offset: 3px;
+}
+
+.club-eyebrow {
+  margin: 0;
+  color: #8a5620;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.club-speaker {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #e4eef6;
+  color: #234766;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.club-dialogue {
+  margin: 8px 0 0;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.58;
+  font-weight: 500;
+  color: #2f3842;
+}
+
+.club-example {
+  margin: 9px 0 0;
+  padding: 8px 12px;
+  border-right: 4px solid #c5892b;
+  border-radius: 10px;
+  background: #faf1df;
+  color: #463722;
+  font-size: clamp(15.5px, 1.2vw, 18px);
+  line-height: 1.52;
+  font-weight: 700;
+}
+
+.club-prompt {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eaf2f7;
+  color: #26435c;
+  font-size: 14px;
+  line-height: 1.48;
+  font-weight: 700;
+}
+
+.club-review {
+  margin-top: 11px;
+  font-size: 14px;
+  color: #4f5963;
+}
+
+.club-finish {
+  min-height: 44px;
+  margin-top: 13px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #2b5478;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.club-nav {
+  position: absolute;
+  z-index: 4;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: 2%;
+  width: min(435px, 31%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  padding: 6px;
+  border: 1px solid #dfd0b6;
+  border-radius: 18px;
+  background: #fffdf8f5;
+  box-shadow: 0 5px 20px #3f352829;
+}
+
+.club-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #2b5478;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.club-nav button:disabled {
+  background: #e6dfd3;
+  color: #5d5953;
+  opacity: 1;
+}
+
+.club-nav span {
+  color: #394856;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Visual teaching cards stay beside the written scene, never inside it. */
+.club-guide {
+  position: absolute;
+  z-index: 2;
+  left: 4%;
+  top: 12%;
+  bottom: 12%;
+  width: 56%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 22px);
+  padding: clamp(16px, 2.4vw, 34px);
+  border: 1px solid #e0d2b8;
+  border-radius: 28px;
+  background: #fffaf0ed;
+  box-shadow: 0 16px 42px #4c3d2a2b;
+  direction: rtl;
+}
+
+.club-guide-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #29475f;
+}
+
+.club-guide-heading span {
+  color: #8a5620;
+  font-size: clamp(14px, 1.3vw, 18px);
+  font-weight: 700;
+}
+
+.club-guide-heading strong {
+  font-size: clamp(23px, 2.5vw, 38px);
+  line-height: 1.25;
+}
+
+.club-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vh, 14px);
+}
+
+.club-guide-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(10px, 1.5vh, 16px);
+  border: 1px solid #e4d7bd;
+  border-radius: 18px;
+  background: #f7f0e1;
+}
+
+.club-guide-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #d9e7f1;
+  color: #28506f;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.club-guide-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.club-guide-item strong {
+  color: #263d50;
+  font-size: clamp(16px, 1.45vw, 21px);
+}
+
+.club-guide-item div span {
+  color: #56616b;
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .club-shot {
+    animation: club-scene-in 0.38s ease-out both;
+  }
+  @keyframes club-scene-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@media (min-width: 1001px) and (min-height: 650px) {
+  .is-library-whisper,
+  .is-library-sami,
+  .is-club-exterior {
+    width: max(106%, 179.166667vh);
+    left: 47%;
+  }
+  .is-sami-stage,
+  .is-club-listening,
+  .is-club-applause {
+    width: max(104%, 179.166667vh);
+  }
+}
+
+@media (max-width: 1000px) and (orientation: portrait) {
+  .club-shot {
+    top: 68px;
+    width: 120%;
+    transform: translateX(-50%);
+  }
+  .club-card {
+    top: auto;
+    right: 12px;
+    bottom: 78px;
+    transform: none;
+    width: calc(100% - 24px);
+    max-height: 41%;
+    padding: 12px 15px;
+    border-radius: 19px;
+  }
+  .club-card h1 {
+    font-size: 20px;
+    margin: 2px 0 5px;
+  }
+  .club-dialogue {
+    font-size: 15.5px;
+    line-height: 1.45;
+    margin-top: 4px;
+  }
+  .club-example,
+  .club-prompt {
+    margin-top: 6px;
+    padding: 6px 9px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .club-nav {
+    right: 12px;
+    width: calc(100% - 24px);
+    bottom: max(9px, env(safe-area-inset-bottom));
+  }
+  .club-guide {
+    left: 2.5%;
+    right: 2.5%;
+    top: 72px;
+    bottom: auto;
+    width: auto;
+    height: min(35vh, 300px);
+    padding: 12px;
+    border-radius: 18px;
+    gap: 7px;
+  }
+  .club-guide-heading strong {
+    font-size: 20px;
+  }
+  .club-guide-heading span {
+    font-size: 13px;
+  }
+  .club-guide-list {
+    gap: 5px;
+  }
+  .club-guide-item {
+    padding: 7px 9px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  .club-guide-number {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  .club-guide-item strong {
+    font-size: 14px;
+  }
+  .club-guide-item div span {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+}
+
+@media (max-height: 550px) and (orientation: landscape) {
+  .club-card {
+    top: 54px;
+    right: 2%;
+    transform: none;
+    width: 39%;
+    max-height: calc(100% - 115px);
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+  .club-card h1 {
+    font-size: 19px;
+    margin: 1px 0 4px;
+  }
+  .club-eyebrow,
+  .club-speaker {
+    font-size: 12px;
+  }
+  .club-dialogue {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-top: 4px;
+  }
+  .club-example,
+  .club-prompt {
+    margin-top: 4px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .club-nav {
+    right: 2%;
+    width: 39%;
+    bottom: 6px;
+    padding: 4px;
+  }
+  .club-nav button {
+    min-height: 38px;
+  }
+  .club-guide {
+    left: 2%;
+    top: 60px;
+    bottom: 8px;
+    width: 55%;
+    padding: 12px 15px;
+    gap: 7px;
+    border-radius: 18px;
+  }
+  .club-guide-heading strong {
+    font-size: 21px;
+  }
+  .club-guide-heading span {
+    font-size: 12px;
+  }
+  .club-guide-list {
+    gap: 5px;
+  }
+  .club-guide-item {
+    padding: 6px 9px;
+    border-radius: 12px;
+  }
+  .club-guide-number {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  .club-guide-item strong {
+    font-size: 14px;
+  }
+  .club-guide-item div span {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 600px) and (orientation: portrait) {
+  .club-card {
+    max-height: 35%;
+  }
+  .club-card h1 {
+    font-size: 19px;
+  }
+  .club-dialogue {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .club-nav span {
+    font-size: 11px;
+  }
+}

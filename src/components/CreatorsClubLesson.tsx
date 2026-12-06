@@ -42,6 +42,8 @@ const BACKGROUND: Record<ClubSetting, string> = {
 };
 
 function performerSrc(performer: ClubPerformer) {
+  // اللوحات موحّدة المقياس وخط القدم، لكن ارتفاع الجسم مقصود: مريم الأصغر،
+  // ثم ليلى (10 سنوات)، ثم سامي الأكبر؛ لا تُسوَّ الأطوال بين الشخصيات.
   if (performer === "sami-monotone") return "/lesson-six/poses/sami-monotone.webp";
   if (performer === "sami-expressive") return "/lesson-five/sami-introducing.webp";
   return `/lesson-six/poses/${performer}.webp`;

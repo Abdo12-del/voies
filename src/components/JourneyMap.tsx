@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { SESSIONS, type LevelId } from "../data/sessions";
-import { CITY_MILESTONES, CITY_ROUTE, HOME_TO_SCHOOL_DOTS, LIBRARY_TO_THEATRE, THEATRE_TO_PLAZA } from "../lib/cityRoute";
+import { CITY_MILESTONES, CITY_ROUTE, CLUB_LOCAL_ROUTE, HOME_TO_SCHOOL_DOTS, LIBRARY_TO_THEATRE, THEATRE_TO_PLAZA } from "../lib/cityRoute";
 import { currentSessionId, isLevelComplete, statusOf, type ProgressState } from "../lib/progress";
 import { Icon } from "./icons";
 
@@ -22,8 +22,15 @@ export interface JourneyMapHandle {
 }
 const WIDTH = 1584;
 const HEIGHT = 672;
+// Temporary teaching scope: only the first seven stations carry visible
+// numbers. The other stations remain available internally, but their numbers
+// stay hidden until the user explicitly asks to reveal the next one.
+const LAST_VISIBLE_NUMBER = 7;
 const ZOOM_LEVELS = [100, 125, 150, 175, 200] as const;
-const point = ([x, y]: readonly [number, number]) => `${x * WIDTH / 100},${y * HEIGHT / 100}`;
+const point = ([x, y]: readonly [number, number]) => {
+  const coordinate = (value: number, size: number) => Number((value * size / 100).toFixed(6));
+  return `${coordinate(x, WIDTH)},${coordinate(y, HEIGHT)}`;
+};
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMap(
@@ -134,18 +141,17 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
         <div ref={world} className="city-world" style={{ width: WIDTH * zoom, height: HEIGHT * zoom }}>
           <img src="/city/city-map.webp" alt="" draggable={false} className="city-art" />
           <svg className="city-route" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-            {/* Continue from the theatre plaza to the creators club, then through provisional later stops. */}
-            <g className={`city-home-school${progress.completed >= 1 && progress.pendingUnlock !== 2 ? " is-complete" : ""}${unlockingId === 2 ? " is-animating" : ""}`}>
+            <g className={`city-home-school${progress.completed >= 1 && progress.pendingUnlock !== 2 ? " is-complete" : ""}${unlockingId === 2 ? " is-animating" : ""}`} data-route="home-school-dots">
               {HOME_TO_SCHOOL_DOTS.map(([x, y], index) => <circle key={index} className="city-travel-dot" cx={x * WIDTH / 100} cy={y * HEIGHT / 100} r="4.5" style={{ "--dot-index": index } as CSSProperties} />)}
             </g>
-            <polyline className="city-route-outline" points={LIBRARY_TO_THEATRE.map(point).join(" ")} />
-            <polyline className="city-route-dashes" points={LIBRARY_TO_THEATRE.map(point).join(" ")} />
-            <polyline className="city-route-outline" points={THEATRE_TO_PLAZA.map(point).join(" ")} />
-            <polyline className="city-route-dashes" points={THEATRE_TO_PLAZA.map(point).join(" ")} />
-            {progress.completed >= 4 && <polyline className="city-route-complete" points={THEATRE_TO_PLAZA.map(point).join(" ")} />}
-            <polyline className="city-route-outline" points={CITY_ROUTE.slice(4).map(point).join(" ")} />
-            <polyline className="city-route-dashes" points={CITY_ROUTE.slice(4).map(point).join(" ")} />
-            {progress.completed >= 6 && <polyline className="city-route-complete" points={CITY_ROUTE.slice(4, Math.min(32, progress.completed + 1)).map(point).join(" ")} />}
+            <polyline data-route="library-theatre" className="city-route-outline" points={LIBRARY_TO_THEATRE.map(point).join(" ")} />
+            <polyline data-route="library-theatre" className="city-route-dashes" points={LIBRARY_TO_THEATRE.map(point).join(" ")} />
+            <polyline data-route="theatre-plaza" className="city-route-outline" points={THEATRE_TO_PLAZA.map(point).join(" ")} />
+            <polyline data-route="theatre-plaza" className="city-route-dashes" points={THEATRE_TO_PLAZA.map(point).join(" ")} />
+            {progress.completed >= 4 && <polyline data-route="theatre-plaza-complete" className="city-route-complete" points={THEATRE_TO_PLAZA.map(point).join(" ")} />}
+            <polyline data-route="club-local" className="city-route-outline" points={CLUB_LOCAL_ROUTE.map(point).join(" ")} />
+            <polyline data-route="club-local" className="city-route-dashes" points={CLUB_LOCAL_ROUTE.map(point).join(" ")} />
+            {progress.completed >= 6 && <polyline data-route="club-local-complete" className="city-route-complete" points={CLUB_LOCAL_ROUTE.map(point).join(" ")} />}
           </svg>
           {SESSIONS.map((session, index) => {
             const status = statusOf(session.id, progress.completed);
@@ -155,7 +161,7 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
               {session.id === 5 && <span className="city-landmark-label" aria-hidden="true">ساحة العروض</span>}
               {session.id === 6 && <span className="city-landmark-label" aria-hidden="true">نادي المبدعين</span>}
               <button type="button" className="city-stop-button" data-station-button={session.id} onClick={() => onOpenStation(session.id)} aria-label={`الحصة ${session.id}${session.id === 1 ? "، المنزل" : session.id === 2 ? "، المدرسة" : session.id === 3 ? "، المكتبة" : session.id === 4 ? "، المسرح" : session.id === 5 ? "، ساحة العروض" : session.id === 6 ? "، نادي المبدعين" : ""}، ${status === "current" ? "متاحة الآن" : status === "completed" ? "مكتملة" : "مغلقة"}: ${session.title}`} aria-current={status === "current" ? "step" : undefined}>
-                {status === "completed" ? <Icon name="check" size={21} /> : <span>{session.id}</span>}
+                {status === "completed" ? <Icon name="check" size={21} /> : session.id <= LAST_VISIBLE_NUMBER ? <span>{session.id}</span> : null}
               </button>
             </div>;
           })}

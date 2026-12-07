@@ -9,6 +9,33 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.goto('/#/map');
     await expect(page.locator('.city-art')).toBeVisible();
     await expect(page.locator('[data-station-button]')).toHaveCount(32);
+    const stationNumbers = await page
+      .locator(".city-stop-button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => button.textContent?.trim() ?? ""),
+      );
+    expect(stationNumbers).toEqual(
+      Array.from({ length: 32 }, (_, index) =>
+        index < 7 ? String(index + 1) : "",
+      ),
+    );
+    const visibleRoutes = await page
+      .locator(".city-route [data-route]")
+      .evaluateAll((elements) => [
+        ...new Set(elements.map((element) => element.getAttribute("data-route"))),
+      ]);
+    expect(visibleRoutes.sort()).toEqual([
+      "club-local",
+      "home-school-dots",
+      "library-theatre",
+      "theatre-plaza",
+    ]);
+    expect(
+      await page
+        .locator('.city-route [data-route="club-local"]')
+        .first()
+        .getAttribute("points"),
+    ).toMatch(/^148(?:\.0+)?,520 210,585$/);
     await expect(page.locator('[data-station="1"]')).toHaveClass(/is-current/);
     await expect(page.locator('.city-current')).toContainText('الحصة 1');
     const rects = await page.evaluate(() => {
@@ -217,7 +244,7 @@ for (const viewport of [{width:1440,height:900}, {width:390,height:844}]) {
     await expect(page.getByRole('heading',{name:'أفكارنا جاهزة'})).toBeFocused();
     for(let i=0;i<4;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
     await expect(page.getByRole('heading',{name:'زيارة المسرح'})).toBeFocused();
-    await expect(page.locator('.theatre-stage')).toHaveCSS('background-image',/theatre-exterior\.webp/);
+    await expect(page.locator('.theatre-entry-scene')).toHaveCSS('background-image',/scene-exterior\.webp/);
   });
 }
 

@@ -1,0 +1,181 @@
+.library-lesson { position:relative; isolation:isolate; width:100%; height:100%; overflow:hidden; background:#eadbc4; color:#40343b; }
+.library-top { position:absolute; z-index:5; top:max(14px,env(safe-area-inset-top)); left:18px; right:18px; display:flex; gap:8px; align-items:center; justify-content:space-between; pointer-events:none; }
+.library-top button { pointer-events:auto; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 13px; border:1px solid #e4cdb6; border-radius:14px; background:#fffbf2f5; color:#563d45; box-shadow:0 3px 12px #604a3b20; font-size:14px; font-weight:700; }
+.library-top span { padding:6px 10px; border-radius:12px; background:#fffaf1f2; color:#6a4349; font-size:13px; font-weight:700; }
+.library-stage { position:absolute; inset:0; overflow:hidden; background:#f1e5d2 url('/lesson-three/library-background.webp') center / cover no-repeat; }
+/* Keep the teacher and the room in one coordinate system, including on resize. */
+.library-stage.is-classroom { background:#eee1c9; }
+.library-classroom-scene { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); background:url('/school-entry/classroom-approach.webp') center / 100% 100% no-repeat; }
+.library-class-teacher { position:absolute; left:50%; bottom:28%; height:57%; width:auto; max-width:none; transform:translateX(-50%); filter:drop-shadow(0 4px 4px #4c342f30); }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-classroom-scene { top:max(68px,env(safe-area-inset-top)); width:150%; transform:translateX(-50%); }
+}
+.library-art { position:absolute; left:1%; top:6%; bottom:12%; width:59%; }
+.library-people { position:absolute; inset:0; direction:ltr; pointer-events:none; }
+/* All variants share the same canvas: table, chairs and the seated girls never shift. */
+.library-seating { position:absolute; z-index:1; left:0; bottom:0; width:82%; height:auto; filter:drop-shadow(0 4px 4px #4c342f28); }
+.library-standing-teacher, .library-walker { position:absolute; bottom:0; display:flex; justify-content:center; align-items:flex-end; }
+/* He walks farther back, then steps toward the table without covering the pupils. */
+.library-standing-teacher { right:9%; width:28%; height:auto; aspect-ratio:630 / 1264; }
+.library-standing-teacher.is-distant { right:-1%; bottom:9%; width:19%; aspect-ratio:656 / 1638; }
+.library-standing-teacher img, .library-walker img { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 4px 4px #4c342f30); }
+/* Scale standing poses against the seating artwork's width, not viewport height. */
+.library-walker { z-index:1; width:21%; height:auto; aspect-ratio:688 / 1564; }
+.library-walker.is-maryam { left:0; }
+.library-walker.is-sara { left:16%; }
+.library-walker.is-laila { right:12%; bottom:13%; }
+.library-walker.is-friend { right:0; bottom:13%; }
+.library-walker.is-laila img, .library-walker.is-friend img { transform:scaleX(-1); }
+.library-card { position:absolute; z-index:2; right:3%; top:50%; transform:translateY(-50%); width:min(38%,540px); max-height:calc(100% - 160px); overflow:auto; padding:clamp(16px,2vw,28px); border:1px solid #e7cbb5; border-radius:24px; background:#fffbf5f7; box-shadow:0 12px 36px #5b423321; }
+.library-card h1 { margin:3px 0 10px; font-size:clamp(22px,2.1vw,32px); line-height:1.25; outline-offset:3px; }
+.library-eyebrow { color:#824650; font-size:14px; font-weight:700; }
+.library-speaker { display:inline-block; padding:3px 10px; border-radius:999px; background:#e8ead8; color:#40583d; font-size:13px; font-weight:700; }
+.library-dialogue { margin:7px 0 0; font-size:clamp(17px,1.35vw,20px); line-height:1.6; font-weight:500; }
+.library-notes { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+.library-notes span { padding:5px 10px; border-radius:11px; background:#e1eee3; color:#295948; font-weight:700; font-size:14px; }
+.library-review-note { margin-top:12px; font-size:14px; }
+.library-finish { min-height:44px; margin-top:14px; padding:8px 18px; border:0; border-radius:12px; background:#934751; color:white; font-weight:700; }
+.library-nav { position:absolute; z-index:4; bottom:max(14px,env(safe-area-inset-bottom)); right:3%; width:min(470px,38%); display:flex; justify-content:space-between; align-items:center; gap:7px; padding:6px; border:1px solid #ead5c1; border-radius:18px; background:#fffbf3f5; box-shadow:0 5px 20px #604a3b30; }
+.library-nav button { display:inline-flex; align-items:center; gap:3px; min-height:44px; padding:7px 12px; border:0; border-radius:12px; background:#934751; color:white; font-size:14px; font-weight:700; }
+.library-nav button:disabled { background:#e9dfd4; color:#675b5a; opacity:1; }
+.library-nav span { color:#5e4c50; font-size:13px; font-weight:700; text-align:center; }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-top { top:max(8px,env(safe-area-inset-top)); left:10px; right:10px; }
+  .library-top button { font-size:12px; padding:6px 9px; }
+  .library-art { left:2%; width:96%; top:8%; bottom:45%; }
+  .library-card { top:auto; right:12px; bottom:79px; transform:none; width:calc(100% - 24px); max-height:38%; padding:12px 15px; border-radius:19px; }
+  .library-card h1 { font-size:21px; margin:2px 0 5px; }
+  .library-dialogue { font-size:16px; line-height:1.45; margin-top:4px; }
+  .library-notes { margin-top:7px; gap:5px; }
+  .library-notes span { font-size:12px; padding:3px 8px; }
+  .library-nav { right:12px; width:calc(100% - 24px); bottom:max(9px,env(safe-area-inset-bottom)); }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .library-top { top:6px; left:10px; right:10px; }
+  .library-top button { min-height:40px; font-size:12px; padding:6px 9px; }
+  .library-art { top:12%; bottom:7%; left:1%; width:58%; }
+  .library-card { top:54px; right:2%; transform:none; width:39%; max-height:calc(100% - 115px); padding:8px 12px; border-radius:16px; }
+  .library-card h1 { font-size:19px; margin:1px 0 4px; }
+  .library-eyebrow, .library-speaker { font-size:12px; }
+  .library-dialogue { font-size:14px; line-height:1.4; margin-top:4px; }
+  .library-notes { margin-top:5px; gap:4px; }
+  .library-notes span { font-size:12px; padding:2px 6px; }
+  .library-nav { right:2%; width:39%; bottom:6px; padding:4px; }
+  .library-nav button { min-height:38px; }
+}
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-stage:not(.is-classroom) { background-size:auto 65%; background-position:center top; background-repeat:no-repeat; background-color:#b9855f; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .library-card { max-height:44%; }
+  .library-card h1 { font-size:19px; }
+  .library-dialogue { font-size:14px; line-height:1.35; }
+  .library-notes span { font-size:11px; }
+  .library-art { bottom:48%; }
+}
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-stage:not(.is-classroom) { background-image:linear-gradient(to bottom,transparent 48%,#b9855f 65%),url('/lesson-three/library-background.webp'); background-size:100% 100%,auto 65%; background-position:center,center top; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .library-nav span { font-size:11px; }
+}
+
+
+/* Three separate illustrations create the opening, without rotating a door. */
+.library-entry { position:relative; width:100%; height:100%; overflow:hidden; background:#eadbc4; }
+.library-entry-frame { position:absolute; inset:0; background-position:center; background-size:cover; background-repeat:no-repeat; opacity:0; }
+.library-entry-frame.is-closed { background-image:url('/lesson-three/entry/closed.webp'); opacity:1; }
+.library-entry-frame.is-ajar { background-image:url('/lesson-three/entry/ajar.webp'); }
+.library-entry-frame.is-open { background-image:url('/lesson-three/entry/open.webp'); }
+.library-entry-frame.is-inside { background-image:url('/lesson-three/library-background.webp'); }
+.library-entry.is-playing .is-ajar { animation:library-ajar 5.2s linear both; }
+.library-entry.is-playing .is-open { animation:library-open 5.2s linear both; }
+.library-entry.is-playing .is-inside { animation:library-inside 5.2s linear both; }
+@keyframes library-ajar { 0%,22% {opacity:0} 27%,100% {opacity:1} }
+@keyframes library-open { 0%,44% {opacity:0} 49%,100% {opacity:1} }
+@keyframes library-inside { 0%,74% {opacity:0} 82%,100% {opacity:1} }
+.library-entry-status { position:absolute; z-index:3; bottom:max(28px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; padding:9px 18px; border-radius:999px; background:#fff9ebf2; color:#4b543f; text-align:center; font-weight:700; box-shadow:0 4px 18px #503a3a30; }
+.library-entry-skip { position:absolute; z-index:3; top:max(18px,env(safe-area-inset-top)); left:max(18px,env(safe-area-inset-left)); min-height:44px; padding:9px 15px; border:1px solid #ead7bf; border-radius:14px; background:#fffaf1f2; color:#533c3b; box-shadow:0 4px 16px #352c2e28; font-weight:700; }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-entry-frame.is-inside { background-image:linear-gradient(to bottom,transparent 48%,#b9855f 65%),url('/lesson-three/library-background.webp'); background-size:100% 100%,auto 65%; background-position:center,center top; background-color:#b9855f; }
+}
+/* Brief entrances use the drawn walking poses; seated listeners stay in place. */
+@media (prefers-reduced-motion:no-preference) {
+  .library-people.is-arrival .library-walker { animation:library-person-arrives 1.25s ease-out both; }
+  .library-people.is-joining .library-walker { animation:library-visitor-arrives 1.25s ease-out both; }
+  .library-standing-teacher.is-distant { animation:library-teacher-arrives 1.25s ease-out both; }
+  @keyframes library-person-arrives { from {opacity:0; transform:translateX(-22%)} to {opacity:1; transform:none} }
+  @keyframes library-visitor-arrives { from {opacity:0; transform:translateX(22%)} to {opacity:1; transform:none} }
+  @keyframes library-teacher-arrives { from {opacity:0; transform:translateX(16%)} to {opacity:1; transform:none} }
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* Pose changes fade in without moving the chairs or changing the camera. */
+  .library-standing-teacher img { animation:library-pose-in .28s ease-out both; }
+  @keyframes library-pose-in { from {opacity:0} to {opacity:1} }
+}
+
+/* A calm, single-colour thought space makes each question the focus. */
+.library-stage.is-thought { background:#e1d4e9; }
+.library-thought { position:absolute; left:1%; top:8%; bottom:12%; width:59%; direction:rtl; }
+.library-thought .library-thought-teacher { left:3%; right:auto; bottom:0; width:21%; }
+.library-thought-teacher img { transform:scaleX(-1); }
+.library-thought-words { position:absolute; top:17%; right:3%; width:72%; color:#40304b; }
+.library-thought-label { display:block; color:#6f4b71; font-size:clamp(15px,1.5vw,21px); font-weight:700; }
+.library-thought-question { margin:16px 0 0; font-size:clamp(35px,4vw,62px); line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-stage.is-thought { background:#e1d4e9; }
+  .library-thought { left:2%; top:70px; bottom:46%; width:96%; }
+  .library-thought .library-thought-teacher { left:1%; width:22%; }
+  .library-thought-words { top:8%; right:2%; width:72%; }
+  .library-thought-label { font-size:14px; }
+  .library-thought-question { margin-top:10px; font-size:clamp(27px,8vw,42px); line-height:1.35; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .library-thought { top:57px; bottom:47%; }
+  .library-thought-words { top:2%; }
+  .library-thought-question { font-size:clamp(24px,7.8vw,31px); }
+  .library-thought-label { font-size:12px; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .library-thought { top:54px; bottom:8%; width:58%; }
+  .library-thought-words { top:5%; }
+  .library-thought-question { font-size:clamp(25px,4vw,36px); margin-top:5px; }
+  .library-thought-label { font-size:13px; }
+}
+
+
+/* Align the prompt with the dialogue instead of leaving it stranded at the top. */
+.library-thought-words { top:50%; right:4%; width:70%; transform:translateY(-50%); text-align:center; }
+.library-thought-question { margin-top:14px; text-wrap:balance; }
+.library-thought .library-thought-teacher { left:3%; bottom:7%; width:20%; }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-thought { top:70px; bottom:46%; }
+  .library-thought-words { top:50%; right:2%; width:72%; }
+  .library-thought .library-thought-teacher { left:1%; bottom:5%; width:22%; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .library-thought { top:57px; bottom:47%; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .library-thought { top:54px; bottom:8%; }
+  .library-thought-words { top:50%; }
+}
+
+
+/* A question has the whole thought space to itself, without a dialogue card. */
+.library-thought.is-single-question { left:0; top:65px; bottom:82px; width:100%; }
+.library-thought.is-single-question .library-thought-words { top:50%; left:50%; right:auto; width:min(60%,900px); transform:translate(-50%,-50%); }
+.library-thought.is-single-question .library-thought-teacher { left:4%; bottom:4%; width:clamp(92px,13vw,190px); }
+@media (max-width:1000px) and (orientation:portrait) {
+  .library-thought.is-single-question .library-thought-words { top:42%; width:88%; }
+  .library-thought.is-single-question .library-thought-teacher { left:4%; bottom:2%; width:clamp(70px,20vw,130px); }
+}
+
+/* Short, live teaching suggestions accompany the vocabulary meeting. */
+.library-prompt { margin:10px 0 0; padding:8px 10px; border-radius:12px; background:#f3e6d4; color:#583d35; font-size:15px; line-height:1.45; font-weight:700; }
+@media (max-width:1000px) and (orientation:portrait) {
+ .library-prompt { margin-top:6px; padding:6px 9px; font-size:14px; line-height:1.35; }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait), (max-height:550px) and (orientation:landscape) {
+ .library-prompt { margin-top:4px; padding:4px 8px; font-size:13px; line-height:1.3; }
+}

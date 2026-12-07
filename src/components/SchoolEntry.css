@@ -1,0 +1,177 @@
+.school-departing .city-viewport { animation: school-map-approach 1.1s cubic-bezier(.35,0,.55,1) forwards; }
+.school-departing .app-header, .school-departing .game-bar, .school-departing .city-intro,
+.school-departing .city-zoom, .school-departing .city-current, .school-departing .city-stop,
+.school-departing .city-milestone, .school-departing .city-route { animation: school-ui-away .45s ease forwards; }
+@keyframes school-map-approach { to { transform:scale(1.8); } }
+@keyframes school-ui-away { to { opacity:0; } }
+.school-entry { position:fixed; z-index:100; inset:0; overflow:hidden; pointer-events:none; }
+.school-entry-frame { position:absolute; inset:0; background-position:center; background-size:cover; background-repeat:no-repeat; opacity:0; will-change:opacity,transform; }
+/* The exterior is a lossless crop of the actual city map, not a redrawn school. */
+/* A sequence of independent illustrations, not simulated moving doors. */
+.school-entry-exterior { background-image:url('/school-entry/exterior.webp'); animation:school-exterior 7.2s ease-in-out forwards; }
+.school-entry-closed { background-image:url('/school-entry/doors-closed.webp'); animation:school-closed 7.2s ease-in-out forwards; }
+.school-entry-ajar { background-image:url('/school-entry/doors-ajar.webp'); animation:school-ajar 7.2s ease-in-out forwards; }
+.school-entry-doorway { animation:school-doorway 7.2s ease-in-out forwards; }
+.school-entry-doorway svg { display:block; width:100%; height:100%; }
+.school-entry-hall { background-image:url('/school-entry/hall.webp'); animation:school-approach-hall 7.2s ease-in-out forwards; }
+@keyframes school-exterior { from,to {opacity:1} }
+@keyframes school-closed { 0%,12% {opacity:0} 20%,100% {opacity:1} }
+@keyframes school-ajar { 0%,34% {opacity:0} 41%,100% {opacity:1} }
+@keyframes school-doorway { 0%,56% {opacity:0} 63%,100% {opacity:1} }
+@keyframes school-approach-hall { 0%,79% {opacity:0} 87%,100% {opacity:1} }
+.school-entry-status { position:absolute; bottom:max(28px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); border-radius:999px; padding:9px 18px; max-width:calc(100% - 32px); text-align:center; background:#fff9ebed; color:#4b543f; font-weight:700; box-shadow:0 4px 18px #503a3a30; }
+.school-entry-skip, .school-classroom-back { position:absolute; top:max(18px,env(safe-area-inset-top)); left:max(18px,env(safe-area-inset-left)); min-height:44px; padding:9px 15px; border:1px solid #ead7bf; border-radius:14px; background:#fffaf1f2; color:#533c3b; box-shadow:0 4px 16px #352c2e28; font-weight:700; }
+.school-entry-skip { pointer-events:auto; }
+.school-hall { position:fixed; z-index:100; inset:0; overflow:hidden; background:#efe9dd; color:#3d303a; }
+.school-hall-background, .school-hall-room, .school-hall-approach { position:absolute; inset:0; background-position:center; background-size:cover; background-repeat:no-repeat; }
+.school-hall-background { background-image:url('/school-entry/hall.webp'); transform-origin:50.2% 46.4%; }
+.school-hall-room { z-index:3; background-image:url('/school-entry/classroom.webp'); opacity:0; animation:school-enter-room 5.2s ease-in-out forwards; }
+.school-hall-approach { z-index:4; background-image:url('/school-entry/classroom-approach.webp'); opacity:0; animation:school-enter-approach 5.2s ease-in-out forwards; }
+.is-entering-room .school-hall-background { animation:school-hall-zoom 5.2s ease-in-out forwards; }
+.is-entering-room > .school-entry-status, .school-classroom-entry-skip { z-index:5; }
+@keyframes school-hall-zoom { 0%,8% {transform:scale(1)} 45%,100% {transform:scale(2.4)} }
+@keyframes school-enter-room { 0%,42% {opacity:0} 50%,100% {opacity:1} }
+@keyframes school-enter-approach { 0%,70% {opacity:0} 78%,100% {opacity:1} }
+.school-classroom { position:relative; width:100%; height:100%; overflow:hidden; background:#f5ecdb url('/school-entry/classroom.webp') center / cover no-repeat; color:#3d303a; }
+.school-classroom-girl { position:absolute; height:51%; max-width:35%; object-fit:contain; object-position:bottom; bottom:3%; left:42%; filter:drop-shadow(0 5px 6px #60463a30); }
+.school-classroom-card { position:absolute; top:max(18px,env(safe-area-inset-top)); right:3%; width:min(38%,470px); padding:clamp(16px,1.8vw,24px); border:1px solid #e7cbb5; border-radius:24px; background:#fffbf3f5; box-shadow:0 12px 36px #5b423321; }
+.school-classroom-card h1 { font-size:clamp(22px,2.5vw,34px); line-height:1.3; margin:4px 0 10px; }
+.school-classroom-card h1:focus { outline:none; }
+.school-classroom-card p { line-height:1.6; font-size:clamp(16px,1.4vw,20px); }
+.school-classroom-card .school-classroom-eyebrow { color:#6c6343; font-size:14px; font-weight:700; }
+.school-classroom-card button { min-height:44px; margin-top:16px; padding:9px 18px; border:0; border-radius:13px; background:#934751; color:#fff; font-weight:700; }
+.school-classroom-girl, .school-classroom-card, .school-classroom-back { animation:school-elements-in .7s ease-out both; }
+@keyframes school-elements-in { from {opacity:0} to {opacity:1} }
+@media (max-width:700px) and (orientation:portrait) {
+  .school-classroom-back, .school-entry-skip { top:10px; left:10px; }
+  .school-classroom-girl { height:44%; max-width:55%; left:29%; bottom:3%; }
+  .school-classroom-card { top:max(68px,calc(env(safe-area-inset-top) + 58px)); bottom:auto; right:12px; width:calc(100% - 24px); transform:none; padding:14px 16px; border-radius:19px; }
+  .school-classroom-card h1 { font-size:22px; margin:3px 0 5px; }
+  .school-classroom-card p { font-size:15px; }
+  .school-classroom-card button { margin-top:9px; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .school-classroom-back { top:6px; left:10px; }
+  .school-classroom-girl { height:51%; left:44%; }
+  .school-classroom-card { top:6px; width:42%; padding:8px 12px; }
+  .school-classroom-card h1 { font-size:20px; margin:2px 0; }
+  .school-classroom-card p, .school-classroom-card .school-classroom-eyebrow { font-size:13px; }
+  .school-classroom-card button { margin-top:5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .school-departing .city-viewport, .school-departing .app-header, .school-departing .game-bar, .school-departing .city-intro,
+  .school-departing .city-zoom, .school-departing .city-current, .school-departing .city-stop,
+  .school-departing .city-milestone, .school-departing .city-route,
+  .school-classroom-girl, .school-classroom-card, .school-classroom-back { animation:none; }
+}
+
+/* An enhanced crop of the same classroom.
+   The girl stands at the platform coordinates within the artwork. */
+.school-presentation-art { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); background:url('/school-entry/classroom-stage-zoom.webp') center / 100% 100% no-repeat; animation:school-elements-in .6s ease-out both; }
+.school-presentation-girl { position:absolute; left:43%; bottom:18%; height:60%; width:auto; max-width:none; transform:translateX(-50%); object-fit:contain; filter:drop-shadow(0 5px 5px #58413238); }
+
+.school-classroom.is-presenting { background-image:url('/school-entry/classroom-approach.webp'); }
+.is-presenting .school-classroom-back { z-index:3; }
+.is-presenting .school-classroom-card { z-index:2; top:max(18px,env(safe-area-inset-top)); right:5%; transform:none; width:min(40%,550px); max-height:calc(100% - 150px); overflow:auto; }
+.school-presentation-line span { display:inline-block; padding:3px 10px; border-radius:999px; background:#f8e0dd; color:#743c46; font-weight:700; font-size:13px; }
+.school-presentation-line p { margin-top:8px; }
+.school-presentation-nav { position:absolute; z-index:3; bottom:max(14px,env(safe-area-inset-bottom)); right:5%; width:min(470px,40%); display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px; border:1px solid #ead5c1; border-radius:18px; background:#fffbf3f5; box-shadow:0 5px 20px #604a3b30; }
+.school-presentation-nav button { min-height:44px; padding:7px 15px; border:0; border-radius:12px; background:#934751; color:#fff; font-weight:700; }
+.school-presentation-nav button:disabled { color:#675b5a; background:#e9dfd4; opacity:1; }
+.school-presentation-nav span { font-size:13px; font-weight:700; color:#5e4c50; text-align:center; }
+@media (max-width:700px) and (orientation:portrait) {
+  .school-presentation-art { left:50%; top:7.5%; width:max(185%,331.458334vh); }
+  .school-presentation-girl { left:50%; height:28%; }
+  .is-presenting .school-classroom-card { top:auto; bottom:78px; right:12px; transform:none; width:calc(100% - 24px); max-height:37%; padding:10px 14px; }
+  .school-presentation-line p { margin-top:5px; line-height:1.4; }
+  .school-presentation-nav { right:12px; width:calc(100% - 24px); bottom:max(9px,env(safe-area-inset-bottom)); }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .school-presentation-art { top:-25%; width:max(250%,447.916667vh); }
+  .school-presentation-girl { height:18%; }
+  .is-presenting .school-classroom-card { padding:8px 12px; }
+  .is-presenting .school-classroom-card h1 { font-size:19px; }
+  .school-presentation-line p { font-size:14px; line-height:1.3; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .school-presentation-girl { left:44%; }
+  .is-presenting .school-classroom-card { top:6px; right:3%; width:40%; max-height:calc(100% - 110px); }
+  .school-presentation-line span { font-size:11px; padding:1px 8px; }
+  .school-presentation-line p { margin-top:3px; line-height:1.35; }
+  .school-presentation-nav { bottom:6px; right:3%; width:40%; padding:3px; }
+  .school-presentation-nav button { min-height:40px; }
+}
+@media (prefers-reduced-motion:reduce) { .school-presentation-art { animation:none; } }
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .is-presenting .school-classroom-card { max-height:43%; }
+  .is-presenting .school-classroom-eyebrow { display:none; }
+  .is-presenting .school-classroom-card h1 { margin:0 0 3px; }
+  .school-presentation-line span { font-size:11px; padding:1px 8px; }
+  .school-presentation-line p { margin-top:3px; }
+  .is-presenting .school-classroom-card button { min-height:40px; margin-top:5px; }
+}
+
+.school-classroom-card button:disabled { background:#e8dfd5; color:#655a58; box-shadow:none; cursor:wait; }
+.school-stage-status { margin-top:8px; color:#584b4d; font-size:14px !important; }
+.school-classroom-card .school-stage-status button { display:inline; min-height:44px; margin:0; padding:4px 8px; }
+/* Tablets in portrait need the same below-the-art dialogue layout as phones. */
+@media (min-width:701px) and (max-width:1000px) and (orientation:portrait) {
+  .school-presentation-art { left:50%; top:7.5%; width:max(185%,331.458334vh); }
+  .school-presentation-girl { left:50%; height:28%; }
+  .is-presenting .school-classroom-card { top:auto; bottom:78px; right:12px; width:calc(100% - 24px); max-height:37%; padding:14px 18px; }
+  .school-presentation-nav { right:12px; width:calc(100% - 24px); bottom:max(9px,env(safe-area-inset-bottom)); }
+}
+
+/* During the activity we enter Mary's thoughts without changing her size. */
+.school-classroom.is-presenting.is-ordering { background:#e5edf3; }
+.is-ordering .school-presentation-girl { transform:translate(-50%, 58px); transition:transform .45s ease; }
+.school-order-ideas { position:absolute; z-index:3; top:max(14px,env(safe-area-inset-top)); left:43%; transform:translateX(-50%); width:min(610px,50vw); color:#3e4f60; text-align:center; }
+.school-order-title { margin:0; font-size:clamp(18px,1.45vw,23px); line-height:1.2; font-weight:800; }
+.school-order-title:focus { outline:none; }
+.school-order-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:9px 15px; padding:2px 8px; }
+.school-order-options button { min-height:44px; padding:7px 10px; border:1px solid #c7bbcf; border-radius:17px; color:#533f59; background:#fffaf5; box-shadow:0 4px 12px #4959711c; font-weight:800; font-size:clamp(16px,1.2vw,19px); line-height:1.25; transition:transform .35s ease, background-color .35s ease; }
+.school-order-options button.is-scattered:nth-child(4n+1) { transform:rotate(3deg) translateY(3px); }
+.school-order-options button.is-scattered:nth-child(4n+2) { transform:rotate(-3deg) translateY(-3px); }
+.school-order-options button.is-scattered:nth-child(4n+3) { transform:rotate(-2deg) translateY(2px); }
+.school-order-options button.is-scattered:nth-child(4n+4) { transform:rotate(3deg) translateY(-2px); }
+.school-order-options button.is-selected { transform:none; color:#285e4b; background:#d9efe1; border-color:#8fbba0; opacity:1; }
+.school-order-feedback { margin:3px 0 4px; font-size:14px; line-height:1.25; font-weight:700; color:#3f5661; }
+@media (max-width:1000px) and (orientation:portrait) {
+  .school-order-ideas { top:max(58px,calc(env(safe-area-inset-top) + 52px)); left:50%; width:min(470px,calc(100% - 24px)); }
+  .is-ordering .school-presentation-art { top:calc(7.5% + min(10vh,95px)); }
+  .is-ordering .school-presentation-girl { transform:translate(-50%, 35px); }
+}
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) {
+  .school-order-ideas { top:60px; }
+  .school-order-title { font-size:18px; }
+  .school-order-options { gap:7px 10px; padding:3px 5px; }
+  .school-order-options button { min-height:38px; font-size:14px; padding:4px; }
+  .school-order-feedback { font-size:12px; }
+  .is-ordering .school-presentation-art { top:-6.3%; }
+  .is-ordering .school-presentation-girl { transform:translate(-50%, 42px); }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  /* Use the space beside the character on very short displays. */
+  .school-order-ideas { top:14%; left:auto; right:3%; width:40%; transform:none; }
+  .school-order-title { font-size:18px; }
+  .school-order-options { gap:7px 10px; padding:4px 5px; }
+  .school-order-options button { min-height:42px; font-size:14px; padding:4px; }
+  .school-order-feedback { font-size:12px; }
+  .is-ordering .school-presentation-art { top:50%; }
+  .is-ordering .school-presentation-girl { transform:translate(-50%, 15px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .is-ordering .school-presentation-girl, .school-order-options button { transition:none; }
+}
+
+/* Breath arrows use the same full-body canvas as each platform pose. */
+.school-presentation-breath { position:absolute; left:43%; bottom:18%; height:60%; width:auto; aspect-ratio:752 / 1416; max-width:none; transform:translateX(-50%); overflow:visible; pointer-events:none; }
+.school-presentation-breath path:not(marker path) { fill:none; stroke:#408c90; stroke-width:10; stroke-linecap:round; marker-end:url(#platform-breath-arrow); }
+@media (max-width:1000px) and (orientation:portrait) { .school-presentation-breath { left:50%; height:28%; } }
+@media (max-width:700px) and (max-height:600px) and (orientation:portrait) { .school-presentation-breath { height:18%; } }
+@media (max-height:550px) and (orientation:landscape) { .school-presentation-breath { left:44%; } }
+
+
+@media (min-width:701px) and (max-width:1000px) and (orientation:portrait) {
+  .school-order-ideas { top:max(68px,calc(env(safe-area-inset-top) + 62px)); }
+}

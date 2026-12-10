@@ -155,6 +155,9 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
           </svg>
           {SESSIONS.map((session, index) => {
             const status = statusOf(session.id, progress.completed);
+            // Beyond the currently numbered map, retain completed stations as
+            // progress markers but omit empty, unnumbered placeholders.
+            if (session.id > LAST_VISIBLE_NUMBER && status !== "completed") return null;
             return <div key={session.id} className={`city-stop station is-${status} ${unlockingId === session.id ? "is-unlocking" : ""} ${justCompletedId === session.id ? "is-just-completed" : ""}`} data-station={session.id} style={{ left: `${CITY_ROUTE[index][0]}%`, top: `${CITY_ROUTE[index][1]}%` }}>
               {status === "current" && <span className="city-stop-here">محطتك هنا</span>}
               {session.id === 4 && <span className="city-landmark-label" aria-hidden="true">المسرح</span>}

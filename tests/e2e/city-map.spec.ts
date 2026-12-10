@@ -8,16 +8,15 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await seedClassroom(page);
     await page.goto('/#/map');
     await expect(page.locator('.city-art')).toBeVisible();
-    await expect(page.locator('[data-station-button]')).toHaveCount(32);
+    await expect(page.locator('[data-station-button]')).toHaveCount(7);
+    await expect(page.locator('[data-station="8"]')).toHaveCount(0);
     const stationNumbers = await page
       .locator(".city-stop-button")
       .evaluateAll((buttons) =>
         buttons.map((button) => button.textContent?.trim() ?? ""),
       );
     expect(stationNumbers).toEqual(
-      Array.from({ length: 32 }, (_, index) =>
-        index < 7 ? String(index + 1) : "",
-      ),
+      Array.from({ length: 7 }, (_, index) => String(index + 1)),
     );
     const visibleRoutes = await page
       .locator(".city-route [data-route]")
@@ -60,7 +59,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 test('completed lessons can be reviewed and level navigation keeps progress', async ({ page }) => {
   await seedClassroom(page, 20);
   await page.goto('/#/map');
-  await expect(page.locator('[data-station="21"]')).toHaveClass(/is-current/);
+  await expect(page.locator('[data-station="21"]')).toHaveCount(0);
+  await expect(page.locator('[data-station="20"]')).toHaveClass(/is-completed/);
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '20');
   await page.getByRole('button', { name: 'المستوى الأول', exact: true }).click();
   await page.locator('[data-station-button="1"]').click();
@@ -145,7 +145,7 @@ test('the home and school are distinct stops with only non-interactive dots betw
   await expect(page.locator('.city-home-school')).not.toHaveClass(/is-complete/);
   await expect(dots.first()).toHaveCSS('fill', 'rgb(255, 248, 223)');
   await expect(page.locator('.city-home-school polyline, .city-home-school button, .city-home-school text')).toHaveCount(0);
-  await expect(page.locator('[data-station-button]')).toHaveCount(32);
+  await expect(page.locator('[data-station-button]')).toHaveCount(7);
   await expect(page.locator('[data-station-button="1"]')).toHaveAccessibleName(/المنزل/);
   await expect(page.locator('[data-station-button="2"]')).toHaveAccessibleName(/المدرسة/);
   await expect(page.locator('.city-current-copy')).toContainText('المنزل');

@@ -2,7 +2,7 @@
 .house-departing .city-viewport { animation: house-map-approach 1.15s cubic-bezier(.35,0,.55,1) forwards; }
 .house-departing .app-header, .house-departing .game-bar, .house-departing .city-intro,
 .house-departing .city-zoom, .house-departing .city-current, .house-departing .city-stop,
-.house-departing .city-milestone, .house-departing .city-route { animation: house-ui-away .45s ease forwards; }
+.house-departing .city-milestone { animation: house-ui-away .45s ease forwards; }
 @keyframes house-map-approach { to { transform:scale(1.8); } }
 @keyframes house-ui-away { to { opacity:0; } }
 .house-entry { position:fixed; z-index:100; inset:0; overflow:hidden; pointer-events:none; }
@@ -17,7 +17,7 @@
 .house-entry-skip { pointer-events:auto; position:absolute; top:max(18px, env(safe-area-inset-top)); left:max(18px, env(safe-area-inset-left)); min-height:44px; padding:9px 15px; border:1px solid #ead7bf; border-radius:14px; background:#fffaf1ef; color:#653c44; box-shadow:0 4px 16px #352c2e28; font-size:14px; font-weight:700; }
 @keyframes house-status-in { to { opacity:1; } }
 @media (max-width:640px) { .house-entry-status { bottom:max(20px, env(safe-area-inset-bottom)); font-size:13px; } .house-entry-skip { top:10px; left:10px; } }
-@media (prefers-reduced-motion: reduce) { .house-departing .city-viewport, .house-departing .app-header, .house-departing .game-bar, .house-departing .city-intro, .house-departing .city-zoom, .house-departing .city-current, .house-departing .city-stop, .house-departing .city-milestone, .house-departing .city-route { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .house-departing .city-viewport, .house-departing .app-header, .house-departing .game-bar, .house-departing .city-intro, .house-departing .city-zoom, .house-departing .city-current, .house-departing .city-stop, .house-departing .city-milestone { animation:none; } }
 
 /* Each newly drawn view follows the same layout: rose bed left, sage bed
    right, window on the left wall. The camera moves toward a normal doorway. */

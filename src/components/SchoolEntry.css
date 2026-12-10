@@ -1,7 +1,7 @@
 .school-departing .city-viewport { animation: school-map-approach 1.1s cubic-bezier(.35,0,.55,1) forwards; }
 .school-departing .app-header, .school-departing .game-bar, .school-departing .city-intro,
 .school-departing .city-zoom, .school-departing .city-current, .school-departing .city-stop,
-.school-departing .city-milestone, .school-departing .city-route { animation: school-ui-away .45s ease forwards; }
+.school-departing .city-milestone { animation: school-ui-away .45s ease forwards; }
 @keyframes school-map-approach { to { transform:scale(1.8); } }
 @keyframes school-ui-away { to { opacity:0; } }
 .school-entry { position:fixed; z-index:100; inset:0; overflow:hidden; pointer-events:none; }
@@ -61,7 +61,7 @@
 @media (prefers-reduced-motion:reduce) {
   .school-departing .city-viewport, .school-departing .app-header, .school-departing .game-bar, .school-departing .city-intro,
   .school-departing .city-zoom, .school-departing .city-current, .school-departing .city-stop,
-  .school-departing .city-milestone, .school-departing .city-route,
+  .school-departing .city-milestone,
   .school-classroom-girl, .school-classroom-card, .school-classroom-back { animation:none; }
 }
 

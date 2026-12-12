@@ -132,11 +132,15 @@ export function InteractivePlanet({ className = "", locations, zoomLevel, onZoom
     element.addEventListener("wheel", wheel, { passive: false });
     element.addEventListener("keydown", keydown);
 
+    let previousFrameTime = 0;
     const render = (time: number) => {
       animation = requestAnimationFrame(render);
+      const frameScale = previousFrameTime ? Math.min((time - previousFrameTime) / 16.67, 2) : 1;
+      previousFrameTime = time;
       if (!dragging) {
-        planet.rotation.y += velocityY; planet.rotation.x = THREE.MathUtils.clamp(planet.rotation.x + velocityX, -.75, .75);
-        velocityX *= .94; velocityY *= .94;
+        const idleTurn = !reducedMotion && Math.abs(velocityY) < .0008 ? .00022 * frameScale : 0;
+        planet.rotation.y += (velocityY + idleTurn) * frameScale; planet.rotation.x = THREE.MathUtils.clamp(planet.rotation.x + velocityX * frameScale, -.75, .75);
+        velocityX *= Math.pow(.94, frameScale); velocityY *= Math.pow(.94, frameScale);
       }
       if (!reducedMotion) {
         planet.position.y = Math.sin(time * .0007) * .045;

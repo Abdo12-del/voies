@@ -8,7 +8,7 @@
 .planet-stars::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 28% 50%,transparent 0 30%,#101943aa 72%); }
 .planet-orbit { position:absolute; z-index:0; left:clamp(-130px,-4vw,-40px); top:50%; width:min(60vw,790px); aspect-ratio:1; border:1px solid #9fdfff24; border-radius:50%; transform:translateY(-50%) rotate(-24deg) scaleY(.42); }
 .planet-orbit-two { width:min(73vw,960px); transform:translateY(-50%) rotate(24deg) scaleY(.38); border-color:#ffdb7b1c; }
-.planet-scene { position:absolute; z-index:1; left:clamp(12px,6vw,96px); top:50%; width:min(48vw,620px); transform:translateY(-50%); transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s; }
+.planet-scene { position:absolute; z-index:1; left:clamp(12px,5vw,80px); top:50%; width:min(46vw,600px,68dvh); transform:translateY(-50%); transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s; }
 .storybook-planet { display:block; width:100%; overflow:visible; animation:planet-float 5s ease-in-out infinite; }
 .interactive-planet { position:relative; width:100%; aspect-ratio:1; cursor:grab; touch-action:none; outline:none; }
 .interactive-planet:active { cursor:grabbing; }

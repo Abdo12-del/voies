@@ -18,14 +18,17 @@ function makeWorldTexture() {
     new Path2D("M233 330 Q259 313 283 329 L294 351 279 373 252 376 232 359Z"),
     new Path2D("M811 301 Q844 281 878 298 L900 324 887 350 852 354 824 337Z"),
   ];
+  context.save();
+  context.translate(512, 256); context.scale(.79, .79); context.translate(-512, -256);
   continents.forEach((shape, index) => {
     context.save();
-    context.shadowColor = "#b9f39b"; context.shadowBlur = 10;
+    context.shadowColor = "#d7ffad"; context.shadowBlur = 5;
     context.fillStyle = index < 2 ? "#8ed779" : "#a4df77"; context.fill(shape);
     context.restore();
-    context.strokeStyle = "#d4f4a5"; context.lineWidth = 4; context.stroke(shape);
+    context.strokeStyle = "#c6ed98"; context.lineWidth = 2.5; context.stroke(shape);
   });
-  context.strokeStyle = "#c8f3ff"; context.globalAlpha = .22; context.lineWidth = 2;
+  context.restore();
+  context.strokeStyle = "#d5f7ff"; context.globalAlpha = .11; context.lineWidth = 1.4;
   for (let y = 70; y <= 442; y += 74) {
     context.beginPath(); context.ellipse(512, 256, 480, Math.abs(y - 256) * .42 + 12, 0, 0, Math.PI * 2); context.stroke();
   }

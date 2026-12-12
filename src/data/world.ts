@@ -2,6 +2,7 @@
  * when its course/workshop and map are ready; do not expose empty destinations. */
 export interface WorldDestination {
   id: string;
+  continent: string;
   city: string;
   neighborhood: string;
   journeyTitle: string;
@@ -13,6 +14,7 @@ export interface WorldDestination {
 export const WORLD_DESTINATIONS: readonly WorldDestination[] = [
   {
     id: "storyteller-neighborhood",
+    continent: "قارة الحكايات",
     city: "مدينة الحكايات",
     neighborhood: "حيّ الحكايات",
     journeyTitle: "رحلتي مع المتحدث الصغير",

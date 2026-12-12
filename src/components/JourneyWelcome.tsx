@@ -34,7 +34,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
         <Suspense fallback={<div className="storybook-planet interactive-planet"><div className="planet-css-fallback" aria-hidden="true"><span /><i /><b /></div></div>}>
           <InteractivePlanet className="storybook-planet" onSelect={() => setSelectedDestinationId(DEFAULT_DESTINATION.id)} />
         </Suspense>
-        <div className="neighborhood-tag"><span className="neighborhood-tag-pin">⌂</span><span><small>{selectedDestination.city}</small><strong>{selectedDestination.neighborhood}</strong></span></div>
+        <div className="neighborhood-tag"><span className="neighborhood-tag-pin">⌂</span><span><small>{selectedDestination.continent} · {selectedDestination.city}</small><strong>{selectedDestination.neighborhood}</strong></span></div>
       </div>
       <div className="journey-welcome-copy">
         <p className="journey-welcome-kicker">✦ عالمٌ نصنعه معًا</p>
@@ -51,7 +51,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
               disabled={zooming || exiting}
             >
               <span className="destination-choice-icon" aria-hidden="true">✦</span>
-              <span className="destination-choice-copy"><strong>{destination.courseTitle}</strong><small>{destination.city} · {destination.neighborhood}</small></span>
+              <span className="destination-choice-copy"><strong>{destination.courseTitle}</strong><small>{destination.continent} ← {destination.city} ← {destination.neighborhood}</small></span>
               <span className="destination-choice-check" aria-hidden="true">✓</span>
             </button>
           ))}

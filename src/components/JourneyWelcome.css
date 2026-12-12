@@ -25,12 +25,12 @@
 .planet-css-fallback i { width:27%;height:40%;left:52%;top:38%;border-radius:34% 51% 40% 55%;transform:rotate(18deg); }
 .planet-css-fallback b { width:12%;height:9%;left:61%;top:51%;border:0;border-radius:50%;background:#ffca3a;box-shadow:0 0 0 12px #ffdc7833,0 0 22px #ffe890; }
 .interactive-planet.is-ready .planet-css-fallback { display:none; }
-.neighborhood-tag { position:absolute; right:-2%; bottom:13%; display:flex; align-items:center; gap:9px; padding:9px 15px 9px 10px; color:#17315e; background:#fffdf1; border:2px solid #f5d57b; border-radius:17px; box-shadow:0 8px 22px #061a4880; transform:rotate(-3deg); white-space:nowrap; }
-.neighborhood-tag::before { content:""; position:absolute; right:25px; top:-9px; width:15px; height:15px; background:#fffdf1; border-top:2px solid #f5d57b; border-left:2px solid #f5d57b; transform:rotate(45deg); }
-.neighborhood-tag-pin { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; color:#714000; background:#ffdc78; font-size:1.4rem; }
-.neighborhood-tag small,.neighborhood-tag strong { display:block; }
-.neighborhood-tag small { color:#5980a2; font-size:.68rem; }
-.neighborhood-tag strong { font-family:var(--display); font-size:1rem; }
+.planet-zoom-controls { position:absolute; z-index:3; left:calc(50% + min(35vw,33dvh,380px) + 14px); top:51%; display:flex; flex-direction:column; align-items:center; gap:5px; transform:translateY(-50%); padding:7px; border:1px solid #d4e6ff38; border-radius:18px; background:#101943aa; backdrop-filter:blur(8px); box-shadow:0 8px 24px #07143e55; }
+.planet-zoom-controls button { display:grid; place-items:center; width:38px; height:38px; border:1px solid #d4e6ff44; border-radius:12px; color:#fff; background:#ffffff12; font-size:1.35rem; font-weight:700; cursor:pointer; }
+.planet-zoom-controls button:hover:not(:disabled) { background:#ffffff28; }
+.planet-zoom-controls button:disabled { opacity:.35; cursor:default; }
+.planet-zoom-controls button:focus-visible { outline:3px solid #ffdc78; outline-offset:2px; }
+.planet-zoom-controls output { min-width:38px; color:#d8e7ff; text-align:center; font-size:.68rem; }
 .journey-world-controls { position:absolute; z-index:3; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:7px; width:min(94%,620px); transform:translateX(-50%); text-align:center; }
 .journey-world-location { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 12px; color:#dceaff; }
 .journey-world-location-kicker { color:#ffdc78; font-size:.75rem; font-weight:700; }
@@ -61,7 +61,7 @@
   .journey-welcome-description { max-width:36ch; font-size:.88rem; }
   .planet-scene { left:50%; top:53%; bottom:auto; width:min(90vw,52dvh,460px); transform:translate(-50%,-50%); }
   .journey-welcome.is-zooming .planet-scene { transform:translate(-50%,-50%) scale(1.35); }
-  .neighborhood-tag { right:-1%; bottom:12%; transform:scale(.88) rotate(-3deg); transform-origin:right bottom; }
+  .planet-zoom-controls { left:auto; right:12px; top:53%; }
   .journey-world-controls { bottom:max(12px,env(safe-area-inset-bottom)); gap:5px; }
   .journey-world-location { gap:2px 8px; }
   .journey-welcome-start { font-size:.9rem; padding:.65em 1.2em; }
@@ -75,6 +75,8 @@
   .journey-welcome-description { margin-top:2px; font-size:.8rem; }
   .planet-scene { top:53%; width:min(57vw,78dvh,560px); }
   .journey-world-controls { bottom:6px; gap:3px; }
+  .planet-zoom-controls { left:auto; right:12px; top:53%; }
+  .planet-zoom-controls button { width:31px; height:31px; }
   .journey-world-location-kicker,.journey-welcome-hint { display:none; }
   .journey-welcome-start { padding:.45em 1em; }
 }

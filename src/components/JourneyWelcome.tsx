@@ -12,6 +12,7 @@ interface Props {
 /** Explore the fictional planet, then fly from its active marker into the illustrated neighborhood map. */
 export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [zooming, setZooming] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(0);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
   const selectedDestination = WORLD_DESTINATIONS.find((item) => item.id === selectedDestinationId) ?? DEFAULT_DESTINATION;
 
@@ -49,16 +50,17 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
           <InteractivePlanet
             className="storybook-planet"
             locations={WORLD_DESTINATIONS.filter((destination) => destination.available)}
+            zoomLevel={zoomLevel}
+            onZoomLevelChange={setZoomLevel}
             onSelect={(id) => chooseDestination(id)}
           />
         </Suspense>
-        <div className="neighborhood-tag" aria-live="polite">
-          <span className="neighborhood-tag-pin">⌂</span>
-          <span>
-            <small>{selectedDestination.continent} · {selectedDestination.city}</small>
-            <strong>{selectedDestination.neighborhood}</strong>
-          </span>
-        </div>
+      </div>
+
+      <div className="planet-zoom-controls" role="group" aria-label="تقريب الكوكب وإبعاده">
+        <button type="button" onClick={() => setZoomLevel((level) => Math.min(5, level + 1))} disabled={zoomLevel === 5 || zooming || exiting} aria-label="تقريب الكوكب" title="تقريب">＋</button>
+        <output aria-live="polite">{100 + zoomLevel * 20}٪</output>
+        <button type="button" onClick={() => setZoomLevel((level) => Math.max(0, level - 1))} disabled={zoomLevel === 0 || zooming || exiting} aria-label="إبعاد الكوكب" title="إبعاد">−</button>
       </div>
 
       <footer className="journey-world-controls" dir="rtl">
@@ -69,7 +71,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
         <button className="journey-welcome-start" type="button" onClick={() => chooseDestination(selectedDestination.id)} disabled={zooming || exiting}>
           {zooming ? `نقترب من ${selectedDestination.neighborhood}…` : `افتح خريطة ${selectedDestination.neighborhood}`} <span aria-hidden="true">←</span>
         </button>
-        <p className="journey-welcome-hint">اسحب لتدوير الكوكب · اضغط العلامة الذهبية للانتقال إلى الخريطة</p>
+        <p className="journey-welcome-hint">اسحب لتدوير الكوكب · مرّر للتقريب · اضغط العلامة الذهبية لفتح الخريطة</p>
       </footer>
     </main>
   );

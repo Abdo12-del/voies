@@ -10,14 +10,19 @@ function makeWorldTexture() {
 }
 
 interface PlanetLocation { id: string; globePoint: readonly [number, number, number] }
-interface Props { className?: string; locations: readonly PlanetLocation[]; onSelect?: (id: string) => void }
+interface Props { className?: string; locations: readonly PlanetLocation[]; zoomLevel: number; onZoomLevelChange: (level: number) => void; onSelect?: (id: string) => void }
 
 /** A self-contained Three.js planet; each mapped point can be selected to fly into its map. */
-export function InteractivePlanet({ className = "", locations, onSelect }: Props) {
+export function InteractivePlanet({ className = "", locations, zoomLevel, onZoomLevelChange, onSelect }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelect);
+  const onZoomRef = useRef(onZoomLevelChange);
+  const zoomLevelRef = useRef(zoomLevel);
+  const cameraTargetRef = useRef(8.4 - zoomLevel * .65);
   const [ready, setReady] = useState(false);
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
+  useEffect(() => { onZoomRef.current = onZoomLevelChange; }, [onZoomLevelChange]);
+  useEffect(() => { zoomLevelRef.current = zoomLevel; cameraTargetRef.current = 8.4 - zoomLevel * .65; }, [zoomLevel]);
 
   useEffect(() => {
     const element = host.current;
@@ -31,7 +36,7 @@ export function InteractivePlanet({ className = "", locations, onSelect }: Props
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
     // Leave clear breathing room: the sphere was wider than the camera frustum and got clipped vertically.
-    camera.position.z = 8.4;
+    camera.position.z = cameraTargetRef.current;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
@@ -107,6 +112,12 @@ export function InteractivePlanet({ className = "", locations, onSelect }: Props
       }
       dragging = false;
     };
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const current = zoomLevelRef.current;
+      const next = THREE.MathUtils.clamp(current + (event.deltaY < 0 ? 1 : -1), 0, 5);
+      if (next !== current) onZoomRef.current(next);
+    };
     const keydown = (event: KeyboardEvent) => {
       const amount = event.shiftKey ? .24 : .12;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -119,6 +130,7 @@ export function InteractivePlanet({ className = "", locations, onSelect }: Props
     element.addEventListener("pointermove", move);
     element.addEventListener("pointerup", up);
     element.addEventListener("pointercancel", up);
+    element.addEventListener("wheel", wheel, { passive: false });
     element.addEventListener("keydown", keydown);
 
     const render = (time: number) => {
@@ -127,6 +139,7 @@ export function InteractivePlanet({ className = "", locations, onSelect }: Props
         planet.rotation.y += velocityY; planet.rotation.x = THREE.MathUtils.clamp(planet.rotation.x + velocityX, -.75, .75);
         velocityX *= .94; velocityY *= .94;
       }
+      camera.position.z += (cameraTargetRef.current - camera.position.z) * .14;
       if (!reducedMotion) {
         planet.position.y = Math.sin(time * .0007) * .045;
         halos.forEach((halo, index) => halo.scale.setScalar(1 + .08 * Math.sin(time * .004 + index)));
@@ -139,7 +152,7 @@ export function InteractivePlanet({ className = "", locations, onSelect }: Props
     return () => {
       cancelAnimationFrame(animation); observer.disconnect();
       element.removeEventListener("pointerdown", down); element.removeEventListener("pointermove", move);
-      element.removeEventListener("pointerup", up); element.removeEventListener("pointercancel", up); element.removeEventListener("keydown", keydown);
+      element.removeEventListener("pointerup", up); element.removeEventListener("pointercancel", up); element.removeEventListener("wheel", wheel); element.removeEventListener("keydown", keydown);
       sphere.geometry.dispose(); worldTexture?.dispose(); (sphere.material as THREE.Material).dispose();
       atmosphere.geometry.dispose(); (atmosphere.material as THREE.Material).dispose();
       markerMeshes.forEach((marker) => { marker.geometry.dispose(); (marker.material as THREE.Material).dispose(); });

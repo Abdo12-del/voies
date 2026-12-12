@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { DEFAULT_DESTINATION, WORLD_DESTINATIONS } from "../data/world";
 import "./JourneyWelcome.css";
 
@@ -31,6 +31,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
   return (
     <main
       className={`journey-welcome${zooming ? " is-flying" : ""}${exiting ? " is-exiting" : ""}`}
+      style={{ "--space-scale": 1 + zoomLevel * .14 } as CSSProperties}
       aria-labelledby="journey-welcome-title"
       aria-hidden={exiting || undefined}
       ref={(element) => { if (element) element.inert = exiting; }}

@@ -22,13 +22,13 @@ interface Props {
 const PRELOAD_ASSETS = [
   "library-quiet-whisper",
   "library-sami-arrives",
-  "club-exterior",
   "club-interior-wide",
   "club-stage-girls-seated",
   "club-seats-listening",
   "club-seats-applause",
-  "travel-exit",
-  "travel-path",
+  "map-route-library",
+  "map-route-street",
+  "map-route-arrive",
 ];
 
 // كل ملف في cast لوحة شفافة مستقلة على Canvas موحّد وخط قدم واحد.
@@ -297,7 +297,7 @@ function castSrc(name: string) {
 const BACKGROUND: Record<ClubSetting, string> = {
   "library-whisper": "library-quiet-whisper",
   "library-sami": "library-sami-arrives",
-  "club-exterior": "club-exterior",
+  "club-exterior": "map-route-arrive",
   "club-interior": "club-interior-wide",
   "sami-stage": "club-stage-girls-seated",
   "maryam-stage": "club-interior-wide",
@@ -374,7 +374,7 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
   );
 }
 
-const CLUB_JOURNEY_BACKGROUNDS = ["library-quiet-whisper", "travel-exit", "travel-path", "club-exterior"] as const;
+const CLUB_JOURNEY_BACKGROUNDS = ["library-quiet-whisper", "map-route-library", "map-route-street", "map-route-arrive"] as const;
 const CLUB_JOURNEY_CAPTIONS = [
   "نستعد لمغادرة المكتبة معًا.",
   "خرجنا من المكتبة إلى الحديقة.",

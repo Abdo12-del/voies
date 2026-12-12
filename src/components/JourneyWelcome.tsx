@@ -18,7 +18,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
   useEffect(() => {
     if (!zooming) return;
-    const timer = window.setTimeout(onStart, 720);
+    const timer = window.setTimeout(onStart, 900);
     return () => window.clearTimeout(timer);
   }, [zooming, onStart]);
 
@@ -30,7 +30,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
   return (
     <main
-      className={`journey-welcome${zooming ? " is-zooming" : ""}${exiting ? " is-exiting" : ""}`}
+      className={`journey-welcome${zooming ? " is-flying" : ""}${exiting ? " is-exiting" : ""}`}
       aria-labelledby="journey-welcome-title"
       aria-hidden={exiting || undefined}
       ref={(element) => { if (element) element.inert = exiting; }}

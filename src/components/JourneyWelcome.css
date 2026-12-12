@@ -48,7 +48,7 @@
 .journey-welcome.is-flight-neighborhood { transform:scale(1.92); transition:transform .72s cubic-bezier(.35,.02,.7,.35); }
 .journey-welcome.is-flying .journey-welcome-copy,.journey-welcome.is-flying .journey-world-controls,.journey-welcome.is-flying .planet-zoom-controls { opacity:0; transition:opacity .3s ease-out; }
 .journey-welcome.is-flying .planet-scene { opacity:0; transition:opacity .3s ease-out; }
-.flight-city-map { position:absolute; z-index:2; inset:0; overflow:hidden; opacity:0; pointer-events:none; background:#79c9d1; transition:opacity .2s ease; }
+.flight-city-map { position:absolute; z-index:2; inset:0; overflow:hidden; opacity:0; pointer-events:none; background:transparent; transition:opacity .2s ease; }
 .flight-city-map img { display:block; width:100%; height:100%; object-fit:cover; animation:flight-image-enter .56s cubic-bezier(.2,.8,.2,1) both; }
 .flight-city-map.is-visible { opacity:1; }
 .flight-city-map.is-continent img { object-position:center 48%; }

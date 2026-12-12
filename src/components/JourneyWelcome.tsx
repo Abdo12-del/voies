@@ -13,6 +13,7 @@ interface Props {
 export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [zooming, setZooming] = useState(false);
   const [flightStage, setFlightStage] = useState(0);
+  const [flightImageLoaded, setFlightImageLoaded] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(0);
   const [flightOrigin, setFlightOrigin] = useState<[number, number]>([50, 51]);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
@@ -20,9 +21,10 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
   useEffect(() => {
     if (!zooming) return;
+    setFlightImageLoaded(false);
     setFlightStage(1);
-    const cityTimer = window.setTimeout(() => setFlightStage(2), 480);
-    const neighborhoodTimer = window.setTimeout(() => setFlightStage(3), 960);
+    const cityTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(2); }, 480);
+    const neighborhoodTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(3); }, 960);
     const mapTimer = window.setTimeout(onStart, 1480);
     return () => { window.clearTimeout(cityTimer); window.clearTimeout(neighborhoodTimer); window.clearTimeout(mapTimer); };
   }, [zooming, onStart]);
@@ -65,8 +67,8 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
         </Suspense>
       </div>
 
-      <div className={`flight-city-map${flightStage >= 1 ? " is-visible" : ""}${flightStage === 1 ? " is-continent" : ""}${flightStage === 2 ? " is-city" : ""}${flightStage === 3 ? " is-neighborhood" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
-        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" />}
+      <div className={`flight-city-map${flightStage >= 1 && flightImageLoaded ? " is-visible" : ""}${flightStage === 1 ? " is-continent" : ""}${flightStage === 2 ? " is-city" : ""}${flightStage === 3 ? " is-neighborhood" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
+        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" onLoad={() => setFlightImageLoaded(true)} onError={() => setFlightImageLoaded(false)} />}
       </div>
 
       <div className="planet-zoom-controls" role="group" aria-label="تقريب الكوكب وإبعاده">

@@ -1,0 +1,25 @@
+/** Content locations for the fictional learning world. Add a destination here
+ * when its course/workshop and map are ready; do not expose empty destinations. */
+export interface WorldDestination {
+  id: string;
+  city: string;
+  neighborhood: string;
+  journeyTitle: string;
+  courseTitle: string;
+  mapId: string;
+  available: boolean;
+}
+
+export const WORLD_DESTINATIONS: readonly WorldDestination[] = [
+  {
+    id: "storyteller-neighborhood",
+    city: "مدينة الحكايات",
+    neighborhood: "حيّ الحكايات",
+    journeyTitle: "رحلتي مع المتحدث الصغير",
+    courseTitle: "المتحدث الصغير · 32 حصة",
+    mapId: "speaker-journey",
+    available: true,
+  },
+];
+
+export const DEFAULT_DESTINATION = WORLD_DESTINATIONS.find((destination) => destination.available)!;

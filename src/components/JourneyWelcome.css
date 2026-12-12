@@ -42,13 +42,7 @@
 .journey-welcome-start:disabled { cursor:wait; opacity:.88; }
 .journey-welcome-start:focus-visible { outline:3px solid #8de0ef; outline-offset:4px; }
 .journey-welcome-hint { color:#cbdcff; font-size:.75rem; margin:0; }
-.journey-welcome.is-flying { z-index:95; pointer-events:none; transform:scale(1.12); transform-origin:var(--flight-x,50%) var(--flight-y,51%); transition:transform .35s cubic-bezier(.2,.8,.2,1); will-change:transform; }
-.journey-welcome.is-flight-continent { transform:scale(1.42); transition:transform .62s cubic-bezier(.35,.02,.7,.35); }
-.journey-welcome.is-flight-valley { transform:scale(1.56); transition:transform .62s cubic-bezier(.35,.02,.7,.35); }
-.journey-welcome.is-flight-outskirts { transform:scale(1.7); transition:transform .62s cubic-bezier(.35,.02,.7,.35); }
-.journey-welcome.is-flight-approach { transform:scale(1.84); transition:transform .62s cubic-bezier(.35,.02,.7,.35); }
-.journey-welcome.is-flight-city { transform:scale(1.98); transition:transform .62s cubic-bezier(.35,.02,.7,.35); }
-.journey-welcome.is-flight-neighborhood { transform:scale(2.14); transition:transform .68s cubic-bezier(.35,.02,.7,.35); }
+.journey-welcome.is-flying { z-index:95; pointer-events:none; transform:scale(1.18); transform-origin:var(--flight-x,50%) var(--flight-y,51%); transition:transform .65s cubic-bezier(.2,.8,.2,1); will-change:transform; }
 .journey-welcome.is-flying .journey-welcome-copy,.journey-welcome.is-flying .journey-world-controls,.journey-welcome.is-flying .planet-zoom-controls { opacity:0; transition:opacity .3s ease-out; }
 .journey-welcome.is-flight-continent .planet-scene,.journey-welcome.is-flight-valley .planet-scene,.journey-welcome.is-flight-outskirts .planet-scene,.journey-welcome.is-flight-approach .planet-scene,.journey-welcome.is-flight-city .planet-scene,.journey-welcome.is-flight-neighborhood .planet-scene { opacity:0; transition:opacity .3s ease-out; }
 .flight-city-map { position:absolute; z-index:2; inset:0; overflow:hidden; opacity:0; pointer-events:none; background:transparent; transition:opacity .2s ease; }

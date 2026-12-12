@@ -3,6 +3,7 @@ import { DEFAULT_DESTINATION, WORLD_DESTINATIONS } from "../data/world";
 import "./JourneyWelcome.css";
 
 const InteractivePlanet = lazy(() => import("./InteractivePlanet").then((module) => ({ default: module.InteractivePlanet })));
+const FLIGHT_FRAMES = [null, "/world/flight-continent.webp", "/world/flight-valley.webp", "/world/flight-outskirts.webp", "/world/flight-approach.webp", "/world/flight-city.webp", "/city/city-map.webp"] as const;
 
 interface Props {
   onStart: () => void;
@@ -18,17 +19,28 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [flightOrigin, setFlightOrigin] = useState<[number, number]>([50, 51]);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
   const selectedDestination = WORLD_DESTINATIONS.find((item) => item.id === selectedDestinationId) ?? DEFAULT_DESTINATION;
+  const currentFlightFrame = FLIGHT_FRAMES[flightStage];
+  const previousFlightFrame = flightStage > 1 ? FLIGHT_FRAMES[flightStage - 1] : null;
+
+  useEffect(() => {
+    if (exiting) return;
+    for (const frame of FLIGHT_FRAMES.slice(1)) {
+      if (!frame) continue;
+      const preload = new Image();
+      preload.src = frame;
+    }
+  }, [exiting]);
 
   useEffect(() => {
     if (exiting || !zooming) return;
     setFlightImageLoaded(false);
     setFlightStage(0);
     const continentTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(1); }, 220);
-    const valleyTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(2); }, 820);
-    const outskirtsTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(3); }, 1420);
-    const approachTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(4); }, 2020);
-    const cityTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(5); }, 2620);
-    const mapTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(6); }, 3220);
+    const valleyTimer = window.setTimeout(() => setFlightStage(2), 820);
+    const outskirtsTimer = window.setTimeout(() => setFlightStage(3), 1420);
+    const approachTimer = window.setTimeout(() => setFlightStage(4), 2020);
+    const cityTimer = window.setTimeout(() => setFlightStage(5), 2620);
+    const mapTimer = window.setTimeout(() => setFlightStage(6), 3220);
     const enterMapTimer = window.setTimeout(onStart, 3920);
     return () => { [continentTimer, valleyTimer, outskirtsTimer, approachTimer, cityTimer, mapTimer, enterMapTimer].forEach(window.clearTimeout); };
   }, [zooming, onStart, exiting]);
@@ -72,7 +84,8 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
       </div>
 
       <div className={`flight-city-map${flightStage >= 1 && flightImageLoaded ? " is-visible" : ""}${flightStage === 1 ? " is-continent" : ""}${flightStage === 2 ? " is-valley" : ""}${flightStage === 3 ? " is-outskirts" : ""}${flightStage === 4 ? " is-approach" : ""}${flightStage === 5 ? " is-city" : ""}${flightStage === 6 ? " is-neighborhood" : ""}`} aria-hidden="true">
-        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-continent.png" : flightStage === 2 ? "/world/flight-valley.webp" : flightStage === 3 ? "/world/flight-outskirts.webp" : flightStage === 4 ? "/world/flight-approach.webp" : flightStage === 5 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" onLoad={() => setFlightImageLoaded(true)} onError={() => setFlightImageLoaded(false)} />}
+        {previousFlightFrame && <img key={`previous-${flightStage}`} className="flight-image-previous" src={previousFlightFrame} alt="" />}
+        {currentFlightFrame && <img key={`current-${flightStage}`} className="flight-image-current" src={currentFlightFrame} alt="" onLoad={() => setFlightImageLoaded(true)} onError={() => setFlightImageLoaded(false)} />}
       </div>
 
       <div className="planet-zoom-controls" role="group" aria-label="تقريب الكوكب وإبعاده">

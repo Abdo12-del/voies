@@ -43,9 +43,10 @@
 .journey-welcome-start:focus-visible { outline:3px solid #8de0ef; outline-offset:4px; }
 .journey-welcome-hint { color:#cbdcff; font-size:.75rem; margin:0; }
 .journey-welcome.is-flying { z-index:95; pointer-events:none; transform-origin:var(--flight-x,50%) var(--flight-y,51%); will-change:transform; }
-.journey-welcome.is-flight-continent { transform:scale(1.28); transition:transform .56s cubic-bezier(.35,.02,.7,.35); }
-.journey-welcome.is-flight-city { transform:scale(1.58); transition:transform .82s cubic-bezier(.35,.02,.7,.35); }
-.journey-welcome.is-flight-neighborhood { transform:scale(1.92); transition:transform .72s cubic-bezier(.35,.02,.7,.35); }
+.journey-welcome.is-flight-orbit { transform:scale(1.16); transition:transform .58s cubic-bezier(.35,.02,.7,.35); }
+.journey-welcome.is-flight-continent { transform:scale(1.4); transition:transform .62s cubic-bezier(.35,.02,.7,.35); }
+.journey-welcome.is-flight-city { transform:scale(1.72); transition:transform .62s cubic-bezier(.35,.02,.7,.35); }
+.journey-welcome.is-flight-neighborhood { transform:scale(2.08); transition:transform .72s cubic-bezier(.35,.02,.7,.35); }
 .journey-welcome.is-flying .journey-welcome-copy,.journey-welcome.is-flying .journey-world-controls,.journey-welcome.is-flying .planet-zoom-controls { opacity:0; transition:opacity .3s ease-out; }
 .journey-welcome.is-flying .planet-scene { opacity:0; transition:opacity .3s ease-out; }
 .flight-city-map { position:absolute; z-index:2; inset:0; overflow:hidden; opacity:0; pointer-events:none; background:transparent; transition:opacity .2s ease; }

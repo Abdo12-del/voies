@@ -22,11 +22,11 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
   useEffect(() => {
     if (!zooming) return;
     setFlightImageLoaded(false);
-    setFlightStage(1);
-    const continentTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(2); }, 560);
-    const cityTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(3); }, 1160);
-    const neighborhoodTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(4); }, 1760);
-    const mapTimer = window.setTimeout(onStart, 2480);
+    setFlightStage(0);
+    const continentTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(1); }, 220);
+    const cityTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(2); }, 860);
+    const neighborhoodTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(3); }, 1500);
+    const mapTimer = window.setTimeout(onStart, 2180);
     return () => { window.clearTimeout(continentTimer); window.clearTimeout(cityTimer); window.clearTimeout(neighborhoodTimer); window.clearTimeout(mapTimer); };
   }, [zooming, onStart]);
 
@@ -40,7 +40,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
   return (
     <main
-      className={`journey-welcome${zooming ? " is-flying" : ""}${flightStage === 1 ? " is-flight-orbit" : ""}${flightStage === 2 ? " is-flight-continent" : ""}${flightStage === 3 ? " is-flight-city" : ""}${flightStage === 4 ? " is-flight-neighborhood" : ""}${exiting ? " is-exiting" : ""}`}
+      className={`journey-welcome${zooming ? " is-flying" : ""}${flightStage === 1 ? " is-flight-continent" : ""}${flightStage === 2 ? " is-flight-city" : ""}${flightStage === 3 ? " is-flight-neighborhood" : ""}${exiting ? " is-exiting" : ""}`}
       style={{ "--space-scale": 1 + zoomLevel * .14, "--flight-x": `${flightOrigin[0]}%`, "--flight-y": `${flightOrigin[1]}%` } as CSSProperties}
       aria-labelledby="journey-welcome-title"
       aria-hidden={exiting || undefined}
@@ -68,8 +68,8 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
         </Suspense>
       </div>
 
-      <div className={`flight-city-map${flightStage >= 1 && flightImageLoaded ? " is-visible" : ""}${flightStage === 1 ? " is-orbit" : ""}${flightStage === 2 ? " is-continent" : ""}${flightStage === 3 ? " is-city" : ""}${flightStage === 4 ? " is-neighborhood" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
-        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-orbit.png" : flightStage === 2 ? "/world/flight-continent.png" : flightStage === 3 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" onLoad={() => setFlightImageLoaded(true)} onError={() => setFlightImageLoaded(false)} />}
+      <div className={`flight-city-map${flightStage >= 1 && flightImageLoaded ? " is-visible" : ""}${flightStage === 1 ? " is-continent" : ""}${flightStage === 2 ? " is-city" : ""}${flightStage === 3 ? " is-neighborhood" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
+        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-continent.png" : flightStage === 2 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" onLoad={() => setFlightImageLoaded(true)} onError={() => setFlightImageLoaded(false)} />}
       </div>
 
       <div className="planet-zoom-controls" role="group" aria-label="تقريب الكوكب وإبعاده">

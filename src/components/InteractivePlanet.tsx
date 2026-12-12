@@ -2,49 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 function makeWorldTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
-  const context = canvas.getContext("2d")!;
-  const ocean = context.createLinearGradient(0, 0, 1024, 512);
-  ocean.addColorStop(0, "#65d9ec"); ocean.addColorStop(.52, "#319bc9"); ocean.addColorStop(1, "#1761a0");
-  context.fillStyle = ocean; context.fillRect(0, 0, 1024, 512);
-
-  // Original fictional continents: hand-drawn bezier silhouettes, not real geography.
-  const continents = [
-    new Path2D("M84 120 Q104 84 158 91 L190 70 243 82 263 113 305 116 328 143 310 166 272 174 259 201 235 205 224 244 191 250 176 225 145 220 132 190 100 179 77 150Z"),
-    new Path2D("M356 242 Q380 214 423 226 L449 206 489 219 510 204 553 220 564 247 593 258 577 286 545 289 536 324 507 336 493 369 462 382 444 357 414 353 394 325 410 293 383 277Z"),
-    new Path2D("M677 106 Q706 88 741 100 L762 91 795 111 786 135 754 143 728 132 702 146 680 134Z"),
-    new Path2D("M233 330 Q259 313 283 329 L294 351 279 373 252 376 232 359Z"),
-    new Path2D("M811 301 Q844 281 878 298 L900 324 887 350 852 354 824 337Z"),
-  ];
-  context.save();
-  context.translate(512, 256); context.scale(.79, .79); context.translate(-512, -256);
-  continents.forEach((shape, index) => {
-    context.save();
-    context.shadowColor = "#d7ffad"; context.shadowBlur = 5;
-    context.fillStyle = index < 2 ? "#8ed779" : "#a4df77"; context.fill(shape);
-    context.restore();
-    context.strokeStyle = "#c6ed98"; context.lineWidth = 2.5; context.stroke(shape);
-  });
-  context.restore();
-  context.strokeStyle = "#d5f7ff"; context.globalAlpha = .11; context.lineWidth = 1.4;
-  for (let y = 70; y <= 442; y += 74) {
-    context.beginPath(); context.ellipse(512, 256, 480, Math.abs(y - 256) * .42 + 12, 0, 0, Math.PI * 2); context.stroke();
-  }
-  context.globalAlpha = 1;
-  const texture = new THREE.CanvasTexture(canvas);
+  // This custom fictional archipelago uses the same illustrated linework and palette as the city map.
+  const texture = new THREE.TextureLoader().load("/world/fantasy-world-texture.png");
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
 
-interface Props { className?: string }
+interface Props { className?: string; onSelect?: () => void }
 
 /** A small, self-contained Three.js planet with a fictional texture and pointer/keyboard rotation. */
-export function InteractivePlanet({ className = "" }: Props) {
+export function InteractivePlanet({ className = "", onSelect }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
+  useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
 
   useEffect(() => {
     const element = host.current;
@@ -98,8 +70,10 @@ export function InteractivePlanet({ className = "" }: Props) {
     rim.position.set(3, -1, -3); scene.add(rim);
 
     let width = 0, height = 0, animation = 0;
-    let dragging = false, previousX = 0, previousY = 0, velocityX = 0, velocityY = 0;
+    let dragging = false, previousX = 0, previousY = 0, pointerDownX = 0, pointerDownY = 0, velocityX = 0, velocityY = 0;
     let lastInteraction = performance.now();
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
     const resize = () => {
       const box = element.getBoundingClientRect();
       width = Math.max(1, box.width); height = Math.max(1, box.height);
@@ -107,7 +81,7 @@ export function InteractivePlanet({ className = "" }: Props) {
     };
     const observer = new ResizeObserver(resize); observer.observe(element); resize();
     const down = (event: PointerEvent) => {
-      dragging = true; previousX = event.clientX; previousY = event.clientY;
+      dragging = true; previousX = pointerDownX = event.clientX; previousY = pointerDownY = event.clientY;
       velocityX = velocityY = 0; lastInteraction = performance.now();
       element.setPointerCapture(event.pointerId);
     };
@@ -119,7 +93,15 @@ export function InteractivePlanet({ className = "" }: Props) {
       planet.rotation.y += velocityY; planet.rotation.x = THREE.MathUtils.clamp(planet.rotation.x + velocityX, -.75, .75);
       lastInteraction = performance.now();
     };
-    const up = () => { dragging = false; };
+    const up = (event: PointerEvent) => {
+      if (Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY) < 7 && onSelectRef.current) {
+        const bounds = renderer.domElement.getBoundingClientRect();
+        pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
+        raycaster.setFromCamera(pointer, camera);
+        if (raycaster.intersectObject(marker, false).length) onSelectRef.current();
+      }
+      dragging = false;
+    };
     const keydown = (event: KeyboardEvent) => {
       const amount = event.shiftKey ? .24 : .12;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {

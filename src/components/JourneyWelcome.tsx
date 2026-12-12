@@ -32,7 +32,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
       <div className="planet-orbit planet-orbit-two" aria-hidden="true" />
       <div className="planet-scene" aria-hidden="true">
         <Suspense fallback={<div className="storybook-planet interactive-planet"><div className="planet-css-fallback" aria-hidden="true"><span /><i /><b /></div></div>}>
-          <InteractivePlanet className="storybook-planet" />
+          <InteractivePlanet className="storybook-planet" onSelect={() => setSelectedDestinationId(DEFAULT_DESTINATION.id)} />
         </Suspense>
         <div className="neighborhood-tag"><span className="neighborhood-tag-pin">⌂</span><span><small>{selectedDestination.city}</small><strong>{selectedDestination.neighborhood}</strong></span></div>
       </div>

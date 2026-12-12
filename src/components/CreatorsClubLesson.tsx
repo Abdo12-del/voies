@@ -29,6 +29,8 @@ const PRELOAD_ASSETS = [
   "map-route-library",
   "map-route-street",
   "map-route-arrive",
+  "library-room-no-table",
+  "library-girls-seated-layer",
 ];
 
 // كل ملف في cast لوحة شفافة مستقلة على Canvas موحّد وخط قدم واحد.
@@ -138,13 +140,6 @@ const LIBRARY_GIRLS: readonly Figure[] = [
   figure(CAST.friend.seated, 62, 22, 76, { clipBottom: 30, flip: true }),
 ];
 
-const LIBRARY_GIRLS_WITH_SAMI: readonly Figure[] = [
-  figure(CAST.maryam.seated, 10, 20, 76, { clipBottom: 30 }),
-  figure(CAST.sara.seated, 21, 18, 76, { clipBottom: 30, flip: true }),
-  figure(CAST.laila.seated, 32, 20, 76, { clipBottom: 30 }),
-  figure(CAST.friend.seated, 43, 22, 76, { clipBottom: 30, flip: true }),
-];
-
 const WALKING_GROUP: readonly Figure[] = [
   figure(CAST.maryam.walking, 13, 20, 54),
   figure(CAST.sara.walking, 24, 18, 54),
@@ -232,12 +227,9 @@ function allGirlsStage(performers?: readonly ClubPerformer[]): readonly Figure[]
 function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
   switch (scene.setting) {
     case "library-whisper":
-      return LIBRARY_GIRLS;
+      return [];
     case "library-sami":
-      return [
-        ...LIBRARY_GIRLS_WITH_SAMI,
-        figure(CAST.sami.expressive, 55, 17, 64),
-      ];
+      return [figure(CAST.sami.expressive, 55, 17, 64)];
     case "club-exterior":
       return WALKING_GROUP;
     case "club-interior":
@@ -295,8 +287,8 @@ function castSrc(name: string) {
 }
 
 const BACKGROUND: Record<ClubSetting, string> = {
-  "library-whisper": "library-quiet-whisper",
-  "library-sami": "library-sami-arrives",
+  "library-whisper": "library-room-no-table",
+  "library-sami": "library-room-no-table",
   "club-exterior": "map-route-arrive",
   "club-interior": "club-interior-wide",
   "sami-stage": "club-stage-girls-seated",
@@ -351,6 +343,9 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
     <>
       <div className={`club-shot is-${scene.setting}`} aria-hidden="true">
         <div key={scene.id} className="club-shot-bg" style={{ backgroundImage: `url(/lesson-six/${background}.webp)` }} />
+        {(scene.setting === "library-whisper" || scene.setting === "library-sami") && (
+          <img className="club-library-seating" src="/lesson-six/library-girls-seated-layer.webp" alt="" draggable={false} />
+        )}
         {figures.map((item, index) => (
           <img
             key={`${item.name}-${index}`}

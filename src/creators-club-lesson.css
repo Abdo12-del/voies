@@ -33,6 +33,19 @@
   animation: club-scene-fade .72s ease-out both;
 }
 
+/* Like the library-station staging: keep the room backdrop independent from
+   the foreground table-and-seated-girls layer. */
+.club-library-seating {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 83%;
+  height: 83%;
+  transform: translateX(-50%);
+  object-fit: contain;
+  pointer-events: none;
+}
+
 .club-shot.is-traveling .club-figure {
   animation: club-travel-step .42s ease-in-out infinite alternate;
 }

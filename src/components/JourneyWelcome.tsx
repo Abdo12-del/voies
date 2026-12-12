@@ -24,10 +24,13 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
     setFlightImageLoaded(false);
     setFlightStage(0);
     const continentTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(1); }, 220);
-    const cityTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(2); }, 860);
-    const neighborhoodTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(3); }, 1500);
-    const mapTimer = window.setTimeout(onStart, 2180);
-    return () => { window.clearTimeout(continentTimer); window.clearTimeout(cityTimer); window.clearTimeout(neighborhoodTimer); window.clearTimeout(mapTimer); };
+    const valleyTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(2); }, 820);
+    const outskirtsTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(3); }, 1420);
+    const approachTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(4); }, 2020);
+    const cityTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(5); }, 2620);
+    const mapTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(6); }, 3220);
+    const enterMapTimer = window.setTimeout(onStart, 3920);
+    return () => { [continentTimer, valleyTimer, outskirtsTimer, approachTimer, cityTimer, mapTimer, enterMapTimer].forEach(window.clearTimeout); };
   }, [zooming, onStart]);
 
   const chooseDestination = (id: string, screenX = window.innerWidth / 2, screenY = window.innerHeight * .51) => {
@@ -40,7 +43,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
   return (
     <main
-      className={`journey-welcome${zooming ? " is-flying" : ""}${flightStage === 1 ? " is-flight-continent" : ""}${flightStage === 2 ? " is-flight-city" : ""}${flightStage === 3 ? " is-flight-neighborhood" : ""}${exiting ? " is-exiting" : ""}`}
+      className={`journey-welcome${zooming ? " is-flying" : ""}${flightStage === 1 ? " is-flight-continent" : ""}${flightStage === 2 ? " is-flight-valley" : ""}${flightStage === 3 ? " is-flight-outskirts" : ""}${flightStage === 4 ? " is-flight-approach" : ""}${flightStage === 5 ? " is-flight-city" : ""}${flightStage === 6 ? " is-flight-neighborhood" : ""}${exiting ? " is-exiting" : ""}`}
       style={{ "--space-scale": 1 + zoomLevel * .14, "--flight-x": `${flightOrigin[0]}%`, "--flight-y": `${flightOrigin[1]}%` } as CSSProperties}
       aria-labelledby="journey-welcome-title"
       aria-hidden={exiting || undefined}
@@ -68,8 +71,8 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
         </Suspense>
       </div>
 
-      <div className={`flight-city-map${flightStage >= 1 && flightImageLoaded ? " is-visible" : ""}${flightStage === 1 ? " is-continent" : ""}${flightStage === 2 ? " is-city" : ""}${flightStage === 3 ? " is-neighborhood" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
-        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-continent.png" : flightStage === 2 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" onLoad={() => setFlightImageLoaded(true)} onError={() => setFlightImageLoaded(false)} />}
+      <div className={`flight-city-map${flightStage >= 1 && flightImageLoaded ? " is-visible" : ""}${flightStage === 1 ? " is-continent" : ""}${flightStage === 2 ? " is-valley" : ""}${flightStage === 3 ? " is-outskirts" : ""}${flightStage === 4 ? " is-approach" : ""}${flightStage === 5 ? " is-city" : ""}${flightStage === 6 ? " is-neighborhood" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
+        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-continent.png" : flightStage === 2 ? "/world/flight-valley.webp" : flightStage === 3 ? "/world/flight-outskirts.webp" : flightStage === 4 ? "/world/flight-approach.webp" : flightStage === 5 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" onLoad={() => setFlightImageLoaded(true)} onError={() => setFlightImageLoaded(false)} />}
       </div>
 
       <div className="planet-zoom-controls" role="group" aria-label="تقريب الكوكب وإبعاده">

@@ -52,14 +52,16 @@
 .journey-welcome.is-flying .journey-welcome-copy,.journey-welcome.is-flying .journey-world-controls,.journey-welcome.is-flying .planet-zoom-controls { opacity:0; transition:opacity .3s ease-out; }
 .journey-welcome.is-flight-continent .planet-scene,.journey-welcome.is-flight-valley .planet-scene,.journey-welcome.is-flight-outskirts .planet-scene,.journey-welcome.is-flight-approach .planet-scene,.journey-welcome.is-flight-city .planet-scene,.journey-welcome.is-flight-neighborhood .planet-scene { opacity:0; transition:opacity .3s ease-out; }
 .flight-city-map { position:absolute; z-index:2; inset:0; overflow:hidden; opacity:0; pointer-events:none; background:transparent; transition:opacity .2s ease; }
-.flight-city-map img { display:block; width:100%; height:100%; object-fit:cover; animation:flight-image-enter .56s cubic-bezier(.2,.8,.2,1) both; }
+.flight-city-map img { display:block; width:100%; height:100%; object-fit:cover; animation:flight-image-enter .42s ease-out both; }
 .flight-city-map.is-visible { opacity:1; }
 .flight-city-map.is-continent img { object-position:center 48%; }
 .flight-city-map.is-city img { object-position:center 52%; }
 .flight-city-map.is-neighborhood img { object-position:center 55%; }
-@keyframes flight-image-enter { from{opacity:.15;transform:scale(1.16)} to{opacity:1;transform:scale(1)} }
+@keyframes flight-image-enter { from{opacity:.18} to{opacity:1} }
 .flight-city-map.is-leaving { opacity:0; transition:opacity .55s ease-out; }
 .journey-welcome.is-exiting:not(.is-flying) { pointer-events:none; animation:journey-scene-away 1.15s .1s ease-in-out both; }
+.journey-welcome.is-exiting.is-flying { pointer-events:none; transform:scale(1); transform-origin:50% 50%; animation:journey-scene-away .72s ease-out both; }
+.journey-welcome.is-exiting .flight-city-map.is-neighborhood { background:url("/city/city-map.webp") center / cover no-repeat; }
 .journey-welcome.is-exiting .journey-welcome-copy,.journey-welcome.is-exiting .journey-world-controls { animation:journey-copy-away .55s ease-in both; }
 .is-map-arriving .map-shell { animation:journey-map-arrive 1.05s ease-out both; }
 .is-map-arriving .station,.is-map-arriving .milestone,.is-map-arriving .station-label,.is-map-arriving .milestone-label { animation:journey-piece-arrive .7s .4s cubic-bezier(.2,.8,.25,1) both; }

@@ -29,7 +29,8 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
     }
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-    camera.position.z = 6.3;
+    // Leave clear breathing room: the sphere was wider than the camera frustum and got clipped vertically.
+    camera.position.z = 8.4;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);

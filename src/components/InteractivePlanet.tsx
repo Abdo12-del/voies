@@ -27,7 +27,7 @@ function makeWorldTexture() {
   });
   context.strokeStyle = "#c8f3ff"; context.globalAlpha = .22; context.lineWidth = 2;
   for (let y = 70; y <= 442; y += 74) {
-    context.beginPath(); context.ellipse(512, 256, 480, (y - 256) * .42 + 12, 0, 0, Math.PI * 2); context.stroke();
+    context.beginPath(); context.ellipse(512, 256, 480, Math.abs(y - 256) * .42 + 12, 0, 0, Math.PI * 2); context.stroke();
   }
   context.globalAlpha = 1;
   const texture = new THREE.CanvasTexture(canvas);

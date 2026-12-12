@@ -126,7 +126,11 @@ export default function App() {
   }, [route.name, enteringMap]);
   const goToCurrent = useCallback(() => {
     setSheet(null);
-    map.current?.goToCurrent();
+    // The station sheet is a portal that makes the app root inert. Defer map
+    // navigation until React has unmounted the dialog and restored interaction.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => map.current?.goToCurrent(false));
+    });
   }, []);
 
   // Sequential navigation is a classroom convenience, not an account permission.

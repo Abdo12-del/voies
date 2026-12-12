@@ -12,6 +12,7 @@ interface Props {
 /** Explore the fictional planet, then fly from its active marker into the illustrated neighborhood map. */
 export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [zooming, setZooming] = useState(false);
+  const [flightStage, setFlightStage] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(0);
   const [flightOrigin, setFlightOrigin] = useState<[number, number]>([50, 51]);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
@@ -19,20 +20,23 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
   useEffect(() => {
     if (!zooming) return;
-    const timer = window.setTimeout(onStart, 1100);
-    return () => window.clearTimeout(timer);
+    setFlightStage(1);
+    const cityTimer = window.setTimeout(() => setFlightStage(2), 560);
+    const mapTimer = window.setTimeout(onStart, 1450);
+    return () => { window.clearTimeout(cityTimer); window.clearTimeout(mapTimer); };
   }, [zooming, onStart]);
 
   const chooseDestination = (id: string, screenX = window.innerWidth / 2, screenY = window.innerHeight * .51) => {
     if (zooming || exiting) return;
     setSelectedDestinationId(id);
     setFlightOrigin([screenX / window.innerWidth * 100, screenY / window.innerHeight * 100]);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { onStart(); return; }
     setZooming(true);
   };
 
   return (
     <main
-      className={`journey-welcome${zooming ? " is-flying" : ""}${exiting ? " is-exiting" : ""}`}
+      className={`journey-welcome${zooming ? " is-flying" : ""}${flightStage === 1 ? " is-flight-continent" : ""}${flightStage === 2 ? " is-flight-city" : ""}${exiting ? " is-exiting" : ""}`}
       style={{ "--space-scale": 1 + zoomLevel * .14, "--flight-x": `${flightOrigin[0]}%`, "--flight-y": `${flightOrigin[1]}%` } as CSSProperties}
       aria-labelledby="journey-welcome-title"
       aria-hidden={exiting || undefined}
@@ -58,6 +62,10 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
             onSelect={(id, x, y) => chooseDestination(id, x, y)}
           />
         </Suspense>
+      </div>
+
+      <div className={`flight-city-map${flightStage === 2 ? " is-visible" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
+        <img src="/city/city-map.webp" alt="" />
       </div>
 
       <div className="planet-zoom-controls" role="group" aria-label="تقريب الكوكب وإبعاده">

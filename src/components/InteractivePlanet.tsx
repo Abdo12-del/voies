@@ -36,6 +36,9 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
     element.appendChild(renderer.domElement);
 
     const planet = new THREE.Group();
+    // Face the illustrated main city toward the visitor and keep its location marker in view.
+    planet.rotation.y = -Math.PI / 2;
+    planet.rotation.x = -0.12;
     scene.add(planet);
     const sphere = new THREE.Mesh(
       new THREE.SphereGeometry(2, 72, 56),
@@ -54,7 +57,7 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
       new THREE.SphereGeometry(.075, 20, 16),
       new THREE.MeshBasicMaterial({ color: 0xffd44f }),
     );
-    marker.position.set(.98, .72, 1.58).normalize().multiplyScalar(2.035);
+    marker.position.set(1, .10, 0).normalize().multiplyScalar(2.035);
     planet.add(marker);
     const halo = new THREE.Mesh(
       new THREE.SphereGeometry(.15, 20, 16),
@@ -71,7 +74,6 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
 
     let width = 0, height = 0, animation = 0;
     let dragging = false, previousX = 0, previousY = 0, pointerDownX = 0, pointerDownY = 0, velocityX = 0, velocityY = 0;
-    let lastInteraction = performance.now();
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const resize = () => {
@@ -82,7 +84,7 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
     const observer = new ResizeObserver(resize); observer.observe(element); resize();
     const down = (event: PointerEvent) => {
       dragging = true; previousX = pointerDownX = event.clientX; previousY = pointerDownY = event.clientY;
-      velocityX = velocityY = 0; lastInteraction = performance.now();
+      velocityX = velocityY = 0;
       element.setPointerCapture(event.pointerId);
     };
     const move = (event: PointerEvent) => {
@@ -91,7 +93,6 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
       previousX = event.clientX; previousY = event.clientY;
       velocityY = dx * .006; velocityX = dy * .006;
       planet.rotation.y += velocityY; planet.rotation.x = THREE.MathUtils.clamp(planet.rotation.x + velocityX, -.75, .75);
-      lastInteraction = performance.now();
     };
     const up = (event: PointerEvent) => {
       if (Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY) < 7 && onSelectRef.current) {
@@ -109,7 +110,6 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
       } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault(); planet.rotation.x = THREE.MathUtils.clamp(planet.rotation.x + (event.key === "ArrowUp" ? amount : -amount), -.75, .75);
       } else return;
-      lastInteraction = performance.now();
     };
     element.addEventListener("pointerdown", down);
     element.addEventListener("pointermove", move);
@@ -122,7 +122,6 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
       if (!dragging) {
         planet.rotation.y += velocityY; planet.rotation.x = THREE.MathUtils.clamp(planet.rotation.x + velocityX, -.75, .75);
         velocityX *= .94; velocityY *= .94;
-        if (!reducedMotion && Math.abs(velocityY) < .0004 && time - lastInteraction > 2200) planet.rotation.y += .0007;
       }
       if (!reducedMotion) {
         planet.position.y = Math.sin(time * .0007) * .045;

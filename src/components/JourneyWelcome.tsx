@@ -66,7 +66,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
       </div>
 
       <div className={`flight-city-map${flightStage >= 1 ? " is-visible" : ""}${flightStage === 1 ? " is-continent" : ""}${flightStage === 2 ? " is-city" : ""}${flightStage === 3 ? " is-neighborhood" : ""}${exiting ? " is-leaving" : ""}`} aria-hidden="true">
-        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-continent.png" : flightStage === 2 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" />}
+        {flightStage > 0 && <img key={flightStage} src={flightStage === 1 ? "/world/flight-city.png" : "/city/city-map.webp"} alt="" />}
       </div>
 
       <div className="planet-zoom-controls" role="group" aria-label="تقريب الكوكب وإبعاده">

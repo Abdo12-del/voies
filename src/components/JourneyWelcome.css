@@ -42,7 +42,8 @@
 .journey-welcome-start:disabled { cursor:wait; opacity:.88; }
 .journey-welcome-start:focus-visible { outline:3px solid #8de0ef; outline-offset:4px; }
 .journey-welcome-hint { color:#cbdcff; font-size:.75rem; margin:0; }
-.journey-welcome.is-flying { z-index:95; pointer-events:none; transform:scale(2.2); transform-origin:50% 50%; opacity:0; transition:transform .95s cubic-bezier(.52,.02,.84,.42),opacity .62s .32s ease-in; will-change:transform,opacity; }
+.journey-welcome.is-flying { z-index:95; pointer-events:none; transform:scale(2.35); transform-origin:var(--flight-x,50%) var(--flight-y,51%); opacity:0; transition:transform 1.15s cubic-bezier(.38,.02,.76,.34),opacity .38s .76s ease-in; will-change:transform,opacity; }
+.journey-welcome.is-flying .journey-welcome-copy,.journey-welcome.is-flying .journey-world-controls,.journey-welcome.is-flying .planet-zoom-controls { opacity:0; transition:opacity .32s ease-out; }
 .journey-welcome.is-exiting:not(.is-flying) { pointer-events:none; animation:journey-scene-away 1.15s .1s ease-in-out both; }
 .journey-welcome.is-exiting .journey-welcome-copy,.journey-welcome.is-exiting .journey-world-controls { animation:journey-copy-away .55s ease-in both; }
 .is-map-arriving .map-shell { animation:journey-map-arrive 1.05s ease-out both; }

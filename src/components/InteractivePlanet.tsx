@@ -10,7 +10,7 @@ function makeWorldTexture() {
 }
 
 interface PlanetLocation { id: string; globePoint: readonly [number, number, number] }
-interface Props { className?: string; locations: readonly PlanetLocation[]; zoomLevel: number; onZoomLevelChange: (level: number) => void; onSelect?: (id: string) => void }
+interface Props { className?: string; locations: readonly PlanetLocation[]; zoomLevel: number; onZoomLevelChange: (level: number) => void; onSelect?: (id: string, screenX: number, screenY: number) => void }
 
 /** A self-contained Three.js planet; each mapped point can be selected to fly into its map. */
 export function InteractivePlanet({ className = "", locations, zoomLevel, onZoomLevelChange, onSelect }: Props) {
@@ -107,7 +107,7 @@ export function InteractivePlanet({ className = "", locations, zoomLevel, onZoom
         pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
         raycaster.setFromCamera(pointer, camera);
         const selectedPoint = raycaster.intersectObjects(markers.children, false).find((hit) => typeof hit.object.userData.destinationId === "string");
-        if (selectedPoint) onSelectRef.current(selectedPoint.object.userData.destinationId as string);
+        if (selectedPoint) onSelectRef.current(selectedPoint.object.userData.destinationId as string, event.clientX, event.clientY);
       }
       dragging = false;
     };

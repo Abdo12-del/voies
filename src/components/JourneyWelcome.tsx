@@ -13,25 +13,27 @@ interface Props {
 export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [zooming, setZooming] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(0);
+  const [flightOrigin, setFlightOrigin] = useState<[number, number]>([50, 51]);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
   const selectedDestination = WORLD_DESTINATIONS.find((item) => item.id === selectedDestinationId) ?? DEFAULT_DESTINATION;
 
   useEffect(() => {
     if (!zooming) return;
-    const timer = window.setTimeout(onStart, 900);
+    const timer = window.setTimeout(onStart, 1100);
     return () => window.clearTimeout(timer);
   }, [zooming, onStart]);
 
-  const chooseDestination = (id: string) => {
+  const chooseDestination = (id: string, screenX = window.innerWidth / 2, screenY = window.innerHeight * .51) => {
     if (zooming || exiting) return;
     setSelectedDestinationId(id);
+    setFlightOrigin([screenX / window.innerWidth * 100, screenY / window.innerHeight * 100]);
     setZooming(true);
   };
 
   return (
     <main
       className={`journey-welcome${zooming ? " is-flying" : ""}${exiting ? " is-exiting" : ""}`}
-      style={{ "--space-scale": 1 + zoomLevel * .14 } as CSSProperties}
+      style={{ "--space-scale": 1 + zoomLevel * .14, "--flight-x": `${flightOrigin[0]}%`, "--flight-y": `${flightOrigin[1]}%` } as CSSProperties}
       aria-labelledby="journey-welcome-title"
       aria-hidden={exiting || undefined}
       ref={(element) => { if (element) element.inert = exiting; }}
@@ -53,7 +55,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
             locations={WORLD_DESTINATIONS.filter((destination) => destination.available)}
             zoomLevel={zoomLevel}
             onZoomLevelChange={setZoomLevel}
-            onSelect={(id) => chooseDestination(id)}
+            onSelect={(id, x, y) => chooseDestination(id, x, y)}
           />
         </Suspense>
       </div>

@@ -5,6 +5,8 @@ export interface WorldDestination {
   continent: string;
   city: string;
   neighborhood: string;
+  /** Direction vector on the globe's local coordinates; place it over the matching continent. */
+  globePoint: readonly [number, number, number];
   journeyTitle: string;
   courseTitle: string;
   mapId: string;
@@ -17,6 +19,7 @@ export const WORLD_DESTINATIONS: readonly WorldDestination[] = [
     continent: "قارة الحكايات",
     city: "مدينة الحكايات",
     neighborhood: "حيّ الحكايات",
+    globePoint: [1, 0.1, 0],
     journeyTitle: "رحلتي مع المتحدث الصغير",
     courseTitle: "المتحدث الصغير · 32 حصة",
     mapId: "speaker-journey",

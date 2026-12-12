@@ -9,10 +9,11 @@ function makeWorldTexture() {
   return texture;
 }
 
-interface Props { className?: string; onSelect?: () => void }
+interface PlanetLocation { id: string; globePoint: readonly [number, number, number] }
+interface Props { className?: string; locations: readonly PlanetLocation[]; onSelect?: (id: string) => void }
 
-/** A small, self-contained Three.js planet with a fictional texture and pointer/keyboard rotation. */
-export function InteractivePlanet({ className = "", onSelect }: Props) {
+/** A self-contained Three.js planet; each mapped point can be selected to fly into its map. */
+export function InteractivePlanet({ className = "", locations, onSelect }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
@@ -51,21 +52,22 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
       new THREE.MeshBasicMaterial({ color: 0x9cecff, transparent: true, opacity: .10, side: THREE.BackSide }),
     );
     planet.add(atmosphere);
-    // A glowing destination marker lives on the invented eastern continent.
     const worldTexture = (sphere.material as THREE.MeshStandardMaterial).map;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const marker = new THREE.Mesh(
-      new THREE.SphereGeometry(.075, 20, 16),
-      new THREE.MeshBasicMaterial({ color: 0xffd44f }),
-    );
-    marker.position.set(1, .10, 0).normalize().multiplyScalar(2.035);
-    planet.add(marker);
-    const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(.15, 20, 16),
-      new THREE.MeshBasicMaterial({ color: 0xffdc78, transparent: true, opacity: .28 }),
-    );
-    halo.position.copy(marker.position);
-    planet.add(halo);
+    // A separate clickable golden point maps each available journey to its place on a continent.
+    const markers = new THREE.Group();
+    const halos: THREE.Mesh[] = [];
+    const markerMeshes: THREE.Mesh[] = [];
+    for (const location of locations) {
+      const point = new THREE.Vector3(...location.globePoint).normalize().multiplyScalar(2.035);
+      const marker = new THREE.Mesh(new THREE.SphereGeometry(.075, 20, 16), new THREE.MeshBasicMaterial({ color: 0xffd44f }));
+      marker.position.copy(point); marker.userData.destinationId = location.id;
+      markers.add(marker); markerMeshes.push(marker);
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(.15, 20, 16), new THREE.MeshBasicMaterial({ color: 0xffdc78, transparent: true, opacity: .28 }));
+      halo.position.copy(point); halo.userData.destinationId = location.id;
+      markers.add(halo); halos.push(halo);
+    }
+    planet.add(markers);
 
     scene.add(new THREE.AmbientLight(0xaddfff, 1.25));
     const sun = new THREE.DirectionalLight(0xfff2d2, 3.2);
@@ -100,7 +102,8 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
         const bounds = renderer.domElement.getBoundingClientRect();
         pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
         raycaster.setFromCamera(pointer, camera);
-        if (raycaster.intersectObject(marker, false).length) onSelectRef.current();
+        const selectedPoint = raycaster.intersectObjects(markers.children, false).find((hit) => typeof hit.object.userData.destinationId === "string");
+        if (selectedPoint) onSelectRef.current(selectedPoint.object.userData.destinationId as string);
       }
       dragging = false;
     };
@@ -126,7 +129,7 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
       }
       if (!reducedMotion) {
         planet.position.y = Math.sin(time * .0007) * .045;
-        halo.scale.setScalar(1 + .08 * Math.sin(time * .004));
+        halos.forEach((halo, index) => halo.scale.setScalar(1 + .08 * Math.sin(time * .004 + index)));
       }
       renderer.render(scene, camera);
     };
@@ -139,8 +142,8 @@ export function InteractivePlanet({ className = "", onSelect }: Props) {
       element.removeEventListener("pointerup", up); element.removeEventListener("pointercancel", up); element.removeEventListener("keydown", keydown);
       sphere.geometry.dispose(); worldTexture?.dispose(); (sphere.material as THREE.Material).dispose();
       atmosphere.geometry.dispose(); (atmosphere.material as THREE.Material).dispose();
-      marker.geometry.dispose(); (marker.material as THREE.Material).dispose();
-      halo.geometry.dispose(); (halo.material as THREE.Material).dispose();
+      markerMeshes.forEach((marker) => { marker.geometry.dispose(); (marker.material as THREE.Material).dispose(); });
+      halos.forEach((halo) => { halo.geometry.dispose(); (halo.material as THREE.Material).dispose(); });
       renderer.dispose(); renderer.domElement.remove();
     };
   }, []);

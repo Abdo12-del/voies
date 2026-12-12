@@ -9,16 +9,23 @@ interface Props {
   exiting?: boolean;
 }
 
-/** The fictional world is introduced as an illustrated planet before entering its first neighborhood. */
+/** Explore the fictional planet, then fly from its active marker into the illustrated neighborhood map. */
 export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [zooming, setZooming] = useState(false);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
   const selectedDestination = WORLD_DESTINATIONS.find((item) => item.id === selectedDestinationId) ?? DEFAULT_DESTINATION;
+
   useEffect(() => {
     if (!zooming) return;
     const timer = window.setTimeout(onStart, 720);
     return () => window.clearTimeout(timer);
   }, [zooming, onStart]);
+
+  const chooseDestination = (id: string) => {
+    if (zooming || exiting) return;
+    setSelectedDestinationId(id);
+    setZooming(true);
+  };
 
   return (
     <main
@@ -30,37 +37,40 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
       <div className="planet-stars" aria-hidden="true" />
       <div className="planet-orbit planet-orbit-one" aria-hidden="true" />
       <div className="planet-orbit planet-orbit-two" aria-hidden="true" />
-      <div className="planet-scene" aria-hidden="true">
-        <Suspense fallback={<div className="storybook-planet interactive-planet"><div className="planet-css-fallback" aria-hidden="true"><span /><i /><b /></div></div>}>
-          <InteractivePlanet className="storybook-planet" onSelect={() => setSelectedDestinationId(DEFAULT_DESTINATION.id)} />
-        </Suspense>
-        <div className="neighborhood-tag"><span className="neighborhood-tag-pin">⌂</span><span><small>{selectedDestination.continent} · {selectedDestination.city}</small><strong>{selectedDestination.neighborhood}</strong></span></div>
-      </div>
-      <div className="journey-welcome-copy">
+
+      <header className="journey-welcome-copy">
         <p className="journey-welcome-kicker">✦ عالمٌ نصنعه معًا</p>
-        <h1 id="journey-welcome-title">رحلتي مع<br /><span>المتحدث الصغير</span></h1>
-        <p className="journey-welcome-description">كوكبنا مليء بالحكايات... اختر حيّك وانطلق في مغامرة التعلّم!</p>
-        <div className="destination-picker" role="group" aria-label="اختر دورة أو ورشة وموقعها">
-          {WORLD_DESTINATIONS.filter((destination) => destination.available).map((destination) => (
-            <button
-              className={`destination-choice${selectedDestinationId === destination.id ? " is-selected" : ""}`}
-              key={destination.id}
-              type="button"
-              aria-pressed={selectedDestinationId === destination.id}
-              onClick={() => setSelectedDestinationId(destination.id)}
-              disabled={zooming || exiting}
-            >
-              <span className="destination-choice-icon" aria-hidden="true">✦</span>
-              <span className="destination-choice-copy"><strong>{destination.courseTitle}</strong><small>{destination.continent} ← {destination.city} ← {destination.neighborhood}</small></span>
-              <span className="destination-choice-check" aria-hidden="true">✓</span>
-            </button>
-          ))}
+        <h1 id="journey-welcome-title">رحلتي مع <span>المتحدث الصغير</span></h1>
+        <p className="journey-welcome-description">اختر نقطة على الكوكب لتطِر إلى خريطتها، ثم اكتشف أحياءها ومحطّاتها.</p>
+      </header>
+
+      <div className="planet-scene" aria-label="العالم التعليمي">
+        <Suspense fallback={<div className="storybook-planet interactive-planet"><div className="planet-css-fallback" aria-hidden="true"><span /><i /><b /></div></div>}>
+          <InteractivePlanet
+            className="storybook-planet"
+            locations={WORLD_DESTINATIONS.filter((destination) => destination.available)}
+            onSelect={(id) => chooseDestination(id)}
+          />
+        </Suspense>
+        <div className="neighborhood-tag" aria-live="polite">
+          <span className="neighborhood-tag-pin">⌂</span>
+          <span>
+            <small>{selectedDestination.continent} · {selectedDestination.city}</small>
+            <strong>{selectedDestination.neighborhood}</strong>
+          </span>
         </div>
-        <button className="journey-welcome-start" type="button" onClick={() => setZooming(true)} disabled={zooming || exiting}>
-          {zooming ? `نقترب من ${selectedDestination.neighborhood}…` : `اكتشف ${selectedDestination.neighborhood}`} <span aria-hidden="true">←</span>
-        </button>
       </div>
-      <p className="journey-welcome-hint">حيّ الحكايات · محطّات تنتظرك ✦</p>
+
+      <footer className="journey-world-controls" dir="rtl">
+        <div className="journey-world-location">
+          <span className="journey-world-location-kicker">وجهتك المحددة</span>
+          <strong>{selectedDestination.continent} <i>←</i> {selectedDestination.city} <i>←</i> {selectedDestination.neighborhood}</strong>
+        </div>
+        <button className="journey-welcome-start" type="button" onClick={() => chooseDestination(selectedDestination.id)} disabled={zooming || exiting}>
+          {zooming ? `نقترب من ${selectedDestination.neighborhood}…` : `افتح خريطة ${selectedDestination.neighborhood}`} <span aria-hidden="true">←</span>
+        </button>
+        <p className="journey-welcome-hint">اسحب لتدوير الكوكب · اضغط العلامة الذهبية للانتقال إلى الخريطة</p>
+      </footer>
     </main>
   );
 }

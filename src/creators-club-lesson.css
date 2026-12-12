@@ -22,10 +22,24 @@
   width: max(100%, 179.166667vh);
   aspect-ratio: 43 / 24;
   transform: translate(-50%, -50%);
-  background: center / 100% 100% no-repeat;
   direction: ltr;
   pointer-events: none;
 }
+
+.club-shot-bg {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+  animation: club-scene-fade .72s ease-out both;
+}
+
+.club-shot.is-traveling .club-figure {
+  animation: club-travel-step .42s ease-in-out infinite alternate;
+}
+.club-shot.is-traveling .club-figure:nth-of-type(2n) { animation-delay: -.21s; }
+
+@keyframes club-scene-fade { from { opacity: .2; } to { opacity: 1; } }
+@keyframes club-travel-step { from { translate: 0 0; } to { translate: 0 -4px; } }
 
 .club-figure {
   position: absolute;

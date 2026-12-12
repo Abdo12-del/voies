@@ -27,6 +27,8 @@ const PRELOAD_ASSETS = [
   "club-stage-girls-seated",
   "club-seats-listening",
   "club-seats-applause",
+  "travel-exit",
+  "travel-path",
 ];
 
 // كل ملف في cast لوحة شفافة مستقلة على Canvas موحّد وخط قدم واحد.
@@ -343,15 +345,28 @@ function ClubGuide({ kind }: { kind: "integration" | "finale-plan" }) {
 }
 
 function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
-  const background = BACKGROUND[scene.setting];
+  const isTravelScene = scene.id === "to-club";
+  const [travelFrame, setTravelFrame] = useState(0);
+  useEffect(() => {
+    if (!isTravelScene) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTravelFrame(2);
+      return;
+    }
+    const pathTimer = window.setTimeout(() => setTravelFrame(1), 900);
+    const arrivalTimer = window.setTimeout(() => setTravelFrame(2), 1900);
+    return () => { window.clearTimeout(pathTimer); window.clearTimeout(arrivalTimer); };
+  }, [isTravelScene, scene.id]);
+  const travelBackground = ["travel-exit", "travel-path", "club-exterior"][travelFrame];
+  const background = isTravelScene ? travelBackground : BACKGROUND[scene.setting];
   const figures = sceneFigures(scene);
   return (
     <>
       <div
-        className={`club-shot is-${scene.setting}`}
-        style={{ backgroundImage: `url(/lesson-six/${background}.webp)` }}
+        className={`club-shot is-${scene.setting}${isTravelScene ? " is-traveling" : ""}`}
         aria-hidden="true"
       >
+        <div key={`${isTravelScene ? "travel" : scene.id}-${travelFrame}`} className="club-shot-bg" style={{ backgroundImage: `url(/lesson-six/${background}.webp)` }} />
         {figures.map((item, index) => (
           <img
             key={`${item.name}-${index}`}

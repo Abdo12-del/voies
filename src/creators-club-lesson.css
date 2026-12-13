@@ -46,6 +46,13 @@
   pointer-events: none;
 }
 
+/* AI pose variants had wider transparent-layer bounds than the base tableau;
+   normalize their visible group to the same on-screen footprint. */
+.club-library-seating.is-normalized {
+  left: 30.6%;
+  transform: translateX(-50%) scale(.85, .98);
+}
+
 .club-shot.is-traveling .club-figure {
   animation: club-travel-step .42s ease-in-out infinite alternate;
 }

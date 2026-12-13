@@ -366,6 +366,12 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
     "sami-idea": "library-girls-sami-idea",
   };
   const librarySeating = librarySeatingByScene[scene.id] ?? "library-girls-seated-layer";
+  const normalizeLibraryPose = [
+    "library-girls-whisper-layer",
+    "library-girls-planning-layer",
+    "library-girls-explain-sami",
+    "library-girls-sami-idea",
+  ].includes(librarySeating);
   const backgroundUrl = scene.setting === "library-whisper" || scene.setting === "library-sami"
     ? "/lesson-three/library-background.webp"
     : `/lesson-six/${background}.webp`;
@@ -374,7 +380,7 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
       <div className={`club-shot is-${scene.setting}`} aria-hidden="true">
         <div key={scene.id} className="club-shot-bg" style={{ backgroundImage: `url(${backgroundUrl})` }} />
         {(scene.setting === "library-whisper" || scene.setting === "library-sami") && (
-          <img className="club-library-seating" src={`/lesson-six/${librarySeating}.webp`} alt="" draggable={false} />
+          <img className={`club-library-seating${normalizeLibraryPose ? " is-normalized" : ""}`} src={`/lesson-six/${librarySeating}.webp`} alt="" draggable={false} />
         )}
         {figures.map((item, index) => (
           <img

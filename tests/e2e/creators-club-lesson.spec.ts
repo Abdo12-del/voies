@@ -60,12 +60,12 @@ test("library constraints lead Sami to suggest the creators club", async ({
 
   const next = page.getByRole("button", { name: "التالي", exact: true });
   const card = page.locator(".club-card");
-  const shot = page.locator(".club-shot");
+  const shot = page.locator(".club-shot-bg");
 
   await expect(card).toContainText("إلقاءً واضحًا");
   await expect(card).toContainText("تنغيمًا معبّرًا");
   await expect(card).toContainText("لغة جسد صادقة");
-  await expect(shot).toHaveCSS("background-image", /library-quiet-whisper\.webp/);
+  await expect(shot).toHaveCSS("background-image", /library-station-background\.webp/);
 
   await next.click();
   await expect(
@@ -85,7 +85,7 @@ test("library constraints lead Sami to suggest the creators club", async ({
     page.getByRole("heading", { name: "كنت أبحث عنكنّ!" }),
   ).toBeVisible();
   await expect(card).toContainText("ماذا تفعلن هنا؟");
-  await expect(shot).toHaveCSS("background-image", /library-sami-arrives\.webp/);
+  await expect(shot).toHaveCSS("background-image", /library-station-background\.webp/);
 
   await next.click();
   await expect(card).toContainText("المسرح مغلق");
@@ -101,7 +101,7 @@ test("library constraints lead Sami to suggest the creators club", async ({
   await expect(
     page.getByRole("heading", { name: "إلى نادي المبدعين" }),
   ).toBeVisible();
-  await expect(shot).toHaveCSS("background-image", /club-exterior\.webp/);
+  await expect(shot).toHaveCSS("background-image", /map-route-arrive\.webp/);
 
   await next.click();
   await expect(card).toContainText("يلتقي فيه الأطفال");
@@ -126,14 +126,14 @@ test("integrates projection, intonation and body language then completes the fin
     const title = (await page.locator(".club-card h1").innerText()).trim();
     visited.push(title);
 
-    const figureSources = await page
-      .locator(".club-figure")
+    const sceneImageSources = await page
+      .locator(".club-shot img")
       .evaluateAll((images) =>
         images.map((image) => (image as HTMLImageElement).getAttribute("src")),
       );
-    expect(figureSources.length).toBeGreaterThan(0);
+    expect(sceneImageSources.length).toBeGreaterThan(0);
     expect(
-      figureSources.every((src) => src?.startsWith("/lesson-six/cast/")),
+      sceneImageSources.every((src) => src?.startsWith("/lesson-six/")),
     ).toBe(true);
     const imagesLoaded = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLImageElement>(".club-stage img")].every(

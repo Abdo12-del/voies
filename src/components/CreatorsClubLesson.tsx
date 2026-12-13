@@ -214,7 +214,7 @@ function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
           : scene.id === "sami-idea"
             ? CAST.sami.inviting
             : CAST.sami.expressive;
-      return [figure(pose, 64, 16, 64)];
+      return [figure(pose, 56, 16, 64)];
     }
     case "club-exterior":
       return WALKING_GROUP;

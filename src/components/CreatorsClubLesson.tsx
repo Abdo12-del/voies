@@ -19,25 +19,6 @@ interface Props {
   onComplete: () => void;
 }
 
-const PRELOAD_ASSETS = [
-  "library-quiet-whisper",
-  "library-sami-arrives",
-  "club-interior-wide",
-  "club-stage-girls-seated",
-  "club-seats-listening",
-  "club-seats-applause",
-  "map-route-library",
-  "map-route-street",
-  "map-route-arrive",
-  "library-girls-seated-layer",
-  "library-girls-theatre-closed",
-  "library-girls-quiet",
-  "library-girls-whisper-layer",
-  "library-girls-planning-layer",
-  "library-girls-explain-sami",
-  "library-girls-sami-idea",
-];
-
 // كل ملف في cast لوحة شفافة مستقلة على Canvas موحّد وخط قدم واحد.
 // لذلك لا نغيّر ارتفاع مريم أو ليلى أو سامي من مشهد إلى آخر؛ ما نغيّره
 // هو الوضعية والموضع فقط. الخلفية لا تحتوي أي شخص مرسوم.
@@ -118,7 +99,6 @@ const CAST = {
   },
 } as const;
 
-const CAST_PRELOADS = [...new Set(Object.values(CAST).flatMap((poses) => Object.values(poses)))];
 
 type Figure = {
   name: string;
@@ -506,18 +486,40 @@ export function CreatorsClubLesson({
     heading.current?.focus({ preventScroll: true });
   }, [index]);
 
+  // Only warm the next scene while idle. Eagerly preloading every pose and
+  // character used to pull several megabytes before the learner viewed them.
   useEffect(() => {
-    for (const name of PRELOAD_ASSETS) {
-      const image = new Image();
-      image.src = `/lesson-six/${name}.webp`;
-    }
-    const libraryRoom = new Image();
-    libraryRoom.src = "/lesson-three/library-background.webp";
-    for (const name of CAST_PRELOADS) {
-      const image = new Image();
-      image.src = castSrc(name);
-    }
-  }, []);
+    const nextScene = CREATORS_CLUB_STORY[index + 1];
+    if (!nextScene) return;
+    const timer = window.setTimeout(() => {
+      const urls = new Set<string>();
+      const sceneBackground = BACKGROUND[nextScene.setting];
+      urls.add(
+        nextScene.setting === "library-whisper" || nextScene.setting === "library-sami"
+          ? "/lesson-three/library-background.webp"
+          : `/lesson-six/${sceneBackground}.webp`,
+      );
+      const libraryPoseByScene: Record<string, string> = {
+        "theatre-closed": "library-girls-theatre-closed",
+        "library-quiet": "library-girls-quiet",
+        "whisper-practice": "library-girls-whisper-layer",
+        "need-place": "library-girls-planning-layer",
+        "sami-arrives": "library-girls-explain-sami",
+        "we-explain": "library-girls-explain-sami",
+        "sami-idea": "library-girls-sami-idea",
+      };
+      if (nextScene.setting === "library-whisper" || nextScene.setting === "library-sami") {
+        urls.add(`/lesson-six/${libraryPoseByScene[nextScene.id] ?? "library-girls-seated-layer"}.webp`);
+      }
+      sceneFigures(nextScene).forEach((figure) => urls.add(castSrc(figure.name)));
+      urls.forEach((src) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.src = src;
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [index]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {

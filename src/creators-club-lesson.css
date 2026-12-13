@@ -37,10 +37,10 @@
    the foreground table-and-seated-girls layer. */
 .club-library-seating {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 83%;
-  height: 83%;
+  left: 34%;
+  bottom: 8%;
+  width: 61%;
+  height: 61%;
   transform: translateX(-50%);
   object-fit: contain;
   pointer-events: none;

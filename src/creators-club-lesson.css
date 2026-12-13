@@ -60,20 +60,6 @@
 
 @keyframes club-travel-step { from { translate: 0 0; } to { translate: 0 -4px; } }
 
-.club-journey { position:fixed; z-index:120; inset:0; overflow:hidden; background:#e5d7bc; }
-.club-journey-frame { position:absolute; inset:0; overflow:hidden; }
-.club-journey-frame.is-current { animation:club-journey-in .8s ease-out both; }
-.club-journey-frame.is-outgoing { animation:club-journey-out .8s ease-out both; }
-.club-journey-art { position:absolute; inset:0; background:center / cover no-repeat; }
-.club-journey-cast { position:absolute; left:50%; top:50%; width:max(100%,179.166667vh); aspect-ratio:43 / 24; transform:translate(-50%,-50%); direction:ltr; }
-.club-journey-cast img { position:absolute; left:var(--figure-x); bottom:var(--figure-bottom); height:var(--figure-height); width:auto; max-width:none; object-fit:contain; object-position:center bottom; transform:translateX(-50%); filter:drop-shadow(0 7px 6px #3d352a42); }
-.club-journey-frame.is-traveling.is-current .club-journey-cast img { animation:club-travel-step .42s ease-in-out infinite alternate; }
-.club-journey-frame.is-traveling.is-current .club-journey-cast img:nth-child(even) { animation-delay:-.21s; }
-.club-journey-status { position:absolute; z-index:3; bottom:max(20px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; padding:10px 18px; border-radius:18px; background:#fffaf1f2; color:#4b3d36; text-align:center; line-height:1.5; font-weight:700; box-shadow:0 4px 18px #503a3a30; }
-.club-journey-skip { position:absolute; z-index:3; top:max(18px,env(safe-area-inset-top)); left:max(18px,env(safe-area-inset-left)); min-height:44px; padding:9px 15px; border:1px solid #ead7bf; border-radius:14px; background:#fffaf1f2; color:#533c3b; font-weight:700; box-shadow:0 4px 16px #352c2e28; }
-@keyframes club-journey-in { from{opacity:0} to{opacity:1} }
-@keyframes club-journey-out { from{opacity:1} to{opacity:0} }
-
 .club-figure {
   position: absolute;
   left: var(--figure-x);

@@ -118,15 +118,6 @@ const figure = (
   extra: Partial<Pick<Figure, "flip" | "clipBottom" | "performer">> = {},
 ): Figure => ({ name, x, bottom, height, ...extra });
 
-// الجالسات حول طاولة المكتبة: تُقصّ أطراف الصورة السفلية فقط حتى
-// تبدو الأجسام خلف الطاولة، لا موضوعة فوقها.
-const LIBRARY_GIRLS: readonly Figure[] = [
-  figure(CAST.maryam.seated, 16, 20, 76, { clipBottom: 30 }),
-  figure(CAST.sara.seated, 31, 18, 76, { clipBottom: 30, flip: true }),
-  figure(CAST.laila.seated, 47, 20, 76, { clipBottom: 30 }),
-  figure(CAST.friend.seated, 62, 22, 76, { clipBottom: 30, flip: true }),
-];
-
 const WALKING_GROUP: readonly Figure[] = [
   figure(CAST.maryam.walking, 13, 20, 54),
   figure(CAST.sara.walking, 24, 18, 54),
@@ -385,67 +376,6 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
   );
 }
 
-const CLUB_JOURNEY_BACKGROUNDS = ["library-quiet-whisper", "map-route-library", "map-route-street", "map-route-arrive"] as const;
-const CLUB_JOURNEY_CAPTIONS = [
-  "نستعد لمغادرة المكتبة معًا.",
-  "خرجنا من المكتبة إلى الحديقة.",
-  "نسير في الممر نحو نادي المبدعين.",
-  "وصلنا إلى نادي المبدعين!",
-];
-
-function ClubJourney({ onFinish, onSkip }: { onFinish: () => void; onSkip: () => void }) {
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [phase, setPhase] = useState(0);
-  const skip = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    skip.current?.focus({ preventScroll: true });
-    let active = true;
-    const timeout = window.setTimeout(() => { if (active) setStatus("error"); }, 12000);
-    const paths = [
-      ...CLUB_JOURNEY_BACKGROUNDS.map((name) => `/lesson-six/${name}.webp`),
-      ...[...new Set([...LIBRARY_GIRLS, ...WALKING_GROUP].map((person) => castSrc(person.name)))],
-    ];
-    const load = (src: string) => new Promise<void>((resolve, reject) => {
-      const image = new Image();
-      image.onload = () => { void (image.decode?.().catch(() => {}) ?? Promise.resolve()).then(resolve); };
-      image.onerror = () => reject(new Error("Club journey frame failed to load"));
-      image.src = src;
-    });
-    void Promise.all(paths.map(load)).then(() => {
-      if (active) { clearTimeout(timeout); setStatus("ready"); }
-    }).catch(() => {
-      if (active) { clearTimeout(timeout); setStatus("error"); }
-    });
-    return () => { active = false; clearTimeout(timeout); };
-  }, []);
-
-  useEffect(() => {
-    if (status !== "ready") return;
-    const timings = [1500, 3100, 4700];
-    const timers = timings.map((time, index) => window.setTimeout(() => setPhase(index + 1), time));
-    timers.push(window.setTimeout(onFinish, 6300));
-    return () => timers.forEach(window.clearTimeout);
-  }, [status, onFinish]);
-
-  const renderFrame = (frame: number, outgoing = false) => {
-    const figures = frame === 0 ? LIBRARY_GIRLS : WALKING_GROUP;
-    return <div key={frame} className={`club-journey-frame${outgoing ? " is-outgoing" : " is-current"}${frame > 0 ? " is-traveling" : ""}`} aria-hidden="true">
-      <div className="club-journey-art" style={{ backgroundImage: `url(/lesson-six/${CLUB_JOURNEY_BACKGROUNDS[frame]}.webp)` }} />
-      <div className="club-journey-cast">
-        {figures.map((person, index) => <img key={`${person.name}-${index}`} src={castSrc(person.name)} alt="" draggable={false} style={{ "--figure-x": `${person.x}%`, "--figure-bottom": `${person.bottom}%`, "--figure-height": `${person.height}%` } as CSSProperties} />)}
-      </div>
-    </div>;
-  };
-
-  return <main className="club-journey" dir="rtl" aria-label="الطريق من المكتبة إلى نادي المبدعين">
-    <h1 className="sr-only">الطريق من المكتبة إلى نادي المبدعين</h1>
-    {status === "ready" && [phase - 1, phase].filter((frame) => frame >= 0).map((frame) => renderFrame(frame, frame < phase))}
-    <p className="club-journey-status" role="status">{status === "loading" ? "نجهّز الطريق إلى نادي المبدعين..." : status === "error" ? "تعذّر تحميل الانتقال؛ يمكنك الدخول إلى النادي مباشرةً." : CLUB_JOURNEY_CAPTIONS[phase]}</p>
-    <button ref={skip} className="club-journey-skip" type="button" onClick={onSkip}>تخطّي الانتقال <span aria-hidden="true">←</span></button>
-  </main>;
-}
-
 export function CreatorsClubLesson({
   mode,
   onBack,
@@ -453,23 +383,13 @@ export function CreatorsClubLesson({
   onComplete,
 }: Props) {
   const [index, setIndex] = useState(0);
-  const [journey, setJourney] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const card = useRef<HTMLElement>(null);
   const gesture = useRef<{ x: number; y: number } | null>(null);
   const scene = CREATORS_CLUB_STORY[index];
-  const finishJourney = useCallback(() => {
-    setJourney(false);
-    setIndex(CREATORS_CLUB_STORY.findIndex((item) => item.id === "to-club"));
-  }, []);
 
   const goTo = useCallback(
     (next: number) => {
-      if (journey) return;
-      if (index === 7 && next === 8 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        setJourney(true);
-        return;
-      }
       setIndex((current) => {
         const clamped = Math.max(
           0,
@@ -478,7 +398,7 @@ export function CreatorsClubLesson({
         return clamped === current ? current : clamped;
       });
     },
-    [index, journey],
+    [],
   );
 
   useEffect(() => {
@@ -547,8 +467,6 @@ export function CreatorsClubLesson({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [index, goTo]);
-
-  if (journey) return <ClubJourney onFinish={finishJourney} onSkip={finishJourney} />;
 
   const placeLabel =
     scene.setting === "library-whisper" || scene.setting === "library-sami"

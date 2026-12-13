@@ -32,25 +32,18 @@
   background: center / 100% 100% no-repeat;
 }
 
-/* Like the library-station staging: keep the room backdrop independent from
-   the foreground table-and-seated-girls layer. */
+/* Keep every library pose on one shared anchor, size and baseline. The pose
+   art remains a separate transparent layer over the reusable room backdrop. */
 .club-library-seating {
   position: absolute;
-  left: 34%;
+  left: 30.6%;
   bottom: 8%;
   width: 61%;
   height: 61%;
-  transform: translateX(-50%);
-  object-fit: contain;
-  pointer-events: none;
-}
-
-/* Keep the alternate AI poses on the same baseline and nearly the same scale;
-   use a uniform transform so character proportions never get squeezed. */
-.club-library-seating.is-normalized {
-  left: 30.6%;
   transform: translateX(-50%) scale(.98);
   transform-origin: center bottom;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .club-shot.is-traveling .club-figure {

@@ -30,7 +30,6 @@
   position: absolute;
   inset: 0;
   background: center / 100% 100% no-repeat;
-  animation: club-scene-fade .72s ease-out both;
 }
 
 /* Like the library-station staging: keep the room backdrop independent from
@@ -58,7 +57,6 @@
 }
 .club-shot.is-traveling .club-figure:nth-of-type(2n) { animation-delay: -.21s; }
 
-@keyframes club-scene-fade { from { opacity: .2; } to { opacity: 1; } }
 @keyframes club-travel-step { from { translate: 0 0; } to { translate: 0 -4px; } }
 
 .club-journey { position:fixed; z-index:120; inset:0; overflow:hidden; background:#e5d7bc; }
@@ -313,10 +311,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .club-shot {
-    animation: club-scene-in 0.38s ease-out both;
+    animation: club-scene-in 0.28s ease-out both;
   }
   @keyframes club-scene-in {
-    from { opacity: 0; }
+    from { opacity: .72; }
     to { opacity: 1; }
   }
 }

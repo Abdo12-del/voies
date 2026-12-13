@@ -45,11 +45,11 @@
   pointer-events: none;
 }
 
-/* AI pose variants had wider transparent-layer bounds than the base tableau;
-   normalize their visible group to the same on-screen footprint. */
+/* Keep the alternate AI poses on the same baseline and nearly the same scale;
+   use a uniform transform so character proportions never get squeezed. */
 .club-library-seating.is-normalized {
   left: 30.6%;
-  transform: translateX(-50%) scale(.9);
+  transform: translateX(-50%) scale(.98);
   transform-origin: center bottom;
 }
 

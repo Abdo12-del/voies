@@ -29,10 +29,13 @@ const PRELOAD_ASSETS = [
   "map-route-library",
   "map-route-street",
   "map-route-arrive",
-  "library-room-no-table",
   "library-girls-seated-layer",
+  "library-girls-theatre-closed",
+  "library-girls-quiet",
   "library-girls-whisper-layer",
   "library-girls-planning-layer",
+  "library-girls-explain-sami",
+  "library-girls-sami-idea",
 ];
 
 // كل ملف في cast لوحة شفافة مستقلة على Canvas موحّد وخط قدم واحد.
@@ -110,6 +113,8 @@ const CAST = {
     monotone: "sami-monotone",
     expressive: "sami-introducing",
     walking: "sami-walking",
+    listening: "sami-listening",
+    inviting: "sami-inviting",
   },
 } as const;
 
@@ -230,8 +235,16 @@ function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
   switch (scene.setting) {
     case "library-whisper":
       return [];
-    case "library-sami":
-      return [figure(scene.id === "sami-arrives" ? CAST.sami.walking : CAST.sami.expressive, 55, 17, 64)];
+    case "library-sami": {
+      const pose = scene.id === "sami-arrives"
+        ? CAST.sami.walking
+        : scene.id === "we-explain"
+          ? CAST.sami.listening
+          : scene.id === "sami-idea"
+            ? CAST.sami.inviting
+            : CAST.sami.expressive;
+      return [figure(pose, 64, 16, 64)];
+    }
     case "club-exterior":
       return WALKING_GROUP;
     case "club-interior":
@@ -289,8 +302,8 @@ function castSrc(name: string) {
 }
 
 const BACKGROUND: Record<ClubSetting, string> = {
-  "library-whisper": "library-room-no-table",
-  "library-sami": "library-room-no-table",
+    "library-whisper": "library-background",
+    "library-sami": "library-background",
   "club-exterior": "map-route-arrive",
   "club-interior": "club-interior-wide",
   "sami-stage": "club-stage-girls-seated",
@@ -341,15 +354,25 @@ function ClubGuide({ kind }: { kind: "integration" | "finale-plan" }) {
 function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
   const background = BACKGROUND[scene.setting];
   const figures = sceneFigures(scene);
-  const librarySeating = scene.id === "whisper-practice"
-    ? "library-girls-whisper-layer"
-    : scene.id === "need-place"
-      ? "library-girls-planning-layer"
-      : "library-girls-seated-layer";
+  // Each library beat gets its own seated-group pose while reusing the exact
+  // library-station room plate and the same joined table/chair foreground method.
+  const librarySeatingByScene: Record<string, string> = {
+    "theatre-closed": "library-girls-theatre-closed",
+    "library-quiet": "library-girls-quiet",
+    "whisper-practice": "library-girls-whisper-layer",
+    "need-place": "library-girls-planning-layer",
+    "sami-arrives": "library-girls-explain-sami",
+    "we-explain": "library-girls-explain-sami",
+    "sami-idea": "library-girls-sami-idea",
+  };
+  const librarySeating = librarySeatingByScene[scene.id] ?? "library-girls-seated-layer";
+  const backgroundUrl = scene.setting === "library-whisper" || scene.setting === "library-sami"
+    ? "/lesson-three/library-background.webp"
+    : `/lesson-six/${background}.webp`;
   return (
     <>
       <div className={`club-shot is-${scene.setting}`} aria-hidden="true">
-        <div key={scene.id} className="club-shot-bg" style={{ backgroundImage: `url(/lesson-six/${background}.webp)` }} />
+        <div key={scene.id} className="club-shot-bg" style={{ backgroundImage: `url(${backgroundUrl})` }} />
         {(scene.setting === "library-whisper" || scene.setting === "library-sami") && (
           <img className="club-library-seating" src={`/lesson-six/${librarySeating}.webp`} alt="" draggable={false} />
         )}
@@ -482,6 +505,8 @@ export function CreatorsClubLesson({
       const image = new Image();
       image.src = `/lesson-six/${name}.webp`;
     }
+    const libraryRoom = new Image();
+    libraryRoom.src = "/lesson-three/library-background.webp";
     for (const name of CAST_PRELOADS) {
       const image = new Image();
       image.src = castSrc(name);

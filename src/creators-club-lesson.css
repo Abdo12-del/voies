@@ -49,7 +49,8 @@
    normalize their visible group to the same on-screen footprint. */
 .club-library-seating.is-normalized {
   left: 30.6%;
-  transform: translateX(-50%) scale(.85, .98);
+  transform: translateX(-50%) scale(.9);
+  transform-origin: center bottom;
 }
 
 .club-shot.is-traveling .club-figure {

@@ -353,7 +353,7 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
     "library-girls-sami-idea",
   ].includes(librarySeating);
   const backgroundUrl = scene.setting === "library-whisper" || scene.setting === "library-sami"
-    ? "/lesson-three/library-background.webp"
+    ? "/lesson-six/library-station-background.webp"
     : `/lesson-six/${background}.webp`;
   return (
     <>
@@ -496,7 +496,7 @@ export function CreatorsClubLesson({
       const sceneBackground = BACKGROUND[nextScene.setting];
       urls.add(
         nextScene.setting === "library-whisper" || nextScene.setting === "library-sami"
-          ? "/lesson-three/library-background.webp"
+          ? "/lesson-six/library-station-background.webp"
           : `/lesson-six/${sceneBackground}.webp`,
       );
       const libraryPoseByScene: Record<string, string> = {

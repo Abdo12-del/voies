@@ -358,7 +358,7 @@ function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
   return (
     <>
       <div className={`club-shot is-${scene.setting}`} aria-hidden="true">
-        <div key={scene.id} className="club-shot-bg" style={{ backgroundImage: `url(${backgroundUrl})` }} />
+        <div className="club-shot-bg" style={{ backgroundImage: `url(${backgroundUrl})` }} />
         {(scene.setting === "library-whisper" || scene.setting === "library-sami") && (
           <img className={`club-library-seating${normalizeLibraryPose ? " is-normalized" : ""}`} src={`/lesson-six/${librarySeating}.webp`} alt="" draggable={false} />
         )}
@@ -603,7 +603,7 @@ export function CreatorsClubLesson({
           gesture.current = null;
         }}
       >
-        <SceneVisual key={scene.id} scene={scene} />
+        <SceneVisual scene={scene} />
 
         <article
           ref={card}

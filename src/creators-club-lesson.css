@@ -309,16 +309,6 @@
   line-height: 1.45;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .club-shot {
-    animation: club-scene-in 0.28s ease-out both;
-  }
-  @keyframes club-scene-in {
-    from { opacity: .72; }
-    to { opacity: 1; }
-  }
-}
-
 @media (min-width: 1001px) and (min-height: 650px) {
   .club-shot.is-library-whisper,
   .club-shot.is-library-sami,

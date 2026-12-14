@@ -41,6 +41,23 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
   });
 }
 
+test('map reset button reopens the journey from station one after confirmation', async ({ page }) => {
+  await seedClassroom(page, 7);
+  await page.goto('/#/map');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '7');
+  await page.getByRole('button', { name: 'إعادة فتح المحطات من البداية' }).click();
+  const dialog = page.getByRole('dialog', { name: 'نفتح المحطات من جديد؟' });
+  await expect(dialog).toContainText('تعود الرحلة إلى المحطة الأولى');
+  await dialog.getByRole('button', { name: 'إلغاء' }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '7');
+  await page.getByRole('button', { name: 'إعادة فتح المحطات من البداية' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'نعم، ابدأ من جديد' }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('[data-station="1"]')).toHaveClass(/is-current/);
+  await expect(page.locator('[data-station="2"]')).toHaveClass(/is-locked/);
+  await expect(page.getByRole('button', { name: 'إعادة فتح المحطات من البداية' })).toBeDisabled();
+});
+
 test('completed lessons can be reviewed and level navigation keeps progress', async ({ page }) => {
   await seedClassroom(page, 20);
   await page.goto('/#/map');

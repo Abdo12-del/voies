@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { DEFAULT_DESTINATION, WORLD_DESTINATIONS } from "../data/world";
+import { Modal } from "./Modal";
 import "./JourneyWelcome.css";
+import "./ClassroomCharter.css";
 
 const InteractivePlanet = lazy(() => import("./InteractivePlanet").then((module) => ({ default: module.InteractivePlanet })));
 const FLIGHT_FRAMES = [null, "/world/flight-continent.webp", "/world/flight-valley.webp", "/world/flight-outskirts.webp", "/world/flight-approach.webp", "/world/flight-city.webp", "/city/city-map.webp"] as const;
@@ -18,6 +20,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [zoomLevel, setZoomLevel] = useState(0);
   const [flightOrigin, setFlightOrigin] = useState<[number, number]>([50, 51]);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
+  const [charterOpen, setCharterOpen] = useState(false);
   const selectedDestination = WORLD_DESTINATIONS.find((item) => item.id === selectedDestinationId) ?? DEFAULT_DESTINATION;
   const currentFlightFrame = FLIGHT_FRAMES[flightStage];
   const previousFlightFrame = flightStage > 1 ? FLIGHT_FRAMES[flightStage - 1] : null;
@@ -71,6 +74,17 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
         <p className="journey-welcome-description">اختر نقطة على الكوكب لتطِر إلى خريطتها، ثم اكتشف أحياءها ومحطّاتها.</p>
       </header>
 
+      <button
+        type="button"
+        className="classroom-charter-button"
+        onClick={() => setCharterOpen(true)}
+        disabled={zooming || exiting}
+        aria-haspopup="dialog"
+        aria-label="افتح ميثاق أصدقائنا في الصف"
+      >
+        <span aria-hidden="true">✦</span> ميثاقنا
+      </button>
+
       <div className="planet-scene" aria-label="العالم التعليمي">
         <Suspense fallback={<div className="storybook-planet interactive-planet"><div className="planet-css-fallback" aria-hidden="true"><span /><i /><b /></div></div>}>
           <InteractivePlanet
@@ -104,6 +118,29 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
         </button>
         <p className="journey-welcome-hint">اسحب لتدوير الكوكب · مرّر للتقريب · اضغط العلامة الذهبية لفتح الخريطة</p>
       </footer>
+
+      <Modal
+        open={charterOpen}
+        onClose={() => setCharterOpen(false)}
+        labelledBy="classroom-charter-title"
+        className="classroom-charter-dialog"
+      >
+        <div className="charter-mark" aria-hidden="true">♥</div>
+        <p className="charter-intro">كلماتٌ نتّفق عليها لنشعر بالأمان وننجح معًا</p>
+        <h2 id="classroom-charter-title">ميثاق أصدقائنا</h2>
+        <ul className="classroom-charter-verses">
+          <li>نحنُ أصدقاءُ، نتعلّمُ معًا،</li>
+          <li>نُصغي باحترامٍ، ونمضي سويًّا.</li>
+          <li>لا نسخرُ من أحدٍ، ولا نضحكُ عليه،</li>
+          <li>نشجّعُ بعضَنا؛ فكلُّنا نرتقي.</li>
+        </ul>
+        <p className="classroom-charter-leader">
+          قائدُ المجموعة يرحّب بكلّ فكرة، ويُنصت للجميع، ويجعل لكلّ صديقٍ مكانًا وصوتًا.
+        </p>
+        <button type="button" className="classroom-charter-close" onClick={() => setCharterOpen(false)}>
+          سأكون صديقًا مشجّعًا
+        </button>
+      </Modal>
     </main>
   );
 }

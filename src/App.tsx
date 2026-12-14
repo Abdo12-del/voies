@@ -16,10 +16,12 @@ import { CreatorsClubLesson } from "./components/CreatorsClubLesson";
 import { StationSheet, type SheetTarget } from "./components/StationSheet";
 import { SpeakerWheel } from "./components/SpeakerWheel";
 import { TeacherPanel } from "./components/TeacherPanel";
+import { Modal } from "./components/Modal";
 import type { LevelId } from "./data/sessions";
 import {
   approveNext,
   clearPendingCelebration,
+  resetProgress,
   clearPendingUnlock,
   statusOf,
   useProgress,
@@ -47,7 +49,8 @@ export default function App() {
   const [route, setRoute] = useState<Route>(parseHash);
   const [sheet, setSheet] = useState<SheetTarget>(null);
   const [teacherOpen, setTeacherOpen] = useState(false),
-    [speakerOpen, setSpeakerOpen] = useState(false);
+    [speakerOpen, setSpeakerOpen] = useState(false),
+    [resetOpen, setResetOpen] = useState(false);
   const [celebrating, setCelebrating] = useState<LevelId | null>(null);
   const [visibleLevel, setVisibleLevel] = useState<LevelId>(1);
   const [unlockingId, setUnlockingId] = useState<number | null>(null),
@@ -384,7 +387,36 @@ export default function App() {
             onStart={startLesson}
             onOpenMilestone={(level) => setSheet({ kind: "milestone", level })}
             onVisibleLevel={setVisibleLevel}
+            onResetProgress={() => setResetOpen(true)}
           />
+          <Modal
+            open={resetOpen}
+            onClose={() => setResetOpen(false)}
+            labelledBy="reset-stations-title"
+            className="station-reset-dialog"
+          >
+            <span className="eyebrow">✦ بدايةٌ جديدة</span>
+            <h2 id="reset-stations-title">نفتح المحطات من جديد؟</h2>
+            <p className="muted">
+              سيُمحى تقدّم الحصص المحفوظ في هذا المتصفح، وتعود الرحلة إلى المحطة الأولى لتُفتح المحطات بالتتابع. أسماء الطلبة لا تتغيّر.
+            </p>
+            <div className="row-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  resetProgress();
+                  setResetOpen(false);
+                  map.current?.goToCurrent(false);
+                }}
+              >
+                نعم، ابدأ من جديد
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setResetOpen(false)}>
+                إلغاء
+              </button>
+            </div>
+          </Modal>
           <BottomBar
             visibleLevel={visibleLevel}
             onGoToCurrent={goToCurrent}

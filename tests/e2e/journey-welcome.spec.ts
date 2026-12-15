@@ -35,20 +35,27 @@ test("the workshop is a separate planet destination with its own map", async ({ 
   await expect(page.locator(".map-viewport")).toHaveCount(0);
 });
 
-test("the standalone workshop page has separated hero text and scrollable content", async ({ page }) => {
+test("the workshop mirrors the old map's full-screen HUD layout without clipping its station card", async ({ page }) => {
   await page.setViewportSize({ width: 1568, height: 730 });
   await page.goto("/#/workshop");
-  const pageSurface = page.locator(".workshop-page");
-  await expect(pageSurface).toBeVisible();
-  const eyebrow = await page.locator(".workshop-eyebrow").boundingBox();
-  const title = await page.locator(".workshop-hero h1").boundingBox();
-  expect(eyebrow).not.toBeNull();
-  expect(title).not.toBeNull();
-  expect(eyebrow!.y + eyebrow!.height).toBeLessThanOrEqual(title!.y);
-  const sizes = await pageSurface.evaluate((element) => ({ client: element.clientHeight, scroll: element.scrollHeight }));
-  expect(sizes.scroll).toBeGreaterThan(sizes.client);
-  await pageSurface.evaluate((element) => { element.scrollTop = element.scrollHeight; });
-  await expect(page.locator(".workshop-detail")).toBeInViewport();
+  await expect(page.locator(".workshop-map")).toBeVisible();
+  await expect(page.locator(".workshop-days")).toBeVisible();
+  await expect(page.locator(".workshop-current-card")).toBeInViewport();
+  await expect(page.locator(".workshop-bottom-bar")).toBeInViewport();
+  const geometry = await page.evaluate(() => {
+    const box = (selector: string) => {
+      const element = document.querySelector<HTMLElement>(selector)!;
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+    };
+    const card = box(".workshop-current-card"), bar = box(".workshop-bottom-bar");
+    return {
+      cardInsideViewport: card.left >= 0 && card.right <= innerWidth && card.top >= 0 && card.bottom <= innerHeight,
+      barInsideViewport: bar.left >= 0 && bar.right <= innerWidth && bar.top >= 0 && bar.bottom <= innerHeight,
+      cardOverlapsBar: card.left < bar.right && card.right > bar.left && card.top < bar.bottom && card.bottom > bar.top,
+    };
+  });
+  expect(geometry).toEqual({ cardInsideViewport: true, barInsideViewport: true, cardOverlapsBar: false });
 });
 
 test("direct lesson links and explicit map links bypass the welcome", async ({ page }) => {

@@ -6,6 +6,7 @@ import { HouseEntry } from "./components/HouseEntry";
 import { SchoolEntry, SchoolClassroomEntry, SchoolClassroom } from "./components/SchoolEntry";
 import { JourneyMap, type JourneyMapHandle } from "./components/JourneyMap";
 import { JourneyWelcome } from "./components/JourneyWelcome";
+import { WorkshopMap } from "./components/WorkshopMap";
 import { LessonView } from "./components/LessonView";
 import { SistersLesson } from "./components/SistersLesson";
 import { SchoolLesson } from "./components/SchoolLesson";
@@ -16,11 +17,12 @@ import { CreatorsClubLesson } from "./components/CreatorsClubLesson";
 import { StationSheet, type SheetTarget } from "./components/StationSheet";
 import { SpeakerWheel } from "./components/SpeakerWheel";
 import { TeacherPanel } from "./components/TeacherPanel";
-import { WorkshopMap } from "./components/WorkshopMap";
+import { Modal } from "./components/Modal";
 import type { LevelId } from "./data/sessions";
 import {
   approveNext,
   clearPendingCelebration,
+  resetProgress,
   clearPendingUnlock,
   statusOf,
   useProgress,
@@ -29,6 +31,7 @@ import {
 type Route =
   { name: "welcome" } | { name: "map" } | { name: "workshop" } | { name: "lesson"; id: number; mode: "learn" | "review" };
 function parseHash(): Route {
+  if (window.location.hash === "#/workshop") return { name: "workshop" };
   const match = window.location.hash.match(
     /^#\/lesson\/(\d{1,2})(?:\?mode=(review|learn))?$/,
   );
@@ -38,7 +41,6 @@ function parseHash(): Route {
       id: Number(match[1]),
       mode: match[2] === "review" ? "review" : "learn",
     };
-  if (window.location.hash === "#/workshop") return { name: "workshop" };
   return window.location.hash ? { name: "map" } : { name: "welcome" };
 }
 const reducedMotion = () =>
@@ -49,7 +51,8 @@ export default function App() {
   const [route, setRoute] = useState<Route>(parseHash);
   const [sheet, setSheet] = useState<SheetTarget>(null);
   const [teacherOpen, setTeacherOpen] = useState(false),
-    [speakerOpen, setSpeakerOpen] = useState(false);
+    [speakerOpen, setSpeakerOpen] = useState(false),
+    [resetOpen, setResetOpen] = useState(false);
   const [celebrating, setCelebrating] = useState<LevelId | null>(null);
   const [visibleLevel, setVisibleLevel] = useState<LevelId>(1);
   const [unlockingId, setUnlockingId] = useState<number | null>(null),
@@ -109,7 +112,14 @@ export default function App() {
     setRoute({ name: "map" });
     window.location.hash = "#/map";
   }, []);
-  const beginJourney = useCallback(() => {
+  const beginJourney = useCallback((destinationId?: string) => {
+    if (destinationId === "question-workshop") {
+      setEnteringMap(false);
+      focusMapAfterArrival.current = false;
+      setRoute({ name: "workshop" });
+      window.location.hash = "#/workshop";
+      return;
+    }
     focusMapAfterArrival.current = true;
     if (reducedMotion()) {
       goMap();
@@ -128,7 +138,11 @@ export default function App() {
   }, [route.name, enteringMap]);
   const goToCurrent = useCallback(() => {
     setSheet(null);
-    map.current?.goToCurrent();
+    // The station sheet is a portal that makes the app root inert. Defer map
+    // navigation until React has unmounted the dialog and restored interaction.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => map.current?.goToCurrent(false));
+    });
   }, []);
 
   // Sequential navigation is a classroom convenience, not an account permission.
@@ -341,7 +355,7 @@ export default function App() {
   return (
     <>
       {route.name === "welcome" ? (
-        <JourneyWelcome onStart={beginJourney} onWorkshop={() => { window.location.hash = "#/workshop"; setRoute({ name: "workshop" }); }} />
+        <JourneyWelcome onStart={beginJourney} />
       ) : route.name === "workshop" ? (
         <WorkshopMap />
       ) : lesson ? (
@@ -384,8 +398,36 @@ export default function App() {
             onStart={startLesson}
             onOpenMilestone={(level) => setSheet({ kind: "milestone", level })}
             onVisibleLevel={setVisibleLevel}
-            onOpenWorkshop={() => { window.location.hash = "#/workshop"; setRoute({ name: "workshop" }); }}
+            onResetProgress={() => setResetOpen(true)}
           />
+          <Modal
+            open={resetOpen}
+            onClose={() => setResetOpen(false)}
+            labelledBy="reset-stations-title"
+            className="station-reset-dialog"
+          >
+            <span className="eyebrow">✦ بدايةٌ جديدة</span>
+            <h2 id="reset-stations-title">نفتح المحطات من جديد؟</h2>
+            <p className="muted">
+              سيُمحى تقدّم الحصص المحفوظ في هذا المتصفح، وتعود الرحلة إلى المحطة الأولى لتُفتح المحطات بالتتابع. أسماء الطلبة لا تتغيّر.
+            </p>
+            <div className="row-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  resetProgress();
+                  setResetOpen(false);
+                  map.current?.goToCurrent(false);
+                }}
+              >
+                نعم، ابدأ من جديد
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setResetOpen(false)}>
+                إلغاء
+              </button>
+            </div>
+          </Modal>
           <BottomBar
             visibleLevel={visibleLevel}
             onGoToCurrent={goToCurrent}

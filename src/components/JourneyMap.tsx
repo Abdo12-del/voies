@@ -3,7 +3,7 @@ import { SESSIONS, type LevelId } from "../data/sessions";
 import { CITY_MILESTONES, CITY_ROUTE } from "../lib/cityRoute";
 import { currentSessionId, isLevelComplete, statusOf, type ProgressState } from "../lib/progress";
 import { Icon } from "./icons";
-import "./WorkshopPortal.css";
+import "./MapReset.css";
 
 interface Props {
   progress: ProgressState;
@@ -14,7 +14,7 @@ interface Props {
   onStart: (id: number) => void;
   onOpenMilestone: (id: LevelId) => void;
   onVisibleLevel: (id: LevelId) => void;
-  onOpenWorkshop: () => void;
+  onResetProgress: () => void;
 }
 export interface JourneyMapHandle {
   goToCurrent: (smooth?: boolean) => void;
@@ -32,12 +32,11 @@ const ZOOM_LEVELS = [100, 125, 150, 175, 200] as const;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMap(
-  { progress, unlockingId, justCompletedId, onOpenStation, onStart, onOpenMilestone, onVisibleLevel, onOpenWorkshop }, ref,
+  { progress, unlockingId, justCompletedId, onOpenStation, onStart, onOpenMilestone, onVisibleLevel, onResetProgress }, ref,
 ) {
   const viewport = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const [zoomIndex, setZoomIndex] = useState(0);
-  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const zoom = ZOOM_LEVELS[zoomIndex] / 100;
   const zoomAnchor = useRef<readonly [number, number] | null>(null);
   const scrollFrame = useRef(0);
@@ -60,16 +59,7 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
     goToLevel: (id, smooth = true) => { center(CITY_ROUTE[id === 1 ? 0 : 16], smooth); onVisibleLevel(id); },
     goToMilestone: (id) => { center(CITY_MILESTONES[id - 1]); onVisibleLevel(id); },
   }), [center, goCurrent, onVisibleLevel]);
-  useLayoutEffect(() => {
-    const el = viewport.current;
-    if (!el) return;
-    const measure = () => setViewportSize({ width: el.clientWidth, height: el.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  useLayoutEffect(() => { goCurrent(false); }, [goCurrent, viewportSize]);
+  useLayoutEffect(() => { goCurrent(false); }, [goCurrent]);
   // Preserve the location at the centre of the viewport while zoom changes.
   const changeZoom = (step: number) => {
     const next = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, zoomIndex + step));
@@ -145,8 +135,8 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
   return (
     <main className="city-shell" aria-label="مدينة المتحدث الصغير">
       <div className="map-viewport city-viewport" ref={viewport} tabIndex={0} role="region" aria-label="خريطة المدينة، اسحب للاستكشاف. مواقع الحصص بعد نادي المبدعين تجريبية" onKeyDown={handleKey} onScroll={onScroll} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
-        <div className="city-canvas" style={{ width: `max(100%, ${WIDTH * zoom + viewportSize.width}px)`, height: `max(100%, ${HEIGHT * zoom + viewportSize.height}px)` }}>
-        <div ref={world} className="city-world" style={{ width: WIDTH * zoom, height: HEIGHT * zoom, marginLeft: viewportSize.width / 2, marginTop: viewportSize.height / 2 }}>
+        <div className="city-canvas" style={{ width: `max(100%, ${WIDTH * zoom}px)`, height: `max(100%, ${HEIGHT * zoom}px)` }}>
+        <div ref={world} className="city-world" style={{ width: WIDTH * zoom, height: HEIGHT * zoom }}>
           <img src="/city/city-map.webp" alt="" draggable={false} className="city-art" />
           {/* Stops stay separate: no connecting route lines or waypoint dots are drawn. */}
           {SESSIONS.map((session, index) => {
@@ -164,7 +154,6 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
               </button>
             </div>;
           })}
-          <button type="button" className="workshop-planet-portal" style={{ left: "91%", top: "23%" }} onClick={onOpenWorkshop} aria-label="افتح خريطة مدينة دائرة السؤال، ورشة ثلاثة أيام"><span className="portal-icon">✦</span><span><strong>مدينة دائرة السؤال</strong><small>ورشة ٣ أيام · ١١ حلقة</small></span><span className="portal-arrow" aria-hidden="true">←</span></button>
           {CITY_MILESTONES.map((coords, index) => {
             const level = (index + 1) as LevelId;
             return <button key={level} className={`city-milestone ${isLevelComplete(level, progress.completed) ? "is-achieved" : ""}`} style={{ left: `${coords[0]}%`, top: `${coords[1]}%` }} onClick={() => onOpenMilestone(level)} aria-label={`إنجاز المستوى ${level === 1 ? "الأول" : "الثاني"}`}><Icon name={level === 1 ? "medal" : "crown"} size={24} /></button>;
@@ -177,6 +166,17 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
         <output aria-live="polite" aria-label="مستوى التكبير">{ZOOM_LEVELS[zoomIndex]}٪</output>
         <button type="button" onClick={() => changeZoom(-1)} disabled={zoomIndex === 0} aria-label="إبعاد الخريطة" title="إبعاد الخريطة">−</button>
       </div>
+      <button
+        type="button"
+        className="city-reset-button"
+        onClick={onResetProgress}
+        disabled={progress.completed === 0}
+        aria-label="إعادة فتح المحطات من البداية"
+        title="إعادة فتح المحطات من البداية"
+      >
+        <span aria-hidden="true">↺</span>
+        <span className="city-reset-label">رحلة جديدة</span>
+      </button>
       {current ? <section className="city-current current-card" dir="rtl" aria-labelledby="current-station-title">
         <div className="city-current-icon"><Icon name={current.icon} size={25} /></div>
         <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : current.id === 4 ? " · المسرح" : current.id === 5 ? " · ساحة العروض" : current.id === 6 ? " · نادي المبدعين" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>

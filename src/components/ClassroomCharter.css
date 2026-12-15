@@ -1,0 +1,45 @@
+.classroom-charter-button {
+  position: absolute;
+  z-index: 5;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 9px 15px;
+  border: 1px solid #d5e3ff55;
+  border-radius: 16px;
+  color: #fff;
+  background: #101943c9;
+  box-shadow: 0 8px 22px #07143e55;
+  font-weight: 800;
+  backdrop-filter: blur(9px);
+}
+.classroom-charter-button:hover:not(:disabled) { background: #263d70ed; }
+.classroom-charter-button:focus-visible { outline: 3px solid #ffdc78; outline-offset: 3px; }
+.classroom-charter-button:disabled { opacity: .5; }
+.classroom-charter-button span[aria-hidden="true"] { color: #ffdc78; font-size: 1.1rem; }
+.journey-welcome.is-flying .classroom-charter-button { opacity: 0; transition: opacity .3s ease-out; }
+.classroom-charter-dialog { width: min(560px, 100%); text-align: center; background: linear-gradient(155deg,#fffdf7,#f4f8ff); border-color: #e7d8b4; }
+.classroom-charter-dialog .charter-mark { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 21px; color: #855334; background: #fff0c9; border: 1px solid #efd899; font-size: 29px; }
+.classroom-charter-dialog h2 { margin: 0 0 5px; color: #273b59; font-family: var(--display); font-size: clamp(24px,4vw,32px); }
+.classroom-charter-dialog .charter-intro { margin: 0 0 18px; color: #66738a; font-weight: 700; }
+.classroom-charter-verses { display: grid; gap: 9px; margin: 0; padding: 18px 14px; list-style: none; border-radius: 20px; background: #fff8e9; border: 1px solid #f0dfbd; color: #553e43; font-size: clamp(18px,3vw,22px); line-height: 1.8; font-weight: 800; }
+.classroom-charter-verses li:nth-child(2) { color: #305a70; }
+.classroom-charter-verses li:nth-child(3) { color: #934751; }
+.classroom-charter-leader { margin: 16px 0 0; padding: 12px 14px; border-radius: 16px; color: #31536a; background: #eaf4f8; line-height: 1.65; font-weight: 700; }
+.classroom-charter-close { margin-top: 16px; min-height: 46px; padding: 10px 20px; border: 0; border-radius: 14px; color: #fff; background: #315d79; box-shadow: 0 3px 0 #23445b; font-weight: 800; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .classroom-charter-button { top: auto; right: 12px; bottom: max(154px, calc(env(safe-area-inset-bottom) + 154px)); min-height: 42px; padding: 7px 11px; border-radius: 14px; font-size: 14px; }
+  .classroom-charter-dialog { padding: 27px 18px; }
+  .classroom-charter-verses { padding: 14px 9px; gap: 7px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .classroom-charter-button { top: 10px; right: 12px; min-height: 40px; }
+  .classroom-charter-dialog .charter-mark { width: 48px; height: 48px; margin-bottom: 6px; }
+  .classroom-charter-verses { padding: 10px; gap: 4px; font-size: 17px; line-height: 1.5; }
+  .classroom-charter-dialog .charter-intro { margin-bottom: 8px; }
+  .classroom-charter-leader { margin-top: 8px; padding: 8px; }
+  .classroom-charter-close { margin-top: 8px; }
+}

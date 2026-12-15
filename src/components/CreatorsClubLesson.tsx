@@ -19,16 +19,6 @@ interface Props {
   onComplete: () => void;
 }
 
-const PRELOAD_ASSETS = [
-  "library-quiet-whisper",
-  "library-sami-arrives",
-  "club-exterior",
-  "club-interior-wide",
-  "club-stage-girls-seated",
-  "club-seats-listening",
-  "club-seats-applause",
-];
-
 // كل ملف في cast لوحة شفافة مستقلة على Canvas موحّد وخط قدم واحد.
 // لذلك لا نغيّر ارتفاع مريم أو ليلى أو سامي من مشهد إلى آخر؛ ما نغيّره
 // هو الوضعية والموضع فقط. الخلفية لا تحتوي أي شخص مرسوم.
@@ -104,10 +94,11 @@ const CAST = {
     monotone: "sami-monotone",
     expressive: "sami-introducing",
     walking: "sami-walking",
+    listening: "sami-listening",
+    inviting: "sami-inviting",
   },
 } as const;
 
-const CAST_PRELOADS = [...new Set(Object.values(CAST).flatMap((poses) => Object.values(poses)))];
 
 type Figure = {
   name: string;
@@ -126,22 +117,6 @@ const figure = (
   height: number,
   extra: Partial<Pick<Figure, "flip" | "clipBottom" | "performer">> = {},
 ): Figure => ({ name, x, bottom, height, ...extra });
-
-// الجالسات حول طاولة المكتبة: تُقصّ أطراف الصورة السفلية فقط حتى
-// تبدو الأجسام خلف الطاولة، لا موضوعة فوقها.
-const LIBRARY_GIRLS: readonly Figure[] = [
-  figure(CAST.maryam.seated, 16, 20, 76, { clipBottom: 30 }),
-  figure(CAST.sara.seated, 31, 18, 76, { clipBottom: 30, flip: true }),
-  figure(CAST.laila.seated, 47, 20, 76, { clipBottom: 30 }),
-  figure(CAST.friend.seated, 62, 22, 76, { clipBottom: 30, flip: true }),
-];
-
-const LIBRARY_GIRLS_WITH_SAMI: readonly Figure[] = [
-  figure(CAST.maryam.seated, 10, 20, 76, { clipBottom: 30 }),
-  figure(CAST.sara.seated, 21, 18, 76, { clipBottom: 30, flip: true }),
-  figure(CAST.laila.seated, 32, 20, 76, { clipBottom: 30 }),
-  figure(CAST.friend.seated, 43, 22, 76, { clipBottom: 30, flip: true }),
-];
 
 const WALKING_GROUP: readonly Figure[] = [
   figure(CAST.maryam.walking, 13, 20, 54),
@@ -230,12 +205,17 @@ function allGirlsStage(performers?: readonly ClubPerformer[]): readonly Figure[]
 function sceneFigures(scene: CreatorsClubScene): readonly Figure[] {
   switch (scene.setting) {
     case "library-whisper":
-      return LIBRARY_GIRLS;
-    case "library-sami":
-      return [
-        ...LIBRARY_GIRLS_WITH_SAMI,
-        figure(CAST.sami.expressive, 55, 17, 64),
-      ];
+      return [];
+    case "library-sami": {
+      const pose = scene.id === "sami-arrives"
+        ? CAST.sami.walking
+        : scene.id === "we-explain"
+          ? CAST.sami.listening
+          : scene.id === "sami-idea"
+            ? CAST.sami.inviting
+            : CAST.sami.expressive;
+      return [figure(pose, 56, 16, 64)];
+    }
     case "club-exterior":
       return WALKING_GROUP;
     case "club-interior":
@@ -293,9 +273,9 @@ function castSrc(name: string) {
 }
 
 const BACKGROUND: Record<ClubSetting, string> = {
-  "library-whisper": "library-quiet-whisper",
-  "library-sami": "library-sami-arrives",
-  "club-exterior": "club-exterior",
+    "library-whisper": "library-background",
+    "library-sami": "library-background",
+  "club-exterior": "map-route-arrive",
   "club-interior": "club-interior-wide",
   "sami-stage": "club-stage-girls-seated",
   "maryam-stage": "club-interior-wide",
@@ -345,13 +325,28 @@ function ClubGuide({ kind }: { kind: "integration" | "finale-plan" }) {
 function SceneVisual({ scene }: { scene: CreatorsClubScene }) {
   const background = BACKGROUND[scene.setting];
   const figures = sceneFigures(scene);
+  // Each library beat gets its own seated-group pose while reusing the exact
+  // library-station room plate and the same joined table/chair foreground method.
+  const librarySeatingByScene: Record<string, string> = {
+    "theatre-closed": "library-girls-theatre-closed",
+    "library-quiet": "library-girls-quiet",
+    "whisper-practice": "library-girls-whisper-layer",
+    "need-place": "library-girls-planning-layer",
+    "sami-arrives": "library-girls-explain-sami",
+    "we-explain": "library-girls-explain-sami",
+    "sami-idea": "library-girls-sami-idea",
+  };
+  const librarySeating = librarySeatingByScene[scene.id] ?? "library-girls-seated-layer";
+  const backgroundUrl = scene.setting === "library-whisper" || scene.setting === "library-sami"
+    ? "/lesson-six/library-station-background.webp"
+    : `/lesson-six/${background}.webp`;
   return (
     <>
-      <div
-        className={`club-shot is-${scene.setting}`}
-        style={{ backgroundImage: `url(/lesson-six/${background}.webp)` }}
-        aria-hidden="true"
-      >
+      <div className={`club-shot is-${scene.setting}`} aria-hidden="true">
+        <div className="club-shot-bg" style={{ backgroundImage: `url(${backgroundUrl})` }} />
+        {(scene.setting === "library-whisper" || scene.setting === "library-sami") && (
+          <img className="club-library-seating" src={`/lesson-six/${librarySeating}.webp`} alt="" draggable={false} />
+        )}
         {figures.map((item, index) => (
           <img
             key={`${item.name}-${index}`}
@@ -405,16 +400,40 @@ export function CreatorsClubLesson({
     heading.current?.focus({ preventScroll: true });
   }, [index]);
 
+  // Only warm the next scene while idle. Eagerly preloading every pose and
+  // character used to pull several megabytes before the learner viewed them.
   useEffect(() => {
-    for (const name of PRELOAD_ASSETS) {
-      const image = new Image();
-      image.src = `/lesson-six/${name}.webp`;
-    }
-    for (const name of CAST_PRELOADS) {
-      const image = new Image();
-      image.src = castSrc(name);
-    }
-  }, []);
+    const nextScene = CREATORS_CLUB_STORY[index + 1];
+    if (!nextScene) return;
+    const timer = window.setTimeout(() => {
+      const urls = new Set<string>();
+      const sceneBackground = BACKGROUND[nextScene.setting];
+      urls.add(
+        nextScene.setting === "library-whisper" || nextScene.setting === "library-sami"
+          ? "/lesson-six/library-station-background.webp"
+          : `/lesson-six/${sceneBackground}.webp`,
+      );
+      const libraryPoseByScene: Record<string, string> = {
+        "theatre-closed": "library-girls-theatre-closed",
+        "library-quiet": "library-girls-quiet",
+        "whisper-practice": "library-girls-whisper-layer",
+        "need-place": "library-girls-planning-layer",
+        "sami-arrives": "library-girls-explain-sami",
+        "we-explain": "library-girls-explain-sami",
+        "sami-idea": "library-girls-sami-idea",
+      };
+      if (nextScene.setting === "library-whisper" || nextScene.setting === "library-sami") {
+        urls.add(`/lesson-six/${libraryPoseByScene[nextScene.id] ?? "library-girls-seated-layer"}.webp`);
+      }
+      sceneFigures(nextScene).forEach((figure) => urls.add(castSrc(figure.name)));
+      urls.forEach((src) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.src = src;
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [index]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -496,7 +515,7 @@ export function CreatorsClubLesson({
           gesture.current = null;
         }}
       >
-        <SceneVisual key={scene.id} scene={scene} />
+        <SceneVisual scene={scene} />
 
         <article
           ref={card}

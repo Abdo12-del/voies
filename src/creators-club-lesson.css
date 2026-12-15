@@ -22,10 +22,36 @@
   width: max(100%, 179.166667vh);
   aspect-ratio: 43 / 24;
   transform: translate(-50%, -50%);
-  background: center / 100% 100% no-repeat;
   direction: ltr;
   pointer-events: none;
 }
+
+.club-shot-bg {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+}
+
+/* Keep every library pose on one shared anchor, size and baseline. The pose
+   art remains a separate transparent layer over the reusable room backdrop. */
+.club-library-seating {
+  position: absolute;
+  left: 30.6%;
+  bottom: 8%;
+  width: 61%;
+  height: 61%;
+  transform: translateX(-50%) scale(.98);
+  transform-origin: center bottom;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.club-shot.is-traveling .club-figure {
+  animation: club-travel-step .42s ease-in-out infinite alternate;
+}
+.club-shot.is-traveling .club-figure:nth-of-type(2n) { animation-delay: -.21s; }
+
+@keyframes club-travel-step { from { translate: 0 0; } to { translate: 0 -4px; } }
 
 .club-figure {
   position: absolute;
@@ -261,16 +287,6 @@
   color: #56616b;
   font-size: clamp(13px, 1.05vw, 16px);
   line-height: 1.45;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .club-shot {
-    animation: club-scene-in 0.38s ease-out both;
-  }
-  @keyframes club-scene-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
 }
 
 @media (min-width: 1001px) and (min-height: 650px) {

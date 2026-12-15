@@ -1,0 +1,33 @@
+.city-reset-button {
+  position: absolute;
+  z-index: 12;
+  left: 24px;
+  top: calc(50% + 92px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #eadac3;
+  border-radius: 14px;
+  color: #683e46;
+  background: #fffaf1f5;
+  box-shadow: 0 4px 16px #352c2e28;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.city-reset-button span[aria-hidden="true"] { font-size: 22px; line-height: 1; }
+.city-reset-button:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
+.city-reset-button:focus-visible { outline: 3px solid #9c6b31; outline-offset: 3px; }
+.city-reset-button:disabled { opacity: .48; cursor: not-allowed; }
+.station-reset-dialog { width: min(500px, 100%); }
+.station-reset-dialog .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.station-reset-dialog .row-actions .btn { flex: 1 1 180px; }
+@media (max-width: 640px) and (orientation: portrait) {
+  .city-reset-button { left: 10px; top: 108px; padding: 8px; gap: 5px; }
+  .city-reset-label { font-size: 11px; }
+}
+@media (max-height: 550px) {
+  .city-reset-button { left: 10px; top: 132px; min-height: 38px; }
+}

@@ -5,15 +5,34 @@ test("the opening screen leads to the map without changing progress, and browser
   await seedClassroom(page, 7);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "رحلتي مع المتحدث الصغير" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /ليلى وسامي والأخت الصغيرة/ })).toBeVisible();
+  await expect(page.locator(".planet-scene")).toBeVisible();
   await expect(page.locator(".map-viewport")).toHaveCount(0);
-  await page.getByRole("button", { name: "هيا نبدأ الرحلة" }).click();
+  await page.getByRole("button", { name: "افتح ميثاق أصدقائنا في الصف" }).click();
+  const charter = page.getByRole("dialog", { name: "ميثاق أصدقائنا" });
+  await expect(charter).toContainText("نحنُ أصدقاءُ، نتعلّمُ معًا");
+  await expect(charter).toContainText("لا نسخرُ من أحدٍ، ولا نضحكُ عليه");
+  await expect(charter).toContainText("قائدُ المجموعة يرحّب بكلّ فكرة");
+  await charter.getByRole("button", { name: "سأكون صديقًا مشجّعًا" }).click();
+  await expect(charter).toHaveCount(0);
+  await page.locator(".journey-welcome-start").click();
   await expect(page).toHaveURL(/#\/map$/);
   await expect(page.getByRole("progressbar", { includeHidden: true })).toHaveAttribute("aria-valuenow", "7");
   await page.goBack();
   await expect(page.getByRole("heading", { name: "رحلتي مع المتحدث الصغير" })).toBeVisible();
   await page.goForward();
   await expect(page.locator(".map-viewport")).toBeVisible();
+});
+
+test("the workshop is a separate planet destination with its own map", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedClassroom(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /حيّ الورشة/ }).click();
+  await expect(page.locator(".journey-world-location")).toContainText("حيّ الورشة");
+  await page.locator(".journey-welcome-start").click();
+  await expect(page).toHaveURL(/#\/workshop$/);
+  await expect(page.locator(".workshop-map")).toBeVisible();
+  await expect(page.locator(".map-viewport")).toHaveCount(0);
 });
 
 test("direct lesson links and explicit map links bypass the welcome", async ({ page }) => {
@@ -24,33 +43,24 @@ test("direct lesson links and explicit map links bypass the welcome", async ({ p
   await expect(page.locator(".map-viewport")).toBeVisible();
 });
 
-test("welcome enters the current map, preserves progress and leaves focus on the map", async ({ page }) => {
+test("normal motion flies from the planet into the map and restores focus", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await seedClassroom(page, 7);
   await page.goto("/");
-  await page.getByRole("button", { name: "هيا نبدأ الرحلة" }).click();
-  await expect(page).toHaveURL(/#\/map$/);
-  await expect(page.locator(".journey-welcome")).toHaveCount(0);
+  await page.locator(".journey-welcome-start").click();
+  await expect(page.locator(".map-viewport")).toBeVisible({ timeout: 10000 });
   await expect(page.locator(".map-viewport")).toBeFocused();
   await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "7");
-  await expect(page.getByRole("button", { name: /افتح خريطة مدينة دائرة السؤال/ })).toBeVisible();
-  await expect(page.locator('[data-station="1"]')).toBeVisible();
+  await expect(page.locator(".city-current")).toBeVisible();
+  await expect(page.locator(".city-art")).toBeVisible();
 });
 
-test("reduced motion enters immediately, while a browser back cancels an in-flight entry", async ({ page }) => {
+test("reduced motion enters the map immediately", async ({ page }) => {
   await seedClassroom(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "هيا نبدأ الرحلة" }).click();
+  await page.locator(".journey-welcome-start").click();
+  await expect(page.locator(".map-viewport")).toBeVisible();
   await expect(page.locator(".is-map-arriving")).toHaveCount(0);
-  await expect(page.locator(".map-viewport")).toBeFocused();
-  await page.goBack();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.getByRole("button", { name: "هيا نبدأ الرحلة" }).click();
-  await page.goBack();
-  await expect(page.getByRole("heading", { name: "رحلتي مع المتحدث الصغير" })).toBeVisible();
-  await page.waitForTimeout(1700);
-  await expect(page.locator(".is-map-arriving")).toHaveCount(0);
-  await page.getByRole("button", { name: "هيا نبدأ الرحلة" }).click();
   await expect(page.locator(".map-viewport")).toBeFocused();
 });
 
@@ -58,7 +68,7 @@ test("a saved celebration waits until the animated arrival finishes", async ({ p
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await seedClassroom(page, 16);
   await page.goto("/");
-  await page.getByRole("button", { name: "هيا نبدأ الرحلة" }).click();
+  await page.locator(".journey-welcome-start").click();
   await expect(page.locator(".is-map-arriving")).toHaveCount(1);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10000 });

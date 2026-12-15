@@ -64,6 +64,7 @@
 .flight-city-map.is-leaving { opacity:0; transition:opacity .55s ease-out; }
 .journey-welcome.is-exiting:not(.is-flying) { pointer-events:none; animation:journey-scene-away 1.15s .1s ease-in-out both; }
 .journey-welcome.is-exiting.is-flying { pointer-events:none; transform:scale(1.18); transform-origin:var(--flight-x,50%) var(--flight-y,51%); animation:journey-scene-away .72s ease-out both; }
+.journey-welcome.is-overhead-flight,.journey-welcome.is-overhead-flight.is-exiting.is-flying { transform:scale(1); transform-origin:50% 50%; transition:none; }
 .journey-welcome.is-exiting .flight-city-map.is-neighborhood { background:url("/city/city-map.webp") center / cover no-repeat; }
 .journey-welcome.is-exiting .journey-welcome-copy,.journey-welcome.is-exiting .journey-world-controls { animation:journey-copy-away .55s ease-in both; }
 .is-map-arriving .map-shell { animation:journey-map-arrive 1.05s ease-out both; }

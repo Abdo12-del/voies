@@ -6,7 +6,7 @@ import "./ClassroomCharter.css";
 
 const InteractivePlanet = lazy(() => import("./InteractivePlanet").then((module) => ({ default: module.InteractivePlanet })));
 const OLD_NEIGHBORHOOD_FRAMES = [null, "/world/flight-continent.webp", "/world/flight-valley.webp", "/world/flight-outskirts.webp", "/world/flight-approach.webp", "/world/flight-city.webp", "/city/city-map.webp"] as const;
-const WORKSHOP_FRAMES = [null, "/world/workshop-flight-continent.png", "/world/workshop-flight-valley.png", "/world/workshop-flight-outskirts.png", "/world/workshop-flight-approach.png", "/world/workshop-flight-city.png", "/city/workshop-city-map.png"] as const;
+const WORKSHOP_FRAMES = [null, "/world/workshop-overhead-region.png", "/world/workshop-overhead-district.png", "/world/workshop-overhead-approach.png", "/city/workshop-city-map.png"] as const;
 
 interface Props {
   onStart: (destinationId?: string) => void;
@@ -23,7 +23,11 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
   const [charterOpen, setCharterOpen] = useState(false);
   const selectedDestination = WORLD_DESTINATIONS.find((item) => item.id === selectedDestinationId) ?? DEFAULT_DESTINATION;
-  const flightFrames = selectedDestination.mapId === "question-workshop" ? WORKSHOP_FRAMES : OLD_NEIGHBORHOOD_FRAMES;
+  const isWorkshopFlight = selectedDestination.mapId === "question-workshop";
+  const flightFrames = isWorkshopFlight ? WORKSHOP_FRAMES : OLD_NEIGHBORHOOD_FRAMES;
+  const flightStageClass = isWorkshopFlight
+    ? ({ 1: "is-flight-continent", 2: "is-flight-valley", 3: "is-flight-outskirts", 4: "is-flight-neighborhood" } as Record<number, string>)[flightStage] ?? ""
+    : ({ 1: "is-flight-continent", 2: "is-flight-valley", 3: "is-flight-outskirts", 4: "is-flight-approach", 5: "is-flight-city", 6: "is-flight-neighborhood" } as Record<number, string>)[flightStage] ?? "";
   const currentFlightFrame = flightFrames[flightStage];
   const previousFlightFrame = flightStage > 1 ? flightFrames[flightStage - 1] : null;
 
@@ -40,15 +44,25 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
     if (exiting || !zooming) return;
     setFlightImageLoaded(false);
     setFlightStage(0);
-    const continentTimer = window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(1); }, 220);
-    const valleyTimer = window.setTimeout(() => setFlightStage(2), 820);
-    const outskirtsTimer = window.setTimeout(() => setFlightStage(3), 1420);
-    const approachTimer = window.setTimeout(() => setFlightStage(4), 2020);
-    const cityTimer = window.setTimeout(() => setFlightStage(5), 2620);
-    const mapTimer = window.setTimeout(() => setFlightStage(6), 3220);
-    const enterMapTimer = window.setTimeout(() => onStart(selectedDestinationId), 3920);
-    return () => { [continentTimer, valleyTimer, outskirtsTimer, approachTimer, cityTimer, mapTimer, enterMapTimer].forEach(window.clearTimeout); };
-  }, [zooming, onStart, exiting, selectedDestinationId]);
+    const timers = isWorkshopFlight
+      ? [
+          window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(1); }, 220),
+          window.setTimeout(() => setFlightStage(2), 920),
+          window.setTimeout(() => setFlightStage(3), 1620),
+          window.setTimeout(() => setFlightStage(4), 2320),
+          window.setTimeout(() => onStart(selectedDestinationId), 3100),
+        ]
+      : [
+          window.setTimeout(() => { setFlightImageLoaded(false); setFlightStage(1); }, 220),
+          window.setTimeout(() => setFlightStage(2), 820),
+          window.setTimeout(() => setFlightStage(3), 1420),
+          window.setTimeout(() => setFlightStage(4), 2020),
+          window.setTimeout(() => setFlightStage(5), 2620),
+          window.setTimeout(() => setFlightStage(6), 3220),
+          window.setTimeout(() => onStart(selectedDestinationId), 3920),
+        ];
+    return () => timers.forEach(window.clearTimeout);
+  }, [zooming, onStart, exiting, selectedDestinationId, isWorkshopFlight]);
 
   const chooseDestination = (id: string, screenX = window.innerWidth / 2, screenY = window.innerHeight * .51) => {
     if (zooming || exiting) return;
@@ -60,7 +74,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
   return (
     <main
-      className={`journey-welcome${zooming ? " is-flying" : ""}${flightStage === 1 ? " is-flight-continent" : ""}${flightStage === 2 ? " is-flight-valley" : ""}${flightStage === 3 ? " is-flight-outskirts" : ""}${flightStage === 4 ? " is-flight-approach" : ""}${flightStage === 5 ? " is-flight-city" : ""}${flightStage === 6 ? " is-flight-neighborhood" : ""}${exiting ? " is-exiting" : ""}`}
+      className={`journey-welcome${zooming ? " is-flying" : ""}${isWorkshopFlight && zooming ? " is-overhead-flight" : ""}${flightStageClass ? ` ${flightStageClass}` : ""}${exiting ? " is-exiting" : ""}`}
       style={{ "--space-scale": 1 + zoomLevel * .14, "--flight-x": `${flightOrigin[0]}%`, "--flight-y": `${flightOrigin[1]}%` } as CSSProperties}
       aria-labelledby="journey-welcome-title"
       aria-hidden={exiting || undefined}

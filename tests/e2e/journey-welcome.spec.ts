@@ -35,6 +35,20 @@ test("the workshop is a separate planet destination with its own map", async ({ 
   await expect(page.locator(".map-viewport")).toHaveCount(0);
 });
 
+test("the workshop travel uses fixed overhead scenes without scaling the screen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await seedClassroom(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /حيّ الورشة/ }).click();
+  await page.locator(".journey-welcome-start").click();
+  const travel = page.locator(".journey-welcome.is-overhead-flight");
+  await expect(travel).toBeVisible();
+  await expect(travel.locator(".flight-image-current")).toHaveAttribute("src", /workshop-overhead-region/);
+  await expect.poll(() => travel.evaluate((element) => getComputedStyle(element).transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
+  await expect(page).toHaveURL(/#\/workshop$/, { timeout: 10000 });
+  await expect(page.locator(".workshop-map")).toBeVisible();
+});
+
 test("the workshop mirrors the old map's full-screen HUD layout without clipping its station card", async ({ page }) => {
   await page.setViewportSize({ width: 1568, height: 730 });
   await page.goto("/#/workshop");

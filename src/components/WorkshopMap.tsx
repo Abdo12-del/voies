@@ -58,7 +58,7 @@ export function WorkshopMap() {
 
     <section className="workshop-current-card" aria-live="polite" aria-label="تفاصيل المحطة المحددة">
       <div className="current-station-number">{String(active.id).padStart(2,"0")}</div>
-      <div className="current-station-copy"><span>{dayNames[active.day - 1]} · {active.minutes} دقيقة</span><h1>{active.title}</h1><p>{active.note}</p></div>
+      <div className="current-station-copy"><span>{dayNames[active.day - 1]} · {active.skill} · {active.minutes} دقيقة</span><h1>{active.title}</h1></div>
       {active.arrival && active.interior && <button className="visit-station" type="button" onClick={() => { setSceneStep("arrival"); setSceneOpen(true); }}>ادخل المحطة <span aria-hidden="true">←</span></button>}
     </section>
 

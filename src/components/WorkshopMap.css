@@ -138,8 +138,8 @@
 .workshop-zoom output { font-size: 11px; font-weight: 800; direction: ltr; }
 .workshop-current-card {
   position: absolute; z-index: 11; left: 50%; bottom: 80px; transform: translateX(-50%);
-  width: min(690px, calc(100% - 36px)); max-height: min(220px, 31vh); overflow: auto;
-  display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+  width: min(560px, calc(100% - 36px)); max-height: min(160px, 24vh); overflow: auto;
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px;
   border: 1px solid #eadac3; border-radius: 20px; background: #fffaf1f5;
   box-shadow: 0 6px 22px #3b2b2e38;
 }

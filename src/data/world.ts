@@ -31,8 +31,8 @@ export const WORLD_DESTINATIONS: readonly WorldDestination[] = [
     city: "مدينة دائرة السؤال",
     neighborhood: "حيّ الورشة",
     // Offset the marker to a distinct point on the same globe, separate from the old neighborhood.
-    // Move it clearly away from the old-city marker so both golden arrival points read separately.
-    globePoint: [0.5, 0.55, -0.68],
+    // Place it on the central continent's eastern neighborhood, visibly on land and apart from the old city marker.
+    globePoint: [0.88, 0.13, -0.47],
     journeyTitle: "رحلة دائرة السؤال",
     courseTitle: "ورشة ثلاثة أيام · 11 حلقة",
     mapId: "question-workshop",

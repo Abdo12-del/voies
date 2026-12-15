@@ -57,11 +57,11 @@ test("the workshop mirrors the old map's full-screen HUD layout without clipping
   await expect(page.locator(".workshop-current-card")).toBeInViewport();
   await expect(page.locator(".workshop-bottom-bar")).toBeInViewport();
   await page.locator(".workshop-stop").first().click();
-  await page.getByRole("button", { name: /ادخل المحطة/ }).click();
-  const sceneImage = page.locator(".station-scene-dialog > img");
-  await expect(sceneImage).toBeVisible();
-  await expect.poll(() => sceneImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await expect.poll(() => sceneImage.evaluate((image) => image.getBoundingClientRect().height)).toBeGreaterThan(300);
+  await page.getByRole("button", { name: /عرض المحطة/ }).click();
+  const stationSheet = page.getByRole("dialog");
+  await expect(stationSheet).toBeVisible();
+  await expect(stationSheet).toContainText("قواعدنا وإشاراتنا");
+  await expect(stationSheet.locator("img")).toHaveCount(0);
   const geometry = await page.evaluate(() => {
     const box = (selector: string) => {
       const element = document.querySelector<HTMLElement>(selector)!;

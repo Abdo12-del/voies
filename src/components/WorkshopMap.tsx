@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Modal } from "./Modal";
 import "./WorkshopMap.css";
 
 type Stop = { id: number; day: number; title: string; skill: string; minutes: number; games: { name: string; minutes: number }[]; note: string; pose?: string; arrival?: string; interior?: string };
@@ -21,8 +22,7 @@ const dayColors = ["mint", "coral", "lilac"];
 export function WorkshopMap() {
   const [day, setDay] = useState(1);
   const [selected, setSelected] = useState(1);
-  const [sceneOpen, setSceneOpen] = useState(false);
-  const [sceneStep, setSceneStep] = useState<"arrival" | "interior">("arrival");
+  const [stationOpen, setStationOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const active = stops[selected - 1];
   const dayStops = stops.filter((stop) => stop.day === day);
@@ -58,11 +58,17 @@ export function WorkshopMap() {
     <section className="workshop-current-card" aria-live="polite" aria-label="تفاصيل المحطة المحددة">
       <div className="current-station-number">{String(active.id).padStart(2,"0")}</div>
       <div className="current-station-copy"><span>{dayNames[active.day - 1]} · {active.skill} · {active.minutes} دقيقة</span><h1>{active.title}</h1></div>
-      {active.arrival && active.interior && <button className="visit-station" type="button" onClick={() => { setSceneStep("arrival"); setSceneOpen(true); }}>ادخل المحطة <span aria-hidden="true">←</span></button>}
+      <button className="visit-station" type="button" onClick={() => setStationOpen(true)}>عرض المحطة <span aria-hidden="true">←</span></button>
     </section>
 
     <footer className="workshop-bottom-bar"><div><strong>{dayNames[day - 1]}</strong><span>{dayStops.length} محطات · من ٣ أيام</span></div><div className="workshop-progress-dots" aria-label={`اليوم ${day} من ٣`}>{dayNames.map((name, index) => <span key={name} className={index < day ? "done" : ""} />)}</div><p>كل حلقة تنتهي بـ <b>نجمة + خطوة واحدة</b></p></footer>
 
-    {sceneOpen && active.arrival && active.interior && <div className="station-scene-backdrop" role="presentation" onClick={() => setSceneOpen(false)}><section className="station-scene-dialog" role="dialog" aria-modal="true" aria-labelledby="station-scene-title" onClick={(event) => event.stopPropagation()}><header><div><span>{sceneStep === "arrival" ? "على الطريق إلى المحطة" : "داخل المحطة"}</span><h2 id="station-scene-title">{active.skill}</h2></div><button type="button" className="scene-close" onClick={() => setSceneOpen(false)} aria-label="إغلاق">×</button></header><img src={sceneStep === "arrival" ? active.arrival : active.interior ?? active.arrival} alt={`${sceneStep === "arrival" ? "مشهد الوصول إلى" : "مشهد داخل"} محطة ${active.skill}`} /><footer><div className="scene-steps"><button type="button" className={sceneStep === "arrival" ? "chosen" : ""} onClick={() => setSceneStep("arrival")}>الوصول</button><button type="button" className={sceneStep === "interior" ? "chosen" : ""} onClick={() => active.interior && setSceneStep("interior")} disabled={!active.interior}>داخل المحطة</button></div><button type="button" className="scene-next" onClick={() => active.interior ? sceneStep === "arrival" ? setSceneStep("interior") : setSceneOpen(false) : setSceneOpen(false)}>{active.interior ? sceneStep === "arrival" ? "ادخل المحطة ←" : "العودة للخريطة" : "العودة للخريطة"}</button></footer></section></div>}
+    <Modal open={stationOpen} onClose={() => setStationOpen(false)} labelledBy="workshop-station-title" className="station-sheet">
+      <span className="dialog-emblem" aria-hidden="true">✦</span>
+      <span className="eyebrow">الحلقة {active.id} · {dayNames[active.day - 1]} · {active.minutes} دقيقة</span>
+      <h2 id="workshop-station-title">{active.title}</h2>
+      <p className="muted">{active.note}</p>
+      <button type="button" className="btn btn-primary" onClick={() => setStationOpen(false)}>العودة إلى الخريطة</button>
+    </Modal>
   </main>;
 }

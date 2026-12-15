@@ -1,6 +1,5 @@
 import { useState } from "react";
 import "./WorkshopMap.css";
-import "./WorkshopScenes.css";
 
 type Stop = { id: number; day: number; title: string; skill: string; minutes: number; games: { name: string; minutes: number }[]; note: string; pose?: string; arrival?: string; interior?: string };
 const stops: Stop[] = [

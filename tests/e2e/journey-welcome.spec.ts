@@ -35,6 +35,22 @@ test("the workshop is a separate planet destination with its own map", async ({ 
   await expect(page.locator(".map-viewport")).toHaveCount(0);
 });
 
+test("the standalone workshop page has separated hero text and scrollable content", async ({ page }) => {
+  await page.setViewportSize({ width: 1568, height: 730 });
+  await page.goto("/#/workshop");
+  const pageSurface = page.locator(".workshop-page");
+  await expect(pageSurface).toBeVisible();
+  const eyebrow = await page.locator(".workshop-eyebrow").boundingBox();
+  const title = await page.locator(".workshop-hero h1").boundingBox();
+  expect(eyebrow).not.toBeNull();
+  expect(title).not.toBeNull();
+  expect(eyebrow!.y + eyebrow!.height).toBeLessThanOrEqual(title!.y);
+  const sizes = await pageSurface.evaluate((element) => ({ client: element.clientHeight, scroll: element.scrollHeight }));
+  expect(sizes.scroll).toBeGreaterThan(sizes.client);
+  await pageSurface.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect(page.locator(".workshop-detail")).toBeInViewport();
+});
+
 test("direct lesson links and explicit map links bypass the welcome", async ({ page }) => {
   await seedClassroom(page);
   await page.goto("/#/lesson/1");

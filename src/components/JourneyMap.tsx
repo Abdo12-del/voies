@@ -3,6 +3,7 @@ import { SESSIONS, type LevelId } from "../data/sessions";
 import { CITY_MILESTONES, CITY_ROUTE } from "../lib/cityRoute";
 import { currentSessionId, isLevelComplete, statusOf, type ProgressState } from "../lib/progress";
 import { Icon } from "./icons";
+import "./MapReset.css";
 
 interface Props {
   progress: ProgressState;
@@ -13,6 +14,7 @@ interface Props {
   onStart: (id: number) => void;
   onOpenMilestone: (id: LevelId) => void;
   onVisibleLevel: (id: LevelId) => void;
+  onResetProgress: () => void;
 }
 export interface JourneyMapHandle {
   goToCurrent: (smooth?: boolean) => void;
@@ -30,7 +32,7 @@ const ZOOM_LEVELS = [100, 125, 150, 175, 200] as const;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMap(
-  { progress, unlockingId, justCompletedId, onOpenStation, onStart, onOpenMilestone, onVisibleLevel }, ref,
+  { progress, unlockingId, justCompletedId, onOpenStation, onStart, onOpenMilestone, onVisibleLevel, onResetProgress }, ref,
 ) {
   const viewport = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -164,6 +166,17 @@ export const JourneyMap = forwardRef<JourneyMapHandle, Props>(function JourneyMa
         <output aria-live="polite" aria-label="مستوى التكبير">{ZOOM_LEVELS[zoomIndex]}٪</output>
         <button type="button" onClick={() => changeZoom(-1)} disabled={zoomIndex === 0} aria-label="إبعاد الخريطة" title="إبعاد الخريطة">−</button>
       </div>
+      <button
+        type="button"
+        className="city-reset-button"
+        onClick={onResetProgress}
+        disabled={progress.completed === 0}
+        aria-label="إعادة فتح المحطات من البداية"
+        title="إعادة فتح المحطات من البداية"
+      >
+        <span aria-hidden="true">↺</span>
+        <span className="city-reset-label">رحلة جديدة</span>
+      </button>
       {current ? <section className="city-current current-card" dir="rtl" aria-labelledby="current-station-title">
         <div className="city-current-icon"><Icon name={current.icon} size={25} /></div>
         <div className="city-current-copy"><span>محطتنا القادمة · الحصة {current.id}{current.id === 1 ? " · المنزل" : current.id === 2 ? " · المدرسة" : current.id === 3 ? " · المكتبة" : current.id === 4 ? " · المسرح" : current.id === 5 ? " · ساحة العروض" : current.id === 6 ? " · نادي المبدعين" : ""}</span><h2 id="current-station-title">{current.title}</h2></div>

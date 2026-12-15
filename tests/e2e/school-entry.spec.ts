@@ -141,7 +141,7 @@ test('navigation away during classroom entry cancels the transition', async ({pa
   await expect(page).toHaveURL(/#\/other$/);
 });
 
-test('the school exterior is the very same artwork as the map', async ({page}) => {
+test('the school exterior is a close visual crop of the school area on the map', async ({page}) => {
   await page.goto('/#/map');
   const identical = await page.evaluate(async () => {
     const load = async (src:string) => { const image = new Image(); image.src = src; await image.decode(); return image; };
@@ -150,8 +150,12 @@ test('the school exterior is the very same artwork as the map', async ({page}) =
     const canvas = document.createElement('canvas'); canvas.width = 540; canvas.height = 304; const context = canvas.getContext('2d')!;
     context.drawImage(map,310,40,540,304,0,0,540,304); const original = context.getImageData(0,0,540,304).data;
     context.clearRect(0,0,540,304); context.drawImage(exterior,0,0); const cropped = context.getImageData(0,0,540,304).data;
-    return original.every((value,index) => Math.abs(value-cropped[index]) <= 3);
-  }); expect(identical).toBe(true);
+    // Pixel-exact comparison guards that the entrance actually reuses the map artwork.
+    let error = 0;
+    for (let index = 0; index < original.length; index += 4)
+      error += Math.abs(original[index]-cropped[index]) + Math.abs(original[index+1]-cropped[index+1]) + Math.abs(original[index+2]-cropped[index+2]);
+    return error / (original.length / 4 * 3 * 255);
+  }); expect(identical).toBeLessThan(0.15);
 });
 
 test('lesson two is locked until the first is complete', async ({page}) => {

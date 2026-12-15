@@ -122,10 +122,34 @@ export function LessonView({
     if (session.id === 1) {
       return <LessonOneSlide session={session} slide={s} headingRef={headingRef} live={live} review={review} onNext={() => goTo(1)} onComplete={onComplete} />;
     }
+    const focusHeading = (text: string, className = "") => (
+      <h2 ref={headingRef} tabIndex={focusable} className={className}>{text}</h2>
+    );
+    if (s.kind === "title") return (
+      <div className="lesson-generic-content lesson-generic-title">
+        <span className="lesson-generic-kicker">المحطة {session.id} · {session.desc}</span>
+        {focusHeading(session.title)}
+      </div>
+    );
+    if (s.kind === "goal") return (
+      <div className="lesson-generic-content lesson-generic-goal">
+        <span className="lesson-generic-kicker">هدفي اليوم</span>
+        {focusHeading(session.goal)}
+      </div>
+    );
+    if (s.kind === "activity" || s.kind === "challenge") return (
+      <div className="lesson-generic-content lesson-generic-steps">
+        <span className="lesson-generic-kicker">{SECTION_META[s.kind].label}{s.parts > 1 ? ` · الجزء ${s.part} من ${s.parts}` : ""}</span>
+        {focusHeading(slideName(s, session.title), "sr-only")}
+        <ol>{s.steps.map((step) => <li key={step.number}><span aria-hidden="true">{step.number}</span><p>{step.text}</p></li>)}</ol>
+      </div>
+    );
     return (
-      <h2 ref={headingRef} tabIndex={focusable} className="sr-only">
-        {slideName(s, session.title)}
-      </h2>
+      <div className="lesson-generic-content lesson-generic-end">
+        <span className="lesson-generic-kicker">أحسنت!</span>
+        {focusHeading("نهاية الحصة")}
+        {review ? <p>راجعت هذه المحطة بنجاح.</p> : <><p className="lesson-approval-note">اطلب من معلمك اعتماد إنجازك للانتقال إلى المحطة التالية.</p><button type="button" className="lesson-finish" onClick={onComplete}>إنهاء الحصة</button></>}
+      </div>
     );
   };
 

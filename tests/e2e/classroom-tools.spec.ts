@@ -148,7 +148,7 @@ test("the wheel is available while teaching a lesson, and completion stays one s
   await seedClassroom(page, 0, names);
   await page.goto("/#/map");
   await page.getByRole("button", { name: "ابدأ الحصة", exact: true }).click();
-  await expect(page.locator(".lesson")).toBeVisible();
+  await expect(page.locator(".sisters-lesson")).toBeVisible();
   await openWheel(page);
   expect(names).toContain(await draw(page));
   await page.keyboard.press("Escape");

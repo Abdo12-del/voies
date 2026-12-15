@@ -24,20 +24,17 @@ test("direct lesson links and explicit map links bypass the welcome", async ({ p
   await expect(page.locator(".map-viewport")).toBeVisible();
 });
 
-test("normal motion reveals the actual map in layers and restores keyboard focus", async ({ page }) => {
+test("welcome enters the current map, preserves progress and leaves focus on the map", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await seedClassroom(page, 7);
   await page.goto("/");
   await page.getByRole("button", { name: "هيا نبدأ الرحلة" }).click();
-  const arrival = page.locator(".is-map-arriving");
-  await expect(arrival).toHaveAttribute("inert", "");
-  await expect(page.locator(".journey-welcome.is-exiting")).toHaveCount(1);
-  await expect(page.locator(".is-map-arriving .station").first()).toHaveCSS("animation-name", "journey-piece-arrive");
-  await expect(page.locator(".journey-welcome.is-exiting")).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/map$/);
+  await expect(page.locator(".journey-welcome")).toHaveCount(0);
   await expect(page.locator(".map-viewport")).toBeFocused();
   await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "7");
-  await expect(page.locator(".sister-guide img")).toHaveAttribute("src", "/characters/sister-map-welcome.webp");
-  await expect(page.locator(".laila-guide img")).toHaveAttribute("src", "/characters/laila-wave.webp");
+  await expect(page.getByRole("button", { name: /افتح خريطة مدينة دائرة السؤال/ })).toBeVisible();
+  await expect(page.locator('[data-station="1"]')).toBeVisible();
 });
 
 test("reduced motion enters immediately, while a browser back cancels an in-flight entry", async ({ page }) => {

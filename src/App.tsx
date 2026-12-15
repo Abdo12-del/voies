@@ -16,6 +16,7 @@ import { CreatorsClubLesson } from "./components/CreatorsClubLesson";
 import { StationSheet, type SheetTarget } from "./components/StationSheet";
 import { SpeakerWheel } from "./components/SpeakerWheel";
 import { TeacherPanel } from "./components/TeacherPanel";
+import { WorkshopMap } from "./components/WorkshopMap";
 import type { LevelId } from "./data/sessions";
 import {
   approveNext,
@@ -26,7 +27,7 @@ import {
 } from "./lib/progress";
 
 type Route =
-  { name: "welcome" } | { name: "map" } | { name: "lesson"; id: number; mode: "learn" | "review" };
+  { name: "welcome" } | { name: "map" } | { name: "workshop" } | { name: "lesson"; id: number; mode: "learn" | "review" };
 function parseHash(): Route {
   const match = window.location.hash.match(
     /^#\/lesson\/(\d{1,2})(?:\?mode=(review|learn))?$/,
@@ -37,6 +38,7 @@ function parseHash(): Route {
       id: Number(match[1]),
       mode: match[2] === "review" ? "review" : "learn",
     };
+  if (window.location.hash === "#/workshop") return { name: "workshop" };
   return window.location.hash ? { name: "map" } : { name: "welcome" };
 }
 const reducedMotion = () =>
@@ -339,7 +341,9 @@ export default function App() {
   return (
     <>
       {route.name === "welcome" ? (
-        <JourneyWelcome onStart={beginJourney} />
+        <JourneyWelcome onStart={beginJourney} onWorkshop={() => { window.location.hash = "#/workshop"; setRoute({ name: "workshop" }); }} />
+      ) : route.name === "workshop" ? (
+        <WorkshopMap />
       ) : lesson ? (
         <div key="lesson" className={`app lesson-app${arrivingInRoom && lesson.id === 1 ? " is-room-arriving" : ""}`}
           ref={element => { if (element) element.inert = enteringClassroom; }} aria-hidden={enteringClassroom || undefined}>
@@ -380,6 +384,7 @@ export default function App() {
             onStart={startLesson}
             onOpenMilestone={(level) => setSheet({ kind: "milestone", level })}
             onVisibleLevel={setVisibleLevel}
+            onOpenWorkshop={() => { window.location.hash = "#/workshop"; setRoute({ name: "workshop" }); }}
           />
           <BottomBar
             visibleLevel={visibleLevel}

@@ -43,13 +43,13 @@ const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
 const stationTwoCharacterOrder = ["friend-three", "friend-two", "friend-one"];
 const stationTwoPoseOrder = (pose: string) => stationTwoCharacterOrder.findIndex((character) => pose.replace("mirror:", "").startsWith(character));
 const stationTwoStory: { speaker: string; poses: string[]; text: string }[] = [
-  { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "كيف أُظهر لصديقي أنني أستمع إليه حقًا؟" },
-  { speaker: "الصديق", poses: ["friend-one-listens-facing-right", "mirror:friend-three-listens-facing-right", "friend-two-speaks-facing-left"], text: "أنظر إلى المتحدث بهدوء، وأتركه يكمل فكرته، ولا أقاطعه." },
-  { speaker: "الصديق", poses: ["friend-one-listens-facing-right", "mirror:friend-three-listens-facing-right", "friend-two-speaks-facing-left"], text: "سأحكي لكم: رأيت عصفورًا يبني عشه قرب نافذتنا." },
-  { speaker: "الصديقة الأولى", poses: ["mirror:friend-three-listens-facing-right", "mirror:friend-two-listens-facing-right", "friend-one-speaks-facing-left"], text: "سمعتك تقول إن العصفور يبني عشه قرب النافذة. هل فهمت كلامك؟" },
-  { speaker: "الصديق", poses: ["mirror:friend-three-listens-facing-right", "friend-one-listens-facing-right", "friend-two-speaks-facing-left"], text: "نعم، فهمتني لأنك انتظرت حتى أنهي كلامي. شكرًا لإصغائك!" },
-  { speaker: "الصديقة الثانية", poses: ["friend-two-listens-facing-right", "friend-one-listens-facing-right", "mirror:friend-three-speaks-facing-left"], text: "وأنا سمعت حفيف الأوراق بعد المطر. الآن جاء دوري لأحكي لكم." },
-  { speaker: "الصديقة الأولى", poses: ["mirror:friend-three-listens-facing-right", "mirror:friend-two-listens-facing-right", "friend-one-speaks-facing-left"], text: "تعلمت أن أنظر وأصغي حتى النهاية، ثم أقول ما فهمته وأسأل بلطف." },
+  { speaker: "الصديقة الأولى", poses: ["friend-one-seated-speaks"], text: "كيف أُظهر لصديقي أنني أستمع إليه حقًا؟" },
+  { speaker: "الصديق", poses: ["friend-one-seated-listens", "friend-three-seated-listens", "friend-two-seated-speaks"], text: "أنظر إلى المتحدث بهدوء، وأتركه يكمل فكرته، ولا أقاطعه." },
+  { speaker: "الصديق", poses: ["friend-one-seated-listens", "friend-three-seated-listens", "friend-two-seated-speaks"], text: "سأحكي لكم: رأيت عصفورًا يبني عشه قرب نافذتنا." },
+  { speaker: "الصديقة الأولى", poses: ["friend-three-seated-listens", "friend-two-seated-listens", "friend-one-seated-speaks"], text: "سمعتك تقول إن العصفور يبني عشه قرب النافذة. هل فهمت كلامك؟" },
+  { speaker: "الصديق", poses: ["friend-three-seated-listens", "friend-one-seated-listens", "friend-two-seated-speaks"], text: "نعم، فهمتني لأنك انتظرت حتى أنهي كلامي. شكرًا لإصغائك!" },
+  { speaker: "الصديقة الثانية", poses: ["mirror:friend-two-seated-listens", "friend-one-seated-listens", "friend-three-seated-speaks"], text: "وأنا سمعت حفيف الأوراق بعد المطر. الآن جاء دوري لأحكي لكم." },
+  { speaker: "الصديقة الأولى", poses: ["friend-three-seated-listens", "friend-two-seated-listens", "friend-one-seated-speaks"], text: "تعلمت أن أنظر وأصغي حتى النهاية، ثم أقول ما فهمته وأسأل بلطف." },
 ];
 
 export function WorkshopMap() {
@@ -122,7 +122,7 @@ export function WorkshopMap() {
     {journeyActive && <div className={`workshop-entry-scene station-${journeyStation} ${journeyArrived ? "arrived" : ""}`} role="dialog" aria-modal="true" aria-labelledby="workshop-entry-title">
       {journeyFrames.map((src, index) => <img key={src} src={src} alt="" className={`workshop-entry-frame workshop-entry-frame-${index + 1}`} onAnimationEnd={index === journeyFrames.length - 1 ? () => setJourneyArrived(true) : undefined} />)}
       {journeyArrived && <>
-        <div className={`workshop-entry-characters ${storyBeat.poses.length === 1 ? "is-solo" : "is-ensemble"}`} aria-hidden="true">
+        <div className={`workshop-entry-characters ${journeyStation === 2 ? "is-seated" : storyBeat.poses.length === 1 ? "is-solo" : "is-ensemble"}`} aria-hidden="true">
           {(journeyStation === 2 ? [...storyBeat.poses].sort((a, b) => stationTwoPoseOrder(a) - stationTwoPoseOrder(b)) : storyBeat.poses).map((pose) => {
             const mirrored = pose.startsWith("mirror:");
             const asset = mirrored ? pose.slice("mirror:".length) : pose;

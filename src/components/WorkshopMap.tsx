@@ -27,7 +27,7 @@ const stationOneJourney = [
 const stationTwoJourney = [
   "/characters/workshop/scenes/station-02-approach.png",
   "/characters/workshop/scenes/station-02-threshold.png",
-  "/characters/workshop/scenes/station-02-inside.png",
+  "/characters/workshop/scenes/station-02-interior-no-seating.png",
 ] as const;
 const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
   { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "وصلنا إلى المحطة! كيف ندخل ونبدأ؟" },
@@ -126,7 +126,10 @@ export function WorkshopMap() {
           {(journeyStation === 2 ? [...storyBeat.poses].sort((a, b) => stationTwoPoseOrder(a) - stationTwoPoseOrder(b)) : storyBeat.poses).map((pose) => {
             const mirrored = pose.startsWith("mirror:");
             const asset = mirrored ? pose.slice("mirror:".length) : pose;
-            return <img key={pose} className={mirrored ? "is-mirrored" : ""} src={`/characters/workshop/arrival/poses/${asset}.png`} alt="" />;
+            const sceneAsset = journeyStation === 2
+              ? asset.replace("-seated-speaks", "-on-sofa").replace("-seated-listens", "-on-sofa-listens")
+              : asset;
+            return <img key={pose} className={mirrored ? "is-mirrored" : ""} src={`/characters/workshop/arrival/poses/${sceneAsset}.png`} alt="" />;
           })}
         </div>
         <section className="workshop-story-card" aria-labelledby="workshop-entry-title" aria-live="polite">

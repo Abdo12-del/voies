@@ -172,7 +172,7 @@
 .workshop-entry-scene.arrived .workshop-entry-frame { display: none; animation: none; }
 .workshop-entry-scene.arrived .workshop-entry-frame-3 { display: block; opacity: 1; transform: none; }
 .workshop-entry-characters { position: absolute; z-index: 1; left: 2vw; bottom: 4vh; display: flex; align-items: flex-end; justify-content: center; gap: clamp(0px, .6vw, 10px); width: 43vw; pointer-events: none; animation: workshop-characters-found .45s ease-out both; }
-.workshop-entry-characters.is-solo { width: 24vw; }
+.workshop-entry-characters.is-solo { left: 29vw; width: 20vw; }
 .workshop-entry-characters img { display: block; height: min(48vh, 420px); width: auto; object-fit: contain; }
 .workshop-entry-characters.is-ensemble img:nth-child(3) { height: min(42vh, 365px); }
 @keyframes workshop-characters-found { from { opacity: 0; } to { opacity: 1; } }
@@ -231,7 +231,9 @@
   .workshop-zoom { left: 9px; top: 45%; }
   .workshop-zoom button { width: 34px; height: 36px; font-size: 22px; }
   .workshop-entry-characters { left: 50%; bottom: 32vh; width: 100%; transform: translateX(-50%); gap: 0; }
+  .workshop-entry-characters.is-solo { left: 30%; bottom: 32vh; width: 40%; transform: translateX(-50%); }
   .workshop-entry-characters img { height: min(30vh, 245px); }
+  .workshop-entry-characters.is-solo img { height: min(38vh, 300px); }
   .workshop-entry-characters img:nth-child(3) { height: min(26vh, 215px); }
   .workshop-story-card { right: 10px; left: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; padding: 12px 14px; border-radius: 16px; }
   .workshop-story-heading { font-size: 9px; }

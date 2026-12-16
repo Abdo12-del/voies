@@ -1,0 +1,289 @@
+/* Workshop destination follows the same map-first, full-viewport language as the storyteller city. */
+.workshop-page {
+  --map-ink: #4c3943;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--map-ink);
+  background: #dce8c7;
+  font-family: Tajawal, sans-serif;
+}
+.workshop-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #b7d78f;
+}
+.workshop-map::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  z-index: 0;
+  background: linear-gradient(#f5e8ce44, #d4debd66), url('/city/workshop-city-map-station01.png') center / cover;
+  filter: blur(10px);
+  transform: scale(1.04);
+}
+.workshop-map-world {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: center;
+  transition: transform .25s ease;
+}
+.workshop-page.journey-zooming .workshop-map-world {
+  transition: transform 1.05s cubic-bezier(.2,.72,.22,1);
+  will-change: transform;
+}
+.workshop-map-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+.workshop-map-world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #fff7 0%, transparent 21%, transparent 63%, #d9e3c455 100%);
+  pointer-events: none;
+}
+.workshop-hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.workshop-hud > * { pointer-events: auto; }
+.workshop-back {
+  position: absolute; top: max(18px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left));
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px;
+  border: 1px solid #eadac3; border-radius: 16px; background: #fffaf1ed; color: #6a5559;
+  box-shadow: 0 4px 16px #352c2e20; font-size: 13px; font-weight: 800; text-decoration: none;
+}
+.workshop-back:hover { background: white; transform: translateY(-1px); }
+.workshop-brand {
+  position: absolute; top: max(17px, env(safe-area-inset-top)); right: max(22px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid #eadac3;
+  border-radius: 18px; background: #fffaf1ed; box-shadow: 0 4px 16px #352c2e20;
+}
+.workshop-brand > span { color: #e3a53e; font-size: 25px; line-height: 1; }
+.workshop-brand strong, .workshop-brand small { display: block; }
+.workshop-brand strong { color: #4c3943; font-size: 17px; line-height: 1.2; }
+.workshop-brand small { color: #93645d; font-size: 10px; font-weight: 700; }
+.workshop-days {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 7px; padding: 5px; border: 1px solid #eadac3; border-radius: 19px;
+  background: #fffaf1ed; box-shadow: 0 4px 16px #352c2e20;
+}
+.day-pill {
+  min-width: 118px; display: grid; grid-template-columns: 33px auto; grid-template-rows: auto auto;
+  align-items: center; column-gap: 7px; padding: 5px 10px; border: 1px solid transparent;
+  border-radius: 14px; background: transparent; color: #5b4b51; text-align: right; cursor: pointer;
+  transition: background .18s, border-color .18s, transform .18s;
+}
+.day-pill:hover { transform: translateY(-1px); background: #fff; }
+.day-pill.selected { border-color: #e6bd70; background: #fff4d7; box-shadow: 0 2px 0 #d7af65; }
+.day-number { grid-row: 1 / 3; width: 31px; height: 31px; display: grid; place-items: center; border-radius: 11px; background: #f8e8c4; color: #9b7135; font-size: 13px; font-weight: 900; }
+.day-pill.coral .day-number { background: #f7dfd6; color: #a65b51; }
+.day-pill.lilac .day-number { background: #e8e0f5; color: #706191; }
+.day-pill > span:nth-child(2) { font-size: 12px; font-weight: 900; line-height: 1.15; }
+.day-pill small { color: #92868a; font-size: 9px; line-height: 1.15; }
+.workshop-neighborhood-title {
+  position: absolute; top: 112px; right: 25px; z-index: 2; display: flex; flex-direction: column;
+  gap: 2px; padding: 8px 13px; border: 1px solid #e8d8bf; border-radius: 13px;
+  background: #fffaf1e8; box-shadow: 0 3px 10px #453b3624; text-align: right;
+}
+.workshop-neighborhood-title strong { color: #563c43; font-size: 15px; line-height: 1.25; }
+.workshop-neighborhood-title small { color: #7b7970; font-size: 10px; }
+.workshop-stops { position: absolute; inset: 0; z-index: 3; }
+.workshop-stop-wrap { position: absolute; width: 48px; height: 48px; transform: translate(-50%, -50%); }
+.workshop-stop-wrap.stop-1 { left: 10%; top: 72%; }
+.workshop-stop-wrap.stop-2 { left: 25%; top: 46%; }
+.workshop-stop-wrap.stop-3 { left: 39%; top: 51%; }
+.workshop-stop-wrap.stop-4 { left: 51%; top: 67%; }
+.workshop-stop-wrap.stop-5 { left: 63%; top: 47%; }
+.workshop-stop-wrap.stop-6 { left: 76%; top: 42%; }
+.workshop-stop-wrap.stop-7 { left: 89%; top: 60%; }
+.workshop-stop {
+  position: relative; width: 44px; height: 44px; display: grid; place-content: center; justify-items: center;
+  border: 3px solid #fff5dc; border-radius: 50%; background: #756975; color: white;
+  box-shadow: 0 3px 0 #4b3d48, 0 5px 11px #352b3066; cursor: pointer;
+  transition: transform .18s, box-shadow .18s, background .18s;
+}
+.workshop-stop-wrap:nth-child(3n + 2) .workshop-stop { background: #ad765a; box-shadow: 0 3px 0 #744d3d, 0 5px 11px #352b3066; }
+.workshop-stop-wrap:nth-child(3n) .workshop-stop { background: #8a7749; box-shadow: 0 3px 0 #5c4d2e, 0 5px 11px #352b3066; }
+.workshop-stop-wrap.active { z-index: 5; }
+.workshop-stop-wrap.active .workshop-stop { background: #ad4e52; border-color: #fff4ce; box-shadow: 0 3px 0 #743138, 0 0 0 6px #ffdb7fbe, 0 7px 14px #432a3273; transform: scale(1.05); }
+.workshop-stop:hover { transform: translateY(-3px); }
+.stop-icon { font-size: 17px; line-height: 1; font-weight: 900; }
+.stop-num { margin-top: 1px; font-size: 9px; line-height: 1; font-weight: 900; opacity: .85; }
+.stop-label {
+  position: absolute; top: 51px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 3px 9px; border: 1px solid #e6c17e; border-radius: 9px; background: #fff9e9;
+  color: #6c4048; box-shadow: 0 2px 5px #46333333; font-size: 11px; font-weight: 800;
+}
+.workshop-stop-wrap.active .stop-label { border-color: #d7a452; color: #683d45; }
+.map-caption {
+  position: absolute; left: 50%; bottom: 144px; z-index: 4; transform: translateX(-50%);
+  margin: 0; padding: 5px 12px; border: 1px solid #eadac3; border-radius: 99px;
+  background: #fffaf1dc; color: #746366; box-shadow: 0 2px 8px #352b3024;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.workshop-zoom {
+  position: absolute; z-index: 12; left: 22px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; padding: 4px;
+  border: 1px solid #eadac3; border-radius: 16px; background: #fffaf1f5;
+  box-shadow: 0 4px 16px #352c2e28; color: #683e46;
+}
+.workshop-zoom button { width: 42px; height: 42px; border: 0; border-radius: 11px; background: transparent; color: inherit; font-size: 25px; font-weight: 800; }
+.workshop-zoom button:hover:not(:disabled) { background: #f5e5d9; }
+.workshop-zoom button:disabled { opacity: .35; cursor: not-allowed; }
+.workshop-zoom output { font-size: 11px; font-weight: 800; direction: ltr; }
+.workshop-current-card {
+  position: absolute; z-index: 11; left: 50%; bottom: 80px; transform: translateX(-50%);
+  width: min(560px, calc(100% - 36px)); max-height: min(160px, 24vh); overflow: auto;
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+  border: 1px solid #eadac3; border-radius: 20px; background: #fffaf1f5;
+  box-shadow: 0 6px 22px #3b2b2e38;
+}
+.current-station-number { flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: #f9e4d7; color: #934751; font-size: 16px; font-weight: 900; }
+.station-hero-pose { flex: 0 0 76px; width: 76px; height: 66px; object-fit: contain; object-position: center bottom; mix-blend-mode: multiply; }
+.current-station-copy { min-width: 0; flex: 1; }
+.current-station-copy > span { display: block; color: #865456; font-size: 10px; font-weight: 800; line-height: 1.25; }
+.current-station-copy h1 { color: #392c3a; font-family: Tajawal, sans-serif; font-size: 17px; font-weight: 900; line-height: 1.3; }
+.current-station-copy p { margin-top: 2px; color: #6f7075; font-size: 11px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.episode-games { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; list-style: none; padding: 0; margin: 5px 0 0; }
+.episode-games::-webkit-scrollbar { display: none; }
+.episode-games li { flex: 0 0 auto; display: flex; gap: 5px; align-items: center; padding: 3px 7px; border: 1px solid #eee4d6; border-radius: 8px; background: #f7f6ef; color: #52605d; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.episode-games li small { color: #a56b4c; font-size: 9px; font-weight: 900; }
+.visit-station { flex: 0 0 auto; min-height: 42px; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: #934751; color: white; box-shadow: 0 3px 0 #6d323c; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.visit-station:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.workshop-page.journey-active .workshop-map-world { transition: transform 1.15s cubic-bezier(.35,0,.55,1); will-change: transform; }
+.workshop-page.journey-active .workshop-hud, .workshop-page.journey-active .workshop-current-card, .workshop-page.journey-active .workshop-zoom, .workshop-page.journey-active .workshop-bottom-bar { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+.workshop-entry-scene { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: transparent; }
+.workshop-entry-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; will-change: opacity, transform; transform-origin: center center; animation-duration: 5.5s; animation-delay: 1.15s; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+.workshop-entry-frame-1 { animation-name: workshop-entry-approach; }
+.workshop-entry-frame-2 { animation-name: workshop-entry-doorway; }
+.workshop-entry-frame-3 { animation-name: workshop-entry-inside; }
+.workshop-entry-frame-4 { animation-name: workshop-entry-room; animation-duration: 3s; animation-delay: 6s; }
+@keyframes workshop-entry-approach { 0%, 8% { opacity: 0; transform: scale(1); } 18%, 34% { opacity: 1; transform: scale(1.02); } 45%, 100% { opacity: 0; transform: scale(1.10); } }
+@keyframes workshop-entry-doorway { 0%, 35% { opacity: 0; transform: scale(1); } 46%, 66% { opacity: 1; transform: scale(1.03); } 78%, 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes workshop-entry-inside { 0%, 68% { opacity: 0; transform: scale(1.06); } 82%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes workshop-entry-room { 0%, 18% { opacity: 0; transform: scale(1.05); } 60%, 100% { opacity: 1; transform: scale(1); } }
+.workshop-entry-scene.arrived .workshop-entry-frame { display: none; animation: none; }
+.workshop-entry-scene.arrived.station-1 .workshop-entry-frame-4,
+.workshop-entry-scene.arrived.station-2 .workshop-entry-frame-3 { display: block; opacity: 1; transform: none; }
+.workshop-entry-characters { position: absolute; z-index: 1; left: 2vw; bottom: 4vh; display: flex; align-items: flex-end; justify-content: center; gap: clamp(12px, 1.2vw, 20px); width: 43vw; pointer-events: none; animation: workshop-characters-found .45s ease-out both; }
+.workshop-entry-characters.is-solo { left: 29vw; width: 20vw; gap: 0; }
+.workshop-entry-characters img { display: block; height: min(43vh, 375px); width: auto; object-fit: contain; }
+.workshop-entry-characters.is-solo img { height: min(48vh, 420px); }
+.workshop-entry-characters img.is-mirrored { transform: scaleX(-1); }
+.workshop-entry-characters.is-seated { inset: 0; left: 0; bottom: 0; display: block; width: auto; height: auto; transform: none; }
+.workshop-entry-characters.is-seated img { position: absolute; width: auto; object-fit: contain; }
+.workshop-entry-characters.is-seated img[src*="friend-one-on-sofa"] { left: 27vw; bottom: 8vh; height: min(47vh, 340px); }
+.workshop-entry-characters.is-seated img[src*="friend-two-on-sofa"] { left: 46vw; bottom: 8vh; height: min(44vh, 320px); }
+.workshop-entry-characters.is-seated img[src*="friend-three-on-sofa"] { left: 65vw; bottom: 8vh; height: min(47vh, 340px); }
+.workshop-entry-scene.station-2 .workshop-story-card { top: max(18px, 3vh); right: max(18px, 4vw); bottom: auto; width: min(510px, 44vw); }
+@keyframes workshop-characters-found { from { opacity: 0; } to { opacity: 1; } }
+.workshop-entry-caption { position: absolute; z-index: 2; inset-inline: 18px; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px; width: fit-content; max-width: calc(100% - 36px); margin-inline: auto; padding: 12px 18px; border: 1px solid #eadac3; border-radius: 18px; background: #fffaf1ed; color: #593c44; box-shadow: 0 5px 18px #352c2e35; text-align: center; }
+.workshop-entry-caption span { font-size: 14px; font-weight: 900; }
+.workshop-entry-caption button { min-height: 38px; padding: 8px 14px; border: 0; border-radius: 11px; background: #934751; color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.workshop-story-card { position: absolute; z-index: 2; right: max(18px, 4vw); bottom: max(24px, 5vh); width: min(510px, 49vw); padding: 19px 22px 16px; border: 1px solid #eadac3; border-radius: 22px; background: #fffaf1f2; color: #593c44; box-shadow: 0 8px 26px #352c2e35; }
+.workshop-story-heading { display: flex; justify-content: space-between; gap: 12px; color: #93604d; font-size: 11px; font-weight: 900; }
+.workshop-story-card h1 { margin: 10px 0 5px; color: #633d46; font-size: 17px; font-weight: 900; }
+.workshop-story-card p { margin: 0; min-height: 48px; color: #4e4749; font-size: 17px; line-height: 1.65; font-weight: 700; }
+.workshop-story-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.workshop-story-nav button { min-height: 38px; padding: 7px 15px; border: 0; border-radius: 11px; background: #934751; color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.workshop-story-nav button:disabled { background: #d8cbc0; color: #786d68; cursor: default; }
+.workshop-bottom-bar {
+  position: absolute; z-index: 10; left: 18px; right: 18px; bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 7px 14px; border: 1px solid #eadac3; border-radius: 16px;
+  background: #fffaf1e8; color: #6d5a5d; box-shadow: 0 4px 16px #352c2e20;
+}
+.workshop-bottom-bar > div:first-child { display: flex; align-items: baseline; gap: 9px; }
+.workshop-bottom-bar strong { color: #593c44; font-size: 12px; }
+.workshop-bottom-bar span { color: #8c7e7e; font-size: 10px; }
+.workshop-progress-dots { display: flex; align-items: center; gap: 5px; }
+.workshop-progress-dots span { width: 22px; height: 6px; border-radius: 99px; background: #e8dfd1; }
+.workshop-progress-dots span.done { background: #c78947; }
+.workshop-bottom-bar p { color: #7b6b6b; font-size: 10px; }
+.workshop-bottom-bar b { color: #8d6442; }
+@media (max-width: 760px) {
+  .workshop-back { top: 11px; left: 10px; min-height: 39px; padding: 6px 9px; font-size: 11px; }
+  .workshop-back span { max-width: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .workshop-brand { top: 10px; right: 10px; padding: 6px 9px; }
+  .workshop-brand strong { font-size: 14px; }
+  .workshop-brand small { font-size: 8px; }
+  .workshop-brand > span { font-size: 20px; }
+  .workshop-days { top: 61px; width: calc(100% - 20px); justify-content: center; gap: 4px; padding: 4px; }
+  .day-pill { min-width: 0; flex: 1 1 0; grid-template-columns: 26px auto; column-gap: 5px; padding: 4px 5px; }
+  .day-number { width: 25px; height: 25px; border-radius: 9px; font-size: 11px; }
+  .day-pill > span:nth-child(2) { font-size: 10px; }
+  .day-pill small { font-size: 8px; }
+  .workshop-neighborhood-title { top: 111px; right: 10px; padding: 6px 9px; }
+  .workshop-neighborhood-title strong { font-size: 12px; }
+  .workshop-neighborhood-title small { font-size: 9px; }
+  .workshop-stop-wrap { width: 42px; height: 42px; }
+  .workshop-stop { width: 38px; height: 38px; border-width: 2px; }
+  .stop-icon { font-size: 14px; }
+  .stop-num { font-size: 8px; }
+  .stop-label { top: 43px; padding: 2px 6px; font-size: 9px; }
+  .workshop-stop-wrap.stop-1 { left: 12%; top: 73%; }
+  .workshop-stop-wrap.stop-2 { left: 29%; top: 49%; }
+  .workshop-stop-wrap.stop-3 { left: 48%; top: 55%; }
+  .workshop-stop-wrap.stop-4 { left: 68%; top: 70%; }
+  .workshop-stop-wrap.stop-5 { left: 87%; top: 55%; }
+  .workshop-stop-wrap.stop-6 { left: 78%; top: 34%; }
+  .workshop-stop-wrap.stop-7 { left: 53%; top: 34%; }
+  .map-caption { bottom: 165px; max-width: 88%; text-align: center; white-space: normal; font-size: 9px; }
+  .workshop-zoom { left: 9px; top: 45%; }
+  .workshop-zoom button { width: 34px; height: 36px; font-size: 22px; }
+  .workshop-entry-characters { left: 50%; bottom: 32vh; width: 100%; transform: translateX(-50%); gap: clamp(8px, 2vw, 14px); }
+  .workshop-entry-characters.is-solo { left: 30%; bottom: 32vh; width: 40%; transform: translateX(-50%); gap: 0; }
+  .workshop-entry-characters img { height: min(27vh, 225px); }
+  .workshop-entry-characters.is-solo img { height: min(38vh, 300px); }
+  .workshop-story-card { right: 10px; left: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; padding: 12px 14px; border-radius: 16px; }
+  .workshop-entry-scene.station-2 .workshop-story-card { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; }
+  .workshop-entry-characters.is-seated { inset: 0; left: 0; bottom: 0; width: auto; height: auto; transform: none; }
+  .workshop-entry-characters.is-seated img[src*="friend-one-on-sofa"] { left: 4vw; bottom: 25vh; height: min(25vh, 180px); }
+  .workshop-entry-characters.is-seated img[src*="friend-two-on-sofa"] { left: 36vw; bottom: 25vh; height: min(23vh, 165px); }
+  .workshop-entry-characters.is-seated img[src*="friend-three-on-sofa"] { left: 68vw; bottom: 25vh; height: min(25vh, 180px); }
+  .workshop-story-heading { font-size: 9px; }
+  .workshop-story-card h1 { margin: 6px 0 3px; font-size: 14px; }
+  .workshop-story-card p { min-height: 42px; font-size: 13px; line-height: 1.45; }
+  .workshop-story-nav { margin-top: 8px; }
+  .workshop-story-nav button { min-height: 34px; padding: 5px 12px; font-size: 11px; }
+  .workshop-entry-caption { bottom: max(10px, env(safe-area-inset-bottom)); padding: 9px 12px; }
+  .workshop-entry-caption span { font-size: 12px; }
+  .workshop-current-card { bottom: 69px; width: calc(100% - 20px); max-height: 25vh; gap: 7px; padding: 8px; border-radius: 15px; }
+  .current-station-number { flex-basis: 34px; width: 34px; height: 36px; border-radius: 10px; font-size: 13px; }
+  .station-hero-pose { flex-basis: 48px; width: 48px; height: 54px; }
+  .current-station-copy > span { font-size: 8px; }
+  .current-station-copy h1 { font-size: 13px; }
+  .current-station-copy p { font-size: 9px; -webkit-line-clamp: 1; }
+  .episode-games { margin-top: 3px; }
+  .episode-games li { padding: 2px 5px; font-size: 8px; }
+  .episode-games li small { font-size: 8px; }
+  .visit-station { min-height: 36px; padding: 6px 8px; border-radius: 10px; font-size: 10px; }
+  .workshop-bottom-bar { left: 8px; right: 8px; bottom: max(7px, env(safe-area-inset-bottom)); min-height: 40px; padding: 5px 8px; gap: 7px; border-radius: 12px; }
+  .workshop-bottom-bar strong { font-size: 10px; }
+  .workshop-bottom-bar span, .workshop-bottom-bar p { font-size: 8px; }
+  .workshop-progress-dots { gap: 3px; }
+  .workshop-progress-dots span { width: 13px; height: 5px; }
+}
+@media (max-width: 390px) {
+  .workshop-bottom-bar p { display: none; }
+  .workshop-current-card { gap: 5px; }
+  .station-hero-pose { display: none; }
+}
+@media (max-height: 550px) and (min-width: 761px) {
+  .workshop-days { top: 13px; }
+  .workshop-brand, .workshop-back { top: 12px; }
+  .workshop-neighborhood-title { top: 75px; }
+  .workshop-current-card { bottom: 66px; max-height: 26vh; padding: 7px 10px; }
+  .map-caption { bottom: 126px; }
+  .workshop-bottom-bar { min-height: 40px; bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .day-pill, .workshop-stop, .workshop-map-world { transition: none; } }

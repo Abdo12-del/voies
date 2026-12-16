@@ -6,6 +6,7 @@ import { HouseEntry } from "./components/HouseEntry";
 import { SchoolEntry, SchoolClassroomEntry, SchoolClassroom } from "./components/SchoolEntry";
 import { JourneyMap, type JourneyMapHandle } from "./components/JourneyMap";
 import { JourneyWelcome } from "./components/JourneyWelcome";
+import { WorkshopMap } from "./components/WorkshopMap";
 import { LessonView } from "./components/LessonView";
 import { SistersLesson } from "./components/SistersLesson";
 import { SchoolLesson } from "./components/SchoolLesson";
@@ -28,8 +29,9 @@ import {
 } from "./lib/progress";
 
 type Route =
-  { name: "welcome" } | { name: "map" } | { name: "lesson"; id: number; mode: "learn" | "review" };
+  { name: "welcome" } | { name: "map" } | { name: "workshop" } | { name: "lesson"; id: number; mode: "learn" | "review" };
 function parseHash(): Route {
+  if (window.location.hash === "#/workshop") return { name: "workshop" };
   const match = window.location.hash.match(
     /^#\/lesson\/(\d{1,2})(?:\?mode=(review|learn))?$/,
   );
@@ -110,7 +112,14 @@ export default function App() {
     setRoute({ name: "map" });
     window.location.hash = "#/map";
   }, []);
-  const beginJourney = useCallback(() => {
+  const beginJourney = useCallback((destinationId?: string) => {
+    if (destinationId === "question-workshop") {
+      setEnteringMap(false);
+      focusMapAfterArrival.current = false;
+      setRoute({ name: "workshop" });
+      window.location.hash = "#/workshop";
+      return;
+    }
     focusMapAfterArrival.current = true;
     if (reducedMotion()) {
       goMap();
@@ -347,6 +356,8 @@ export default function App() {
     <>
       {route.name === "welcome" ? (
         <JourneyWelcome onStart={beginJourney} />
+      ) : route.name === "workshop" ? (
+        <WorkshopMap />
       ) : lesson ? (
         <div key="lesson" className={`app lesson-app${arrivingInRoom && lesson.id === 1 ? " is-room-arriving" : ""}`}
           ref={element => { if (element) element.inert = enteringClassroom; }} aria-hidden={enteringClassroom || undefined}>

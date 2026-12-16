@@ -172,7 +172,8 @@
 @keyframes workshop-entry-inside { 0%, 68% { opacity: 0; transform: scale(1.06); } 82%, 100% { opacity: 1; transform: scale(1); } }
 @keyframes workshop-entry-room { 0%, 18% { opacity: 0; transform: scale(1.05); } 60%, 100% { opacity: 1; transform: scale(1); } }
 .workshop-entry-scene.arrived .workshop-entry-frame { display: none; animation: none; }
-.workshop-entry-scene.arrived .workshop-entry-frame-4 { display: block; opacity: 1; transform: none; }
+.workshop-entry-scene.arrived.station-1 .workshop-entry-frame-4,
+.workshop-entry-scene.arrived.station-2 .workshop-entry-frame-3 { display: block; opacity: 1; transform: none; }
 .workshop-entry-characters { position: absolute; z-index: 1; left: 2vw; bottom: 4vh; display: flex; align-items: flex-end; justify-content: center; gap: clamp(12px, 1.2vw, 20px); width: 43vw; pointer-events: none; animation: workshop-characters-found .45s ease-out both; }
 .workshop-entry-characters.is-solo { left: 29vw; width: 20vw; gap: 0; }
 .workshop-entry-characters img { display: block; height: min(43vh, 375px); width: auto; object-fit: contain; }

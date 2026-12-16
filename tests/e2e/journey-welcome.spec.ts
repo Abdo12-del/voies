@@ -97,6 +97,22 @@ test("the workshop mirrors the old map's full-screen HUD layout without clipping
   expect(geometry).toEqual({ cardInsideViewport: true, barInsideViewport: true, cardOverlapsBar: false });
 });
 
+test("station two travels from its mapped building through the threshold into the listening room", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1568, height: 730 });
+  await page.goto("/#/workshop");
+  await page.locator(".workshop-stop").nth(1).click();
+  const journey = page.locator(".workshop-entry-scene.station-2.arrived");
+  await expect(journey).toBeVisible();
+  await expect(journey.locator(".workshop-entry-frame-1")).toHaveAttribute("src", /station-02-approach\.png$/);
+  await expect(journey.locator(".workshop-entry-frame-2")).toHaveAttribute("src", /station-02-threshold\.png$/);
+  await expect(journey.locator(".workshop-entry-frame-3")).toHaveAttribute("src", /station-02-inside\.png$/);
+  await expect(journey.getByRole("heading", { name: "مرحبًا بكم في مساحة الإصغاء" })).toBeVisible();
+  await expect(journey.locator(".workshop-entry-characters")).toHaveCount(0);
+  await journey.getByRole("button", { name: "العودة إلى الخريطة" }).click();
+  await expect(page.locator(".workshop-entry-scene")).toHaveCount(0);
+});
+
 test("direct lesson links and explicit map links bypass the welcome", async ({ page }) => {
   await seedClassroom(page);
   await page.goto("/#/lesson/1");

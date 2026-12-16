@@ -24,6 +24,11 @@ const stationOneJourney = [
   "/characters/workshop/scenes/station-01-interior.png",
   "/characters/workshop/scenes/station-01-inside-room.png",
 ] as const;
+const stationTwoJourney = [
+  "/characters/workshop/scenes/station-02-approach.png",
+  "/characters/workshop/scenes/station-02-threshold.png",
+  "/characters/workshop/scenes/station-02-inside.png",
+] as const;
 const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
   { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "وصلنا إلى المحطة! كيف ندخل ونبدأ؟" },
   { speaker: "الصديق", poses: ["friend-two-signals"], text: "ندخل بهدوء ونقف في مكاننا، ثم ننتظر إشارة البدء." },
@@ -42,24 +47,30 @@ export function WorkshopMap() {
   const [stationOpen, setStationOpen] = useState(false);
   const [journeyActive, setJourneyActive] = useState(false);
   const [journeyArrived, setJourneyArrived] = useState(false);
+  const [journeyStation, setJourneyStation] = useState<1 | 2>(1);
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
   const active = stops[selected - 1];
   const dayStops = stops.filter((stop) => stop.day === day);
   const chooseDay = (value: number) => { setDay(value); setSelected(stops.find((stop) => stop.day === value)!.id); };
-  const startStationOneJourney = () => {
-    setDialogueIndex(0);
+  const startJourney = (station: 1 | 2) => {
+    setJourneyStation(station);
+    if (station === 1) setDialogueIndex(0);
     setJourneyArrived(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setJourneyActive(true);
   };
+  const journeyFrames = journeyStation === 1 ? stationOneJourney : stationTwoJourney;
   const storyBeat = stationOneStory[dialogueIndex];
   const isLastStoryBeat = dialogueIndex === stationOneStory.length - 1;
-  const finishStationOneStory = () => {
+  const finishJourney = () => {
     setJourneyActive(false);
     setJourneyArrived(false);
     setDialogueIndex(0);
   };
-  const selectStop = (stopId: number) => { setSelected(stopId); if (stopId === 1) startStationOneJourney(); };
+  const selectStop = (stopId: number) => {
+    setSelected(stopId);
+    if (stopId === 1 || stopId === 2) startJourney(stopId);
+  };
   return <main className={`workshop-page ${journeyActive ? "journey-active" : ""}`} dir="rtl">
     <header className="workshop-hud">
       <a className="workshop-back" href="#/map" aria-label="العودة إلى عالم المتحدث الصغير">↩ <span>العودة إلى عالم المتحدث الصغير</span></a>
@@ -68,7 +79,7 @@ export function WorkshopMap() {
     </header>
 
     <section className={`workshop-map ${dayColors[day - 1]}`} aria-label={`${dayNames[day - 1]}: خريطة حيّ الورشة`}>
-      <div className="workshop-map-world" style={{ transform: journeyActive ? "scale(1.8)" : `scale(${zoom})`, transformOrigin: journeyActive ? "10% 72%" : "center" }}>
+      <div className="workshop-map-world" style={{ transform: journeyActive ? "scale(1.8)" : `scale(${zoom})`, transformOrigin: journeyActive ? (journeyStation === 1 ? "10% 72%" : "25% 46%") : "center" }}>
         <img className="workshop-map-art" src="/city/workshop-city-map-station01.png" alt="" aria-hidden="true" />
         <div className="workshop-neighborhood-title"><strong>{day === 1 ? "حيّ البدايات" : day === 2 ? "حيّ الصوت والحضور" : "ساحة الأداء الكبير"}</strong><small>{day === 3 ? "نصل إلى العرض الأمامي" : "اختر محطة لتستكشفها"}</small></div>
         <div className="workshop-stops">{dayStops.map((stop, index) => <div key={stop.id} className={`workshop-stop-wrap stop-${index + 1} ${selected === stop.id ? "active" : ""}`}>
@@ -91,14 +102,14 @@ export function WorkshopMap() {
     <section className="workshop-current-card" aria-live="polite" aria-label="تفاصيل المحطة المحددة">
       <div className="current-station-number">{String(active.id).padStart(2,"0")}</div>
       <div className="current-station-copy"><span>{dayNames[active.day - 1]} · {active.skill} · {active.minutes} دقيقة</span><h1>{active.title}</h1></div>
-      <button className="visit-station" type="button" onClick={() => active.id === 1 ? startStationOneJourney() : setStationOpen(true)}>ادخل المحطة <span aria-hidden="true">←</span></button>
+      <button className="visit-station" type="button" onClick={() => active.id === 1 || active.id === 2 ? startJourney(active.id) : setStationOpen(true)}>ادخل المحطة <span aria-hidden="true">←</span></button>
     </section>
 
     <footer className="workshop-bottom-bar"><div><strong>{dayNames[day - 1]}</strong><span>{dayStops.length} محطات · من ٣ أيام</span></div><div className="workshop-progress-dots" aria-label={`اليوم ${day} من ٣`}>{dayNames.map((name, index) => <span key={name} className={index < day ? "done" : ""} />)}</div><p>كل حلقة تنتهي بـ <b>نجمة + خطوة واحدة</b></p></footer>
 
-    {journeyActive && <div className={`workshop-entry-scene ${journeyArrived ? "arrived" : ""}`} role="dialog" aria-modal="true" aria-labelledby="workshop-entry-title">
-      {stationOneJourney.map((src, index) => <img key={src} src={src} alt="" className={`workshop-entry-frame workshop-entry-frame-${index + 1}`} onAnimationEnd={index === stationOneJourney.length - 1 ? () => setJourneyArrived(true) : undefined} />)}
-      {journeyArrived && <>
+    {journeyActive && <div className={`workshop-entry-scene station-${journeyStation} ${journeyArrived ? "arrived" : ""}`} role="dialog" aria-modal="true" aria-labelledby="workshop-entry-title">
+      {journeyFrames.map((src, index) => <img key={src} src={src} alt="" className={`workshop-entry-frame workshop-entry-frame-${index + 1}`} onAnimationEnd={index === journeyFrames.length - 1 ? () => setJourneyArrived(true) : undefined} />)}
+      {journeyArrived && journeyStation === 1 && <>
         <div className={`workshop-entry-characters ${storyBeat.poses.length === 1 ? "is-solo" : "is-ensemble"}`} aria-hidden="true">
           {storyBeat.poses.map((pose) => <img key={pose} src={`/characters/workshop/arrival/poses/${pose}.png`} alt="" />)}
         </div>
@@ -109,13 +120,19 @@ export function WorkshopMap() {
           <nav className="workshop-story-nav" aria-label="التنقل بين مشاهد القصة">
             <button type="button" onClick={() => setDialogueIndex((index) => Math.max(0, index - 1))} disabled={dialogueIndex === 0}>السابق</button>
             {isLastStoryBeat
-              ? <button type="button" onClick={finishStationOneStory}>العودة إلى الخريطة</button>
+              ? <button type="button" onClick={finishJourney}>العودة إلى الخريطة</button>
               : <button type="button" onClick={() => setDialogueIndex((index) => Math.min(stationOneStory.length - 1, index + 1))}>التالي</button>}
           </nav>
         </section>
       </>}
+      {journeyArrived && journeyStation === 2 && <section className="workshop-story-card" aria-labelledby="workshop-entry-title">
+        <div className="workshop-story-heading"><span>المحطة ٢ · أسمع قبل أن أتكلم</span><span>وصلنا إلى قاعة الإصغاء</span></div>
+        <h1 id="workshop-entry-title">مرحبًا بكم في مساحة الإصغاء</h1>
+        <p>هنا ننصت لصوت من يتحدث، وننتظر دورنا قبل أن نجيب.</p>
+        <nav className="workshop-story-nav"><button type="button" onClick={finishJourney}>العودة إلى الخريطة</button></nav>
+      </section>}
       {!journeyArrived && <div className="workshop-entry-caption" role="status">
-        <span id="workshop-entry-title">في الطريق إلى محطة النظام والإشارات</span>
+        <span id="workshop-entry-title">{journeyStation === 1 ? "في الطريق إلى محطة النظام والإشارات" : "في الطريق إلى قاعة الإصغاء"}</span>
         <button type="button" onClick={() => setJourneyArrived(true)}>تخطّي إلى الوصول</button>
       </div>}
     </div>}

@@ -50,6 +50,7 @@ test("the workshop travel uses fixed overhead scenes without scaling the screen"
 });
 
 test("the workshop mirrors the old map's full-screen HUD layout without clipping its station card", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1568, height: 730 });
   await page.goto("/#/workshop");
   await expect(page.locator(".workshop-map")).toBeVisible();
@@ -57,6 +58,7 @@ test("the workshop mirrors the old map's full-screen HUD layout without clipping
   await expect(page.locator(".workshop-current-card")).toBeInViewport();
   await expect(page.locator(".workshop-bottom-bar")).toBeInViewport();
   await page.locator(".workshop-stop").first().click();
+  await expect(page.locator(".workshop-page.journey-zooming")).toBeVisible();
   const journey = page.locator(".workshop-entry-scene");
   const journeyImage = journey.locator(".workshop-entry-image");
   await expect(journey).toBeVisible();

@@ -31,6 +31,10 @@
   transform-origin: center;
   transition: transform .25s ease;
 }
+.workshop-page.journey-zooming .workshop-map-world {
+  transition: transform 1.05s cubic-bezier(.2,.72,.22,1);
+  will-change: transform;
+}
 .workshop-map-art {
   position: absolute;
   inset: 0;

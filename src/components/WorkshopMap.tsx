@@ -31,9 +31,18 @@ export function WorkshopMap() {
   const [selected, setSelected] = useState(1);
   const [stationOpen, setStationOpen] = useState(false);
   const [journeyFrame, setJourneyFrame] = useState<number | null>(null);
+  const [journeyZooming, setJourneyZooming] = useState(false);
   const [zoom, setZoom] = useState(1);
   const active = stops[selected - 1];
   const arrivedAtStationOne = journeyFrame === stationOneJourney.length - 1;
+  useEffect(() => {
+    if (!journeyZooming) return;
+    const timer = window.setTimeout(() => {
+      setJourneyZooming(false);
+      setJourneyFrame(0);
+    }, 1050);
+    return () => window.clearTimeout(timer);
+  }, [journeyZooming]);
   useEffect(() => {
     if (journeyFrame === null || arrivedAtStationOne) return;
     const timer = window.setTimeout(() => setJourneyFrame((frame) => frame === null ? null : frame + 1), 1050);
@@ -41,9 +50,17 @@ export function WorkshopMap() {
   }, [journeyFrame, arrivedAtStationOne]);
   const dayStops = stops.filter((stop) => stop.day === day);
   const chooseDay = (value: number) => { setDay(value); setSelected(stops.find((stop) => stop.day === value)!.id); };
-  const startStationOneJourney = () => setJourneyFrame(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? stationOneJourney.length - 1 : 0);
+  const startStationOneJourney = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setJourneyZooming(false);
+      setJourneyFrame(stationOneJourney.length - 1);
+      return;
+    }
+    setJourneyFrame(null);
+    setJourneyZooming(true);
+  };
   const selectStop = (stopId: number) => { setSelected(stopId); if (stopId === 1) startStationOneJourney(); };
-  return <main className="workshop-page" dir="rtl">
+  return <main className={`workshop-page ${journeyZooming ? "journey-zooming" : ""}`} dir="rtl">
     <header className="workshop-hud">
       <a className="workshop-back" href="#/map" aria-label="العودة إلى عالم المتحدث الصغير">↩ <span>العودة إلى عالم المتحدث الصغير</span></a>
       <div className="workshop-brand"><span aria-hidden="true">✦</span><div><strong>دائرة السؤال</strong><small>حيّ الورشة · رحلة مستقلة</small></div></div>
@@ -51,7 +68,7 @@ export function WorkshopMap() {
     </header>
 
     <section className={`workshop-map ${dayColors[day - 1]}`} aria-label={`${dayNames[day - 1]}: خريطة حيّ الورشة`}>
-      <div className="workshop-map-world" style={{ transform: `scale(${zoom})` }}>
+      <div className="workshop-map-world" style={{ transform: journeyZooming ? "scale(3.4)" : `scale(${zoom})`, transformOrigin: journeyZooming ? "10% 72%" : "center" }}>
         <img className="workshop-map-art" src="/city/workshop-city-map.png" alt="" aria-hidden="true" />
         <div className="workshop-neighborhood-title"><strong>{day === 1 ? "حيّ البدايات" : day === 2 ? "حيّ الصوت والحضور" : "ساحة الأداء الكبير"}</strong><small>{day === 3 ? "نصل إلى العرض الأمامي" : "اختر محطة لتستكشفها"}</small></div>
         <div className="workshop-stops">{dayStops.map((stop, index) => <div key={stop.id} className={`workshop-stop-wrap stop-${index + 1} ${selected === stop.id ? "active" : ""}`}>

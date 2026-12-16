@@ -43,7 +43,7 @@ const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
 const stationTwoCharacterOrder = ["friend-three", "friend-two", "friend-one"];
 const stationTwoPoseOrder = (pose: string) => stationTwoCharacterOrder.findIndex((character) => pose.replace("mirror:", "").startsWith(character));
 const stationTwoStory: { speaker: string; poses: string[]; text: string }[] = [
-  { speaker: "الصديقة الأولى", poses: ["friend-one-seated-speaks"], text: "كيف أُظهر لصديقي أنني أستمع إليه حقًا؟" },
+  { speaker: "الصديقة الأولى", poses: ["friend-one-seated-speaks", "friend-two-seated-listens", "friend-three-seated-listens"], text: "كيف أُظهر لصديقي أنني أستمع إليه حقًا؟" },
   { speaker: "الصديق", poses: ["friend-one-seated-listens", "friend-three-seated-listens", "friend-two-seated-speaks"], text: "أنظر إلى المتحدث بهدوء، وأتركه يكمل فكرته، ولا أقاطعه." },
   { speaker: "الصديق", poses: ["friend-one-seated-listens", "friend-three-seated-listens", "friend-two-seated-speaks"], text: "سأحكي لكم: رأيت عصفورًا يبني عشه قرب نافذتنا." },
   { speaker: "الصديقة الأولى", poses: ["friend-three-seated-listens", "friend-two-seated-listens", "friend-one-seated-speaks"], text: "سمعتك تقول إن العصفور يبني عشه قرب النافذة. هل فهمت كلامك؟" },

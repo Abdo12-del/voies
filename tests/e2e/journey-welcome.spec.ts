@@ -110,8 +110,10 @@ test("station two travels from its mapped building through the threshold into th
   const story = journey.locator(".workshop-story-card");
   await expect(story).toContainText("كيف أُظهر لصديقي أنني أستمع إليه حقًا؟");
   const poses = journey.locator(".workshop-entry-characters img");
-  await expect(poses).toHaveCount(1);
-  await expect(poses.first()).toHaveAttribute("src", /friend-one-seated-speaks\.png$/);
+  await expect(poses).toHaveCount(3);
+  await expect(poses.nth(0)).toHaveAttribute("src", /friend-three-seated-listens\.png$/);
+  await expect(poses.nth(1)).toHaveAttribute("src", /friend-two-seated-listens\.png$/);
+  await expect(poses.nth(2)).toHaveAttribute("src", /friend-one-seated-speaks\.png$/);
   await expect(journey.locator(".workshop-entry-characters")).toHaveClass(/is-seated/);
   await story.getByRole("button", { name: "التالي" }).click();
   await expect(story).toContainText("أتركه يكمل فكرته، ولا أقاطعه");

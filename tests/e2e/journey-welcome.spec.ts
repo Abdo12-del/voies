@@ -60,10 +60,10 @@ test("the workshop mirrors the old map's full-screen HUD layout without clipping
   await page.locator(".workshop-stop").first().click();
   await expect(page.locator(".workshop-page.journey-active")).toBeVisible();
   const journey = page.locator(".workshop-entry-scene");
-  const arrivalImage = journey.locator(".workshop-entry-frame-3");
+  const arrivalImage = journey.locator(".workshop-entry-frame-4");
   await expect(journey).toBeVisible();
   await expect(journey.locator(".workshop-entry-frame-1")).toHaveAttribute("src", /station-01-approach\.png$/);
-  await expect(arrivalImage).toHaveAttribute("src", /station-01-interior\.png$/);
+  await expect(arrivalImage).toHaveAttribute("src", /station-01-inside-room\.png$/);
   const story = journey.locator(".workshop-story-card");
   await expect(story).toContainText("وصلنا إلى المحطة", { timeout: 10000 });
   const pose = journey.locator(".workshop-entry-characters img");

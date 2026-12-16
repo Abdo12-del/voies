@@ -166,11 +166,13 @@
 .workshop-entry-frame-1 { animation-name: workshop-entry-approach; }
 .workshop-entry-frame-2 { animation-name: workshop-entry-doorway; }
 .workshop-entry-frame-3 { animation-name: workshop-entry-inside; }
+.workshop-entry-frame-4 { animation-name: workshop-entry-room; animation-duration: 3s; animation-delay: 6s; }
 @keyframes workshop-entry-approach { 0%, 8% { opacity: 0; transform: scale(1); } 18%, 34% { opacity: 1; transform: scale(1.02); } 45%, 100% { opacity: 0; transform: scale(1.10); } }
 @keyframes workshop-entry-doorway { 0%, 35% { opacity: 0; transform: scale(1); } 46%, 66% { opacity: 1; transform: scale(1.03); } 78%, 100% { opacity: 0; transform: scale(1.12); } }
 @keyframes workshop-entry-inside { 0%, 68% { opacity: 0; transform: scale(1.06); } 82%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes workshop-entry-room { 0%, 18% { opacity: 0; transform: scale(1.05); } 60%, 100% { opacity: 1; transform: scale(1); } }
 .workshop-entry-scene.arrived .workshop-entry-frame { display: none; animation: none; }
-.workshop-entry-scene.arrived .workshop-entry-frame-3 { display: block; opacity: 1; transform: none; }
+.workshop-entry-scene.arrived .workshop-entry-frame-4 { display: block; opacity: 1; transform: none; }
 .workshop-entry-characters { position: absolute; z-index: 1; left: 2vw; bottom: 4vh; display: flex; align-items: flex-end; justify-content: center; gap: clamp(0px, .6vw, 10px); width: 43vw; pointer-events: none; animation: workshop-characters-found .45s ease-out both; }
 .workshop-entry-characters.is-solo { left: 29vw; width: 20vw; }
 .workshop-entry-characters img { display: block; height: min(48vh, 420px); width: auto; object-fit: contain; }

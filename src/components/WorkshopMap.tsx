@@ -22,6 +22,7 @@ const stationOneJourney = [
   "/characters/workshop/scenes/station-01-approach.png",
   "/characters/workshop/scenes/station-01-threshold.png",
   "/characters/workshop/scenes/station-01-interior.png",
+  "/characters/workshop/scenes/station-01-inside-room.png",
 ] as const;
 const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
   { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "وصلنا إلى المحطة! كيف ندخل ونبدأ؟" },

@@ -48,7 +48,7 @@ export function WorkshopMap() {
 
     <section className={`workshop-map ${dayColors[day - 1]}`} aria-label={`${dayNames[day - 1]}: خريطة حيّ الورشة`}>
       <div className="workshop-map-world" style={{ transform: journeyActive ? "scale(1.8)" : `scale(${zoom})`, transformOrigin: journeyActive ? "10% 72%" : "center" }}>
-        <img className="workshop-map-art" src="/city/workshop-city-map.png" alt="" aria-hidden="true" />
+        <img className="workshop-map-art" src="/city/workshop-city-map-station01.png" alt="" aria-hidden="true" />
         <div className="workshop-neighborhood-title"><strong>{day === 1 ? "حيّ البدايات" : day === 2 ? "حيّ الصوت والحضور" : "ساحة الأداء الكبير"}</strong><small>{day === 3 ? "نصل إلى العرض الأمامي" : "اختر محطة لتستكشفها"}</small></div>
         <div className="workshop-stops">{dayStops.map((stop, index) => <div key={stop.id} className={`workshop-stop-wrap stop-${index + 1} ${selected === stop.id ? "active" : ""}`}>
           <button className="workshop-stop" type="button" onClick={() => selectStop(stop.id)} aria-pressed={selected === stop.id} aria-label={`الحلقة ${stop.id}: ${stop.title}`}>

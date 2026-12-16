@@ -20,7 +20,7 @@
   position: absolute;
   inset: -18px;
   z-index: 0;
-  background: linear-gradient(#f5e8ce44, #d4debd66), url('/city/workshop-city-map.png') center / cover;
+  background: linear-gradient(#f5e8ce44, #d4debd66), url('/city/workshop-city-map-station01.png') center / cover;
   filter: blur(10px);
   transform: scale(1.04);
 }

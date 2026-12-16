@@ -162,20 +162,20 @@
 .workshop-page.journey-active .workshop-map-world { transition: transform 1.15s cubic-bezier(.35,0,.55,1); will-change: transform; }
 .workshop-page.journey-active .workshop-hud, .workshop-page.journey-active .workshop-current-card, .workshop-page.journey-active .workshop-zoom, .workshop-page.journey-active .workshop-bottom-bar { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
 .workshop-entry-scene { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: transparent; }
-.workshop-entry-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; will-change: opacity, transform; transform-origin: center center; animation-duration: 6.8s; animation-delay: 1.15s; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+.workshop-entry-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; will-change: opacity, transform; transform-origin: center center; animation-duration: 5.5s; animation-delay: 1.15s; animation-timing-function: ease-in-out; animation-fill-mode: both; }
 .workshop-entry-frame-1 { animation-name: workshop-entry-approach; }
-.workshop-entry-frame-2 { animation-name: workshop-entry-exterior; }
-.workshop-entry-frame-3 { animation-name: workshop-entry-threshold; }
-.workshop-entry-frame-4 { animation-name: workshop-entry-pavilion; }
-.workshop-entry-frame-5 { animation-name: workshop-entry-arrival; }
-@keyframes workshop-entry-approach { 0%, 8% { opacity: 0; transform: scale(1); } 16%, 34% { opacity: 1; } 45%, 100% { opacity: 0; transform: scale(1.06); } }
-@keyframes workshop-entry-exterior { 0%, 29% { opacity: 0; transform: scale(1); } 37%, 53% { opacity: 1; } 64%, 100% { opacity: 0; transform: scale(1.06); } }
-@keyframes workshop-entry-threshold { 0%, 49% { opacity: 0; transform: scale(1); } 57%, 70% { opacity: 1; } 80%, 100% { opacity: 0; transform: scale(1.06); } }
-@keyframes workshop-entry-pavilion { 0%, 66% { opacity: 0; transform: scale(1); } 73%, 85% { opacity: 1; } 94%, 100% { opacity: 0; transform: scale(1.06); } }
-@keyframes workshop-entry-arrival { 0%, 81% { opacity: 0; transform: scale(1.04); } 92%, 100% { opacity: 1; transform: scale(1); } }
+.workshop-entry-frame-2 { animation-name: workshop-entry-doorway; }
+.workshop-entry-frame-3 { animation-name: workshop-entry-inside; }
+@keyframes workshop-entry-approach { 0%, 8% { opacity: 0; transform: scale(1); } 18%, 34% { opacity: 1; transform: scale(1.02); } 45%, 100% { opacity: 0; transform: scale(1.10); } }
+@keyframes workshop-entry-doorway { 0%, 35% { opacity: 0; transform: scale(1); } 46%, 66% { opacity: 1; transform: scale(1.03); } 78%, 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes workshop-entry-inside { 0%, 68% { opacity: 0; transform: scale(1.06); } 82%, 100% { opacity: 1; transform: scale(1); } }
 .workshop-entry-scene.arrived .workshop-entry-frame { display: none; animation: none; }
-.workshop-entry-scene.arrived .workshop-entry-frame-5 { display: block; opacity: 1; transform: none; }
-.workshop-entry-caption { position: absolute; z-index: 1; inset-inline: 18px; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px; width: fit-content; max-width: calc(100% - 36px); margin-inline: auto; padding: 12px 18px; border: 1px solid #eadac3; border-radius: 18px; background: #fffaf1ed; color: #593c44; box-shadow: 0 5px 18px #352c2e35; text-align: center; }
+.workshop-entry-scene.arrived .workshop-entry-frame-3 { display: block; opacity: 1; transform: none; }
+.workshop-entry-characters { position: absolute; z-index: 1; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(0px, 1vw, 14px); padding: 0 0 max(92px, 10vh); pointer-events: none; animation: workshop-characters-found .45s ease-out both; }
+.workshop-entry-characters img { display: block; height: min(50vh, 430px); width: auto; object-fit: contain; }
+.workshop-entry-characters img:nth-child(3) { height: min(43vh, 370px); }
+@keyframes workshop-characters-found { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.workshop-entry-caption { position: absolute; z-index: 2; inset-inline: 18px; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px; width: fit-content; max-width: calc(100% - 36px); margin-inline: auto; padding: 12px 18px; border: 1px solid #eadac3; border-radius: 18px; background: #fffaf1ed; color: #593c44; box-shadow: 0 5px 18px #352c2e35; text-align: center; }
 .workshop-entry-caption span { font-size: 14px; font-weight: 900; }
 .workshop-entry-caption h1 { width: 100%; margin: 0; color: #392c3a; font-size: 22px; }
 .workshop-entry-caption button { min-height: 38px; padding: 8px 14px; border: 0; border-radius: 11px; background: #934751; color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -223,6 +223,12 @@
   .map-caption { bottom: 165px; max-width: 88%; text-align: center; white-space: normal; font-size: 9px; }
   .workshop-zoom { left: 9px; top: 45%; }
   .workshop-zoom button { width: 34px; height: 36px; font-size: 22px; }
+  .workshop-entry-characters { gap: 0; padding-bottom: max(82px, 10vh); }
+  .workshop-entry-characters img { height: min(36vh, 280px); }
+  .workshop-entry-characters img:nth-child(3) { height: min(31vh, 245px); }
+  .workshop-entry-caption { bottom: max(10px, env(safe-area-inset-bottom)); padding: 9px 12px; }
+  .workshop-entry-caption span { font-size: 12px; }
+  .workshop-entry-caption h1 { font-size: 18px; }
   .workshop-current-card { bottom: 69px; width: calc(100% - 20px); max-height: 25vh; gap: 7px; padding: 8px; border-radius: 15px; }
   .current-station-number { flex-basis: 34px; width: 34px; height: 36px; border-radius: 10px; font-size: 13px; }
   .station-hero-pose { flex-basis: 48px; width: 48px; height: 54px; }

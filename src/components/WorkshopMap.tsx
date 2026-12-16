@@ -20,9 +20,7 @@ const dayNames = ["اليوم الأول", "اليوم الثاني", "اليو�
 const dayColors = ["mint", "coral", "lilac"];
 const stationOneJourney = [
   "/characters/workshop/scenes/station-01-approach.png",
-  "/characters/workshop/scenes/station-01-exterior.png",
   "/characters/workshop/scenes/station-01-threshold.png",
-  "/characters/workshop/scenes/station-01-pavilion-empty.png",
   "/characters/workshop/scenes/station-01-interior.png",
 ] as const;
 
@@ -79,6 +77,11 @@ export function WorkshopMap() {
 
     {journeyActive && <div className={`workshop-entry-scene ${journeyArrived ? "arrived" : ""}`} role="dialog" aria-modal="true" aria-labelledby="workshop-entry-title">
       {stationOneJourney.map((src, index) => <img key={src} src={src} alt="" className={`workshop-entry-frame workshop-entry-frame-${index + 1}`} onAnimationEnd={index === stationOneJourney.length - 1 ? () => setJourneyArrived(true) : undefined} />)}
+      {journeyArrived && <div className="workshop-entry-characters" aria-hidden="true">
+        <img src="/characters/workshop/arrival/friend-one.png" alt="" />
+        <img src="/characters/workshop/arrival/friend-two.png" alt="" />
+        <img src="/characters/workshop/arrival/friend-three.png" alt="" />
+      </div>}
       <div className="workshop-entry-caption" role="status">
         <span id="workshop-entry-title">{journeyArrived ? "وصلنا إلى المحطة" : "في الطريق إلى محطة النظام والإشارات"}</span>
         {journeyArrived && <h1>وجدنا الأصدقاء</h1>}

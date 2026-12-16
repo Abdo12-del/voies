@@ -178,6 +178,7 @@
 .workshop-entry-characters.is-solo { left: 29vw; width: 20vw; gap: 0; }
 .workshop-entry-characters img { display: block; height: min(43vh, 375px); width: auto; object-fit: contain; }
 .workshop-entry-characters.is-solo img { height: min(48vh, 420px); }
+.workshop-entry-characters img.is-mirrored { transform: scaleX(-1); }
 @keyframes workshop-characters-found { from { opacity: 0; } to { opacity: 1; } }
 .workshop-entry-caption { position: absolute; z-index: 2; inset-inline: 18px; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px; width: fit-content; max-width: calc(100% - 36px); margin-inline: auto; padding: 12px 18px; border: 1px solid #eadac3; border-radius: 18px; background: #fffaf1ed; color: #593c44; box-shadow: 0 5px 18px #352c2e35; text-align: center; }
 .workshop-entry-caption span { font-size: 14px; font-weight: 900; }

@@ -42,12 +42,12 @@ const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
 ];
 const stationTwoStory: { speaker: string; poses: string[]; text: string }[] = [
   { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "كيف أُظهر لصديقي أنني أستمع إليه حقًا؟" },
-  { speaker: "الصديق", poses: ["friend-two-speaks", "friend-one-listens-to-friend", "friend-three-listens-to-friend"], text: "أنظر إلى المتحدث بهدوء، وأتركه يكمل فكرته، ولا أقاطعه." },
-  { speaker: "الصديق", poses: ["friend-two-shares-story", "friend-one-listens-to-friend", "friend-three-listens-to-friend"], text: "سأحكي لكم: رأيت عصفورًا يبني عشه قرب نافذتنا." },
-  { speaker: "الصديقة الأولى", poses: ["friend-one-repeats-back", "friend-two-listens-to-friend", "friend-three-listens-to-friend"], text: "سمعتك تقول إن العصفور يبني عشه قرب النافذة. هل فهمت كلامك؟" },
-  { speaker: "الصديق", poses: ["friend-two-shares-story", "friend-one-listens-to-friend", "friend-three-listens-to-friend"], text: "نعم، فهمتني لأنك انتظرت حتى أنهي كلامي. شكرًا لإصغائك!" },
-  { speaker: "الصديقة الثانية", poses: ["friend-three-shares-story", "friend-one-listens-to-friend", "friend-two-listens-to-friend"], text: "وأنا سمعت حفيف الأوراق بعد المطر. الآن جاء دوري لأحكي لكم." },
-  { speaker: "الصديقة الأولى", poses: ["friend-one-repeats-back", "friend-two-listens-to-friend", "friend-three-listens-to-friend"], text: "تعلمت أن أنظر وأصغي حتى النهاية، ثم أقول ما فهمته وأسأل بلطف." },
+  { speaker: "الصديق", poses: ["mirror:friend-one-listens-facing-right", "mirror:friend-three-listens-facing-right", "friend-two-speaks-facing-left"], text: "أنظر إلى المتحدث بهدوء، وأتركه يكمل فكرته، ولا أقاطعه." },
+  { speaker: "الصديق", poses: ["mirror:friend-one-listens-facing-right", "mirror:friend-three-listens-facing-right", "friend-two-speaks-facing-left"], text: "سأحكي لكم: رأيت عصفورًا يبني عشه قرب نافذتنا." },
+  { speaker: "الصديقة الأولى", poses: ["mirror:friend-three-listens-facing-right", "mirror:friend-two-listens-facing-right", "friend-one-speaks-facing-left"], text: "سمعتك تقول إن العصفور يبني عشه قرب النافذة. هل فهمت كلامك؟" },
+  { speaker: "الصديق", poses: ["mirror:friend-three-listens-facing-right", "mirror:friend-one-listens-facing-right", "friend-two-speaks-facing-left"], text: "نعم، فهمتني لأنك انتظرت حتى أنهي كلامي. شكرًا لإصغائك!" },
+  { speaker: "الصديقة الثانية", poses: ["mirror:friend-two-listens-facing-right", "mirror:friend-one-listens-facing-right", "friend-three-speaks-facing-left"], text: "وأنا سمعت حفيف الأوراق بعد المطر. الآن جاء دوري لأحكي لكم." },
+  { speaker: "الصديقة الأولى", poses: ["mirror:friend-three-listens-facing-right", "mirror:friend-two-listens-facing-right", "friend-one-speaks-facing-left"], text: "تعلمت أن أنظر وأصغي حتى النهاية، ثم أقول ما فهمته وأسأل بلطف." },
 ];
 
 export function WorkshopMap() {
@@ -121,7 +121,11 @@ export function WorkshopMap() {
       {journeyFrames.map((src, index) => <img key={src} src={src} alt="" className={`workshop-entry-frame workshop-entry-frame-${index + 1}`} onAnimationEnd={index === journeyFrames.length - 1 ? () => setJourneyArrived(true) : undefined} />)}
       {journeyArrived && <>
         <div className={`workshop-entry-characters ${storyBeat.poses.length === 1 ? "is-solo" : "is-ensemble"}`} aria-hidden="true">
-          {storyBeat.poses.map((pose) => <img key={pose} src={`/characters/workshop/arrival/poses/${pose}.png`} alt="" />)}
+          {storyBeat.poses.map((pose) => {
+            const mirrored = pose.startsWith("mirror:");
+            const asset = mirrored ? pose.slice("mirror:".length) : pose;
+            return <img key={pose} className={mirrored ? "is-mirrored" : ""} src={`/characters/workshop/arrival/poses/${asset}.png`} alt="" />;
+          })}
         </div>
         <section className="workshop-story-card" aria-labelledby="workshop-entry-title" aria-live="polite">
           <div className="workshop-story-heading"><span>{journeyStation === 1 ? "المحطة ١ · قواعدنا وإشاراتنا" : "المحطة ٢ · أسمع قبل أن أتكلم"}</span><span>المشهد {dialogueIndex + 1} من {activeStory.length}</span></div>

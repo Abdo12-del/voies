@@ -115,10 +115,12 @@ test("station two travels from its mapped building through the threshold into th
   await story.getByRole("button", { name: "التالي" }).click();
   await expect(story).toContainText("أتركه يكمل فكرته، ولا أقاطعه");
   await expect(poses).toHaveCount(3);
-  await expect(poses.nth(0)).toHaveAttribute("src", /friend-two-speaks\.png$/);
+  await expect(poses.nth(0)).toHaveAttribute("src", /friend-one-listens-facing-right\.png$/);
+  await expect(poses.nth(0)).toHaveClass(/is-mirrored/);
+  await expect(poses.nth(2)).toHaveAttribute("src", /friend-two-speaks-facing-left\.png$/);
   await story.getByRole("button", { name: "التالي" }).click();
   await expect(story).toContainText("رأيت عصفورًا يبني عشه");
-  await expect(poses.nth(0)).toHaveAttribute("src", /friend-two-shares-story\.png$/);
+  await expect(poses.nth(2)).toHaveAttribute("src", /friend-two-speaks-facing-left\.png$/);
   for (let beat = 0; beat < 4; beat += 1) await story.getByRole("button", { name: "التالي" }).click();
   await expect(story).toContainText("تعلمت أن أنظر وأصغي حتى النهاية");
   await expect(story.getByRole("button", { name: /العودة إلى الخريطة/ })).toBeVisible();

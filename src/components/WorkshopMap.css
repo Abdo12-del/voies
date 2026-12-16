@@ -155,6 +155,13 @@
 .episode-games li small { color: #a56b4c; font-size: 9px; font-weight: 900; }
 .visit-station { flex: 0 0 auto; min-height: 42px; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: #934751; color: white; box-shadow: 0 3px 0 #6d323c; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .visit-station:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.workshop-entry-scene { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; background: #f3ead7; }
+.workshop-entry-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: workshop-entry-fade .55s ease both; }
+.workshop-entry-caption { position: absolute; z-index: 1; inset-inline: 18px; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px; width: fit-content; max-width: calc(100% - 36px); margin-inline: auto; padding: 12px 18px; border: 1px solid #eadac3; border-radius: 18px; background: #fffaf1ed; color: #593c44; box-shadow: 0 5px 18px #352c2e35; text-align: center; }
+.workshop-entry-caption span { font-size: 14px; font-weight: 900; }
+.workshop-entry-caption h1 { width: 100%; margin: 0; color: #392c3a; font-size: 22px; }
+.workshop-entry-caption button { min-height: 38px; padding: 8px 14px; border: 0; border-radius: 11px; background: #934751; color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+@keyframes workshop-entry-fade { from { opacity: .35; } to { opacity: 1; } }
 .workshop-bottom-bar {
   position: absolute; z-index: 10; left: 18px; right: 18px; bottom: max(12px, env(safe-area-inset-bottom));
   min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 14px;

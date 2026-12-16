@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "./Modal";
 import "./WorkshopMap.css";
 
@@ -18,15 +18,32 @@ const stops: Stop[] = [
 ];
 const dayNames = ["اليوم الأول", "اليوم الثاني", "اليوم الثالث"];
 const dayColors = ["mint", "coral", "lilac"];
+const stationOneJourney = [
+  "/characters/workshop/scenes/station-01-approach.png",
+  "/characters/workshop/scenes/station-01-exterior.png",
+  "/characters/workshop/scenes/station-01-threshold.png",
+  "/characters/workshop/scenes/station-01-pavilion-empty.png",
+  "/characters/workshop/scenes/station-01-room-empty.png",
+  "/characters/workshop/scenes/station-01-interior.png",
+] as const;
 
 export function WorkshopMap() {
   const [day, setDay] = useState(1);
   const [selected, setSelected] = useState(1);
   const [stationOpen, setStationOpen] = useState(false);
+  const [journeyFrame, setJourneyFrame] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const active = stops[selected - 1];
+  const arrivedAtStationOne = journeyFrame === stationOneJourney.length - 1;
+  useEffect(() => {
+    if (journeyFrame === null || arrivedAtStationOne) return;
+    const timer = window.setTimeout(() => setJourneyFrame((frame) => frame === null ? null : frame + 1), 1050);
+    return () => window.clearTimeout(timer);
+  }, [journeyFrame, arrivedAtStationOne]);
   const dayStops = stops.filter((stop) => stop.day === day);
   const chooseDay = (value: number) => { setDay(value); setSelected(stops.find((stop) => stop.day === value)!.id); };
+  const startStationOneJourney = () => setJourneyFrame(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? stationOneJourney.length - 1 : 0);
+  const selectStop = (stopId: number) => { setSelected(stopId); if (stopId === 1) startStationOneJourney(); };
   return <main className="workshop-page" dir="rtl">
     <header className="workshop-hud">
       <a className="workshop-back" href="#/map" aria-label="العودة إلى عالم المتحدث الصغير">↩ <span>العودة إلى عالم المتحدث الصغير</span></a>
@@ -39,7 +56,7 @@ export function WorkshopMap() {
         <img className="workshop-map-art" src="/city/workshop-city-map.png" alt="" aria-hidden="true" />
         <div className="workshop-neighborhood-title"><strong>{day === 1 ? "حيّ البدايات" : day === 2 ? "حيّ الصوت والحضور" : "ساحة الأداء الكبير"}</strong><small>{day === 3 ? "نصل إلى العرض الأمامي" : "اختر محطة لتستكشفها"}</small></div>
         <div className="workshop-stops">{dayStops.map((stop, index) => <div key={stop.id} className={`workshop-stop-wrap stop-${index + 1} ${selected === stop.id ? "active" : ""}`}>
-          <button className="workshop-stop" type="button" onClick={() => setSelected(stop.id)} aria-pressed={selected === stop.id} aria-label={`الحلقة ${stop.id}: ${stop.title}`}>
+          <button className="workshop-stop" type="button" onClick={() => selectStop(stop.id)} aria-pressed={selected === stop.id} aria-label={`الحلقة ${stop.id}: ${stop.title}`}>
             <span className="stop-icon" aria-hidden="true">{["✦", "♫", "☏", "➜", "⌁", "◖", "◉", "?", "☁", "!", "★"][stop.id - 1]}</span>
             <span className="stop-num">{String(stop.id).padStart(2,"0")}</span>
           </button>
@@ -58,10 +75,20 @@ export function WorkshopMap() {
     <section className="workshop-current-card" aria-live="polite" aria-label="تفاصيل المحطة المحددة">
       <div className="current-station-number">{String(active.id).padStart(2,"0")}</div>
       <div className="current-station-copy"><span>{dayNames[active.day - 1]} · {active.skill} · {active.minutes} دقيقة</span><h1>{active.title}</h1></div>
-      <button className="visit-station" type="button" onClick={() => setStationOpen(true)}>عرض المحطة <span aria-hidden="true">←</span></button>
+      <button className="visit-station" type="button" onClick={() => active.id === 1 ? startStationOneJourney() : setStationOpen(true)}>ادخل المحطة <span aria-hidden="true">←</span></button>
     </section>
 
     <footer className="workshop-bottom-bar"><div><strong>{dayNames[day - 1]}</strong><span>{dayStops.length} محطات · من ٣ أيام</span></div><div className="workshop-progress-dots" aria-label={`اليوم ${day} من ٣`}>{dayNames.map((name, index) => <span key={name} className={index < day ? "done" : ""} />)}</div><p>كل حلقة تنتهي بـ <b>نجمة + خطوة واحدة</b></p></footer>
+
+    {journeyFrame !== null && <div className="workshop-entry-scene" role="dialog" aria-modal="true" aria-labelledby="workshop-entry-title">
+      <img key={journeyFrame} src={stationOneJourney[journeyFrame]} alt="" className="workshop-entry-image" />
+      <div className="workshop-entry-caption" role="status">
+        <span id="workshop-entry-title">{arrivedAtStationOne ? "وصلنا إلى المحطة" : "في الطريق إلى محطة النظام والإشارات"}</span>
+        {arrivedAtStationOne && <h1>وجدنا الأصدقاء</h1>}
+        {!arrivedAtStationOne && <button type="button" onClick={() => setJourneyFrame(stationOneJourney.length - 1)}>تخطّي إلى الوصول</button>}
+        {arrivedAtStationOne && <button type="button" onClick={() => setJourneyFrame(null)}>العودة إلى الخريطة</button>}
+      </div>
+    </div>}
 
     <Modal open={stationOpen} onClose={() => setStationOpen(false)} labelledBy="workshop-station-title" className="station-sheet">
       <span className="dialog-emblem" aria-hidden="true">✦</span>

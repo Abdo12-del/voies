@@ -107,9 +107,22 @@ test("station two travels from its mapped building through the threshold into th
   await expect(journey.locator(".workshop-entry-frame-1")).toHaveAttribute("src", /station-02-approach\.png$/);
   await expect(journey.locator(".workshop-entry-frame-2")).toHaveAttribute("src", /station-02-threshold\.png$/);
   await expect(journey.locator(".workshop-entry-frame-3")).toHaveAttribute("src", /station-02-inside\.png$/);
-  await expect(journey.getByRole("heading", { name: "مرحبًا بكم في مساحة الإصغاء" })).toBeVisible();
-  await expect(journey.locator(".workshop-entry-characters")).toHaveCount(0);
-  await journey.getByRole("button", { name: "العودة إلى الخريطة" }).click();
+  const story = journey.locator(".workshop-story-card");
+  await expect(story).toContainText("كيف أُظهر لصديقي أنني أستمع إليه حقًا؟");
+  const poses = journey.locator(".workshop-entry-characters img");
+  await expect(poses).toHaveCount(1);
+  await expect(poses.first()).toHaveAttribute("src", /friend-one-asks\.png$/);
+  await story.getByRole("button", { name: "التالي" }).click();
+  await expect(story).toContainText("أتركه يكمل فكرته، ولا أقاطعه");
+  await expect(poses).toHaveCount(3);
+  await expect(poses.nth(0)).toHaveAttribute("src", /friend-two-speaks\.png$/);
+  await story.getByRole("button", { name: "التالي" }).click();
+  await expect(story).toContainText("رأيت عصفورًا يبني عشه");
+  await expect(poses.nth(0)).toHaveAttribute("src", /friend-two-shares-story\.png$/);
+  for (let beat = 0; beat < 4; beat += 1) await story.getByRole("button", { name: "التالي" }).click();
+  await expect(story).toContainText("تعلمت أن أنظر وأصغي حتى النهاية");
+  await expect(story.getByRole("button", { name: /العودة إلى الخريطة/ })).toBeVisible();
+  await story.getByRole("button", { name: "العودة إلى الخريطة" }).click();
   await expect(page.locator(".workshop-entry-scene")).toHaveCount(0);
 });
 

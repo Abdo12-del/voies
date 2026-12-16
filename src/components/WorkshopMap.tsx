@@ -40,6 +40,15 @@ const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
   { speaker: "الأصدقاء", poses: ["friend-one-listens", "friend-two-signals", "friend-three-listens"], text: "هيا نجرّب الإشارات، ثم نؤدي البروفة ونختار كلمة اليوم!" },
   { speaker: "الأصدقاء", poses: ["friend-one-listens", "friend-two-signals", "friend-three-listens"], text: "تعلّمنا أن ندخل ونقف ونتكلم ونخرج بأمان، ونترك لكل واحد دوره." },
 ];
+const stationTwoStory: { speaker: string; poses: string[]; text: string }[] = [
+  { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "كيف أُظهر لصديقي أنني أستمع إليه حقًا؟" },
+  { speaker: "الصديق", poses: ["friend-two-speaks", "friend-one-listens-to-friend", "friend-three-listens-to-friend"], text: "أنظر إلى المتحدث بهدوء، وأتركه يكمل فكرته، ولا أقاطعه." },
+  { speaker: "الصديق", poses: ["friend-two-shares-story", "friend-one-listens-to-friend", "friend-three-listens-to-friend"], text: "سأحكي لكم: رأيت عصفورًا يبني عشه قرب نافذتنا." },
+  { speaker: "الصديقة الأولى", poses: ["friend-one-repeats-back", "friend-two-listens-to-friend", "friend-three-listens-to-friend"], text: "سمعتك تقول إن العصفور يبني عشه قرب النافذة. هل فهمت كلامك؟" },
+  { speaker: "الصديق", poses: ["friend-two-shares-story", "friend-one-listens-to-friend", "friend-three-listens-to-friend"], text: "نعم، فهمتني لأنك انتظرت حتى أنهي كلامي. شكرًا لإصغائك!" },
+  { speaker: "الصديقة الثانية", poses: ["friend-three-shares-story", "friend-one-listens-to-friend", "friend-two-listens-to-friend"], text: "وأنا سمعت حفيف الأوراق بعد المطر. الآن جاء دوري لأحكي لكم." },
+  { speaker: "الصديقة الأولى", poses: ["friend-one-repeats-back", "friend-two-listens-to-friend", "friend-three-listens-to-friend"], text: "تعلمت أن أنظر وأصغي حتى النهاية، ثم أقول ما فهمته وأسأل بلطف." },
+];
 
 export function WorkshopMap() {
   const [day, setDay] = useState(1);
@@ -55,13 +64,14 @@ export function WorkshopMap() {
   const chooseDay = (value: number) => { setDay(value); setSelected(stops.find((stop) => stop.day === value)!.id); };
   const startJourney = (station: 1 | 2) => {
     setJourneyStation(station);
-    if (station === 1) setDialogueIndex(0);
+    setDialogueIndex(0);
     setJourneyArrived(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setJourneyActive(true);
   };
   const journeyFrames = journeyStation === 1 ? stationOneJourney : stationTwoJourney;
-  const storyBeat = stationOneStory[dialogueIndex];
-  const isLastStoryBeat = dialogueIndex === stationOneStory.length - 1;
+  const activeStory = journeyStation === 1 ? stationOneStory : stationTwoStory;
+  const storyBeat = activeStory[dialogueIndex];
+  const isLastStoryBeat = dialogueIndex === activeStory.length - 1;
   const finishJourney = () => {
     setJourneyActive(false);
     setJourneyArrived(false);
@@ -109,28 +119,22 @@ export function WorkshopMap() {
 
     {journeyActive && <div className={`workshop-entry-scene station-${journeyStation} ${journeyArrived ? "arrived" : ""}`} role="dialog" aria-modal="true" aria-labelledby="workshop-entry-title">
       {journeyFrames.map((src, index) => <img key={src} src={src} alt="" className={`workshop-entry-frame workshop-entry-frame-${index + 1}`} onAnimationEnd={index === journeyFrames.length - 1 ? () => setJourneyArrived(true) : undefined} />)}
-      {journeyArrived && journeyStation === 1 && <>
+      {journeyArrived && <>
         <div className={`workshop-entry-characters ${storyBeat.poses.length === 1 ? "is-solo" : "is-ensemble"}`} aria-hidden="true">
           {storyBeat.poses.map((pose) => <img key={pose} src={`/characters/workshop/arrival/poses/${pose}.png`} alt="" />)}
         </div>
         <section className="workshop-story-card" aria-labelledby="workshop-entry-title" aria-live="polite">
-          <div className="workshop-story-heading"><span>المحطة ١ · قواعدنا وإشاراتنا</span><span>المشهد {dialogueIndex + 1} من {stationOneStory.length}</span></div>
+          <div className="workshop-story-heading"><span>{journeyStation === 1 ? "المحطة ١ · قواعدنا وإشاراتنا" : "المحطة ٢ · أسمع قبل أن أتكلم"}</span><span>المشهد {dialogueIndex + 1} من {activeStory.length}</span></div>
           <h1 id="workshop-entry-title">{storyBeat.speaker}</h1>
           <p>{storyBeat.text}</p>
           <nav className="workshop-story-nav" aria-label="التنقل بين مشاهد القصة">
             <button type="button" onClick={() => setDialogueIndex((index) => Math.max(0, index - 1))} disabled={dialogueIndex === 0}>السابق</button>
             {isLastStoryBeat
               ? <button type="button" onClick={finishJourney}>العودة إلى الخريطة</button>
-              : <button type="button" onClick={() => setDialogueIndex((index) => Math.min(stationOneStory.length - 1, index + 1))}>التالي</button>}
+              : <button type="button" onClick={() => setDialogueIndex((index) => Math.min(activeStory.length - 1, index + 1))}>التالي</button>}
           </nav>
         </section>
       </>}
-      {journeyArrived && journeyStation === 2 && <section className="workshop-story-card" aria-labelledby="workshop-entry-title">
-        <div className="workshop-story-heading"><span>المحطة ٢ · أسمع قبل أن أتكلم</span><span>وصلنا إلى قاعة الإصغاء</span></div>
-        <h1 id="workshop-entry-title">مرحبًا بكم في مساحة الإصغاء</h1>
-        <p>هنا ننصت لصوت من يتحدث، وننتظر دورنا قبل أن نجيب.</p>
-        <nav className="workshop-story-nav"><button type="button" onClick={finishJourney}>العودة إلى الخريطة</button></nav>
-      </section>}
       {!journeyArrived && <div className="workshop-entry-caption" role="status">
         <span id="workshop-entry-title">{journeyStation === 1 ? "في الطريق إلى محطة النظام والإشارات" : "في الطريق إلى قاعة الإصغاء"}</span>
         <button type="button" onClick={() => setJourneyArrived(true)}>تخطّي إلى الوصول</button>

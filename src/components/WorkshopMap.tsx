@@ -27,12 +27,12 @@ const stationOneJourney = [
 const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
   { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "وصلنا إلى المحطة! كيف ندخل ونبدأ؟" },
   { speaker: "الصديق", poses: ["friend-two-signals"], text: "ندخل بهدوء ونقف في مكاننا، ثم ننتظر إشارة البدء." },
-  { speaker: "الصديقة الثانية", poses: ["friend-three-speaks"], text: "وعندما تأتي الإشارة، كيف أتكلم؟" },
+  { speaker: "الصديقة الثانية", poses: ["friend-three-asks"], text: "وعندما تأتي الإشارة، كيف أتكلم؟" },
   { speaker: "الصديق", poses: ["friend-two-speaks"], text: "أقف بثبات، وأتكلم بوضوح، وأستخدم إشارة المحطة." },
   { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "وماذا أفعل إذا كان صديقي يتكلم؟" },
   { speaker: "الصديقة الثانية", poses: ["friend-three-listens"], text: "أستمع إليه ولا أقاطعه، ثم أنتظر دوري." },
-  { speaker: "الصديق", poses: ["friend-two-speaks"], text: "وعندما تنتهي البروفة، نخرج بهدوء ونترك المكان مرتبًا." },
-  { speaker: "الأصدقاء", poses: ["friend-one-listens", "friend-two-speaks", "friend-three-speaks"], text: "هيا نجرّب الإشارات، ثم نؤدي البروفة ونختار كلمة اليوم!" },
+  { speaker: "الصديق", poses: ["friend-two-exits"], text: "وعندما تنتهي البروفة، نخرج بهدوء ونترك المكان مرتبًا." },
+  { speaker: "الأصدقاء", poses: ["friend-one-listens", "friend-two-signals", "friend-three-listens"], text: "هيا نجرّب الإشارات، ثم نؤدي البروفة ونختار كلمة اليوم!" },
   { speaker: "الأصدقاء", poses: ["friend-one-listens", "friend-two-signals", "friend-three-listens"], text: "تعلّمنا أن ندخل ونقف ونتكلم ونخرج بأمان، ونترك لكل واحد دوره." },
 ];
 

@@ -72,9 +72,13 @@ test("the workshop mirrors the old map's full-screen HUD layout without clipping
   await story.getByRole("button", { name: "التالي" }).click();
   await expect(pose.first()).toHaveAttribute("src", /friend-two-signals\.png$/);
   await story.getByRole("button", { name: "التالي" }).click();
-  await expect(pose.first()).toHaveAttribute("src", /friend-three-speaks\.png$/);
-  for (let beat = 0; beat < 6; beat += 1) await story.getByRole("button", { name: "التالي" }).click();
+  await expect(pose.first()).toHaveAttribute("src", /friend-three-asks\.png$/);
+  for (let beat = 0; beat < 4; beat += 1) await story.getByRole("button", { name: "التالي" }).click();
+  await expect(pose.first()).toHaveAttribute("src", /friend-two-exits\.png$/);
+  await story.getByRole("button", { name: "التالي" }).click();
   await expect(pose).toHaveCount(3);
+  await expect(pose.nth(1)).toHaveAttribute("src", /friend-two-signals\.png$/);
+  await story.getByRole("button", { name: "التالي" }).click();
   await expect(story).toContainText("تعلّمنا أن ندخل ونقف ونتكلم ونخرج بأمان");
   await expect(story.getByRole("button", { name: /العودة إلى الخريطة/ })).toBeVisible();
   const geometry = await page.evaluate(() => {

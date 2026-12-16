@@ -23,17 +23,16 @@ const stationOneJourney = [
   "/characters/workshop/scenes/station-01-threshold.png",
   "/characters/workshop/scenes/station-01-interior.png",
 ] as const;
-type WorkshopSpeaker = "friend-one" | "friend-two" | "friend-three" | "friends";
-const stationOneStory: { speaker: string; character: WorkshopSpeaker; text: string }[] = [
-  { speaker: "الصديقة الأولى", character: "friend-one", text: "وصلنا إلى المحطة! كيف ندخل ونبدأ؟" },
-  { speaker: "الصديق", character: "friend-two", text: "ندخل بهدوء ونقف في مكاننا، ثم ننتظر إشارة البدء." },
-  { speaker: "الصديقة الثانية", character: "friend-three", text: "وعندما تأتي الإشارة، كيف أتكلم؟" },
-  { speaker: "الصديق", character: "friend-two", text: "أقف بثبات، وأتكلم بوضوح، وأستخدم إشارة المحطة." },
-  { speaker: "الصديقة الأولى", character: "friend-one", text: "وماذا أفعل إذا كان صديقي يتكلم؟" },
-  { speaker: "الصديقة الثانية", character: "friend-three", text: "أستمع إليه ولا أقاطعه، ثم أنتظر دوري." },
-  { speaker: "الصديق", character: "friend-two", text: "وعندما تنتهي البروفة، نخرج بهدوء ونترك المكان مرتبًا." },
-  { speaker: "الأصدقاء", character: "friends", text: "هيا نجرّب الإشارات، ثم نؤدي البروفة ونختار كلمة اليوم!" },
-  { speaker: "الأصدقاء", character: "friends", text: "تعلّمنا أن ندخل ونقف ونتكلم ونخرج بأمان، ونترك لكل واحد دوره." },
+const stationOneStory: { speaker: string; poses: string[]; text: string }[] = [
+  { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "وصلنا إلى المحطة! كيف ندخل ونبدأ؟" },
+  { speaker: "الصديق", poses: ["friend-two-signals"], text: "ندخل بهدوء ونقف في مكاننا، ثم ننتظر إشارة البدء." },
+  { speaker: "الصديقة الثانية", poses: ["friend-three-speaks"], text: "وعندما تأتي الإشارة، كيف أتكلم؟" },
+  { speaker: "الصديق", poses: ["friend-two-speaks"], text: "أقف بثبات، وأتكلم بوضوح، وأستخدم إشارة المحطة." },
+  { speaker: "الصديقة الأولى", poses: ["friend-one-asks"], text: "وماذا أفعل إذا كان صديقي يتكلم؟" },
+  { speaker: "الصديقة الثانية", poses: ["friend-three-listens"], text: "أستمع إليه ولا أقاطعه، ثم أنتظر دوري." },
+  { speaker: "الصديق", poses: ["friend-two-speaks"], text: "وعندما تنتهي البروفة، نخرج بهدوء ونترك المكان مرتبًا." },
+  { speaker: "الأصدقاء", poses: ["friend-one-listens", "friend-two-speaks", "friend-three-speaks"], text: "هيا نجرّب الإشارات، ثم نؤدي البروفة ونختار كلمة اليوم!" },
+  { speaker: "الأصدقاء", poses: ["friend-one-listens", "friend-two-signals", "friend-three-listens"], text: "تعلّمنا أن ندخل ونقف ونتكلم ونخرج بأمان، ونترك لكل واحد دوره." },
 ];
 
 export function WorkshopMap() {
@@ -99,10 +98,8 @@ export function WorkshopMap() {
     {journeyActive && <div className={`workshop-entry-scene ${journeyArrived ? "arrived" : ""}`} role="dialog" aria-modal="true" aria-labelledby="workshop-entry-title">
       {stationOneJourney.map((src, index) => <img key={src} src={src} alt="" className={`workshop-entry-frame workshop-entry-frame-${index + 1}`} onAnimationEnd={index === stationOneJourney.length - 1 ? () => setJourneyArrived(true) : undefined} />)}
       {journeyArrived && <>
-        <div className="workshop-entry-characters" aria-hidden="true">
-          <img className={storyBeat.character === "friend-one" || storyBeat.character === "friends" ? "is-speaking" : ""} src="/characters/workshop/arrival/friend-one.png" alt="" />
-          <img className={storyBeat.character === "friend-two" || storyBeat.character === "friends" ? "is-speaking" : ""} src="/characters/workshop/arrival/friend-two.png" alt="" />
-          <img className={storyBeat.character === "friend-three" || storyBeat.character === "friends" ? "is-speaking" : ""} src="/characters/workshop/arrival/friend-three.png" alt="" />
+        <div className={`workshop-entry-characters ${storyBeat.poses.length === 1 ? "is-solo" : "is-ensemble"}`} aria-hidden="true">
+          {storyBeat.poses.map((pose) => <img key={pose} src={`/characters/workshop/arrival/poses/${pose}.png`} alt="" />)}
         </div>
         <section className="workshop-story-card" aria-labelledby="workshop-entry-title" aria-live="polite">
           <div className="workshop-story-heading"><span>المحطة ١ · قواعدنا وإشاراتنا</span><span>المشهد {dialogueIndex + 1} من {stationOneStory.length}</span></div>

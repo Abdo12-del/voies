@@ -66,9 +66,15 @@ test("the workshop mirrors the old map's full-screen HUD layout without clipping
   await expect(arrivalImage).toHaveAttribute("src", /station-01-interior\.png$/);
   const story = journey.locator(".workshop-story-card");
   await expect(story).toContainText("وصلنا إلى المحطة", { timeout: 10000 });
-  await expect(journey.locator(".workshop-entry-characters img")).toHaveCount(3);
-  await expect(journey.locator(".workshop-entry-characters img").first()).toHaveAttribute("src", /friend-one\.png$/);
-  for (let beat = 0; beat < 8; beat += 1) await story.getByRole("button", { name: "التالي" }).click();
+  const pose = journey.locator(".workshop-entry-characters img");
+  await expect(pose).toHaveCount(1);
+  await expect(pose.first()).toHaveAttribute("src", /friend-one-asks\.png$/);
+  await story.getByRole("button", { name: "التالي" }).click();
+  await expect(pose.first()).toHaveAttribute("src", /friend-two-signals\.png$/);
+  await story.getByRole("button", { name: "التالي" }).click();
+  await expect(pose.first()).toHaveAttribute("src", /friend-three-speaks\.png$/);
+  for (let beat = 0; beat < 6; beat += 1) await story.getByRole("button", { name: "التالي" }).click();
+  await expect(pose).toHaveCount(3);
   await expect(story).toContainText("تعلّمنا أن ندخل ونقف ونتكلم ونخرج بأمان");
   await expect(story.getByRole("button", { name: /العودة إلى الخريطة/ })).toBeVisible();
   const geometry = await page.evaluate(() => {

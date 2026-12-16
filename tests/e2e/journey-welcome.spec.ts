@@ -64,10 +64,13 @@ test("the workshop mirrors the old map's full-screen HUD layout without clipping
   await expect(journey).toBeVisible();
   await expect(journey.locator(".workshop-entry-frame-1")).toHaveAttribute("src", /station-01-approach\.png$/);
   await expect(arrivalImage).toHaveAttribute("src", /station-01-interior\.png$/);
-  await expect(journey).toContainText("وجدنا الأصدقاء", { timeout: 10000 });
+  const story = journey.locator(".workshop-story-card");
+  await expect(story).toContainText("وصلنا إلى المحطة", { timeout: 10000 });
   await expect(journey.locator(".workshop-entry-characters img")).toHaveCount(3);
   await expect(journey.locator(".workshop-entry-characters img").first()).toHaveAttribute("src", /friend-one\.png$/);
-  await expect(journey.getByRole("button", { name: /العودة إلى الخريطة/ })).toBeVisible();
+  for (let beat = 0; beat < 8; beat += 1) await story.getByRole("button", { name: "التالي" }).click();
+  await expect(story).toContainText("تعلّمنا أن ندخل ونقف ونتكلم ونخرج بأمان");
+  await expect(story.getByRole("button", { name: /العودة إلى الخريطة/ })).toBeVisible();
   const geometry = await page.evaluate(() => {
     const box = (selector: string) => {
       const element = document.querySelector<HTMLElement>(selector)!;

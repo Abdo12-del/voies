@@ -11,9 +11,7 @@ import {
   setNoRepeat,
   useClassroom,
 } from "../lib/classroom";
-import { castFor } from "../lib/lessonCast";
 import { nextRotation, randomIndex, sectorPath } from "../lib/speakerWheel";
-import { Character } from "./Character";
 import { Icon } from "./icons";
 import { Modal } from "./Modal";
 
@@ -39,6 +37,8 @@ export function SpeakerWheel({
   const [spinning, setSpinning] = useState(false);
   const [duration, setDuration] = useState(3800);
   const [error, setError] = useState("");
+  const [showNames, setShowNames] = useState(false);
+  const [winner, setWinner] = useState("");
   const pending = useRef<{
     name: string;
     timer: ReturnType<typeof setTimeout>;
@@ -49,6 +49,8 @@ export function SpeakerWheel({
       const names = getClassroom().names;
       setDraft(names.join("\n"));
       setEditing(names.length === 0);
+      setShowNames(false);
+      setWinner("");
       setError("");
     } else {
       if (pending.current) clearTimeout(pending.current.timer);
@@ -73,6 +75,7 @@ export function SpeakerWheel({
     setDuration(0);
     setRotation(0);
     setError("");
+    setShowNames(false);
   };
   const spin = () => {
     if (pending.current || !available.length || editing) return;
@@ -84,6 +87,7 @@ export function SpeakerWheel({
       ).matches;
       setDuration(reduced ? 0 : 3800);
       setError("");
+      setWinner("");
       setSpinning(true);
       setRotation((previous) =>
         nextRotation(previous, index, classroom.names.length),
@@ -93,6 +97,7 @@ export function SpeakerWheel({
           if (pending.current?.name !== name) return;
           pending.current = null;
           recordSpeaker(name);
+          setWinner(name);
           setSpinning(false);
         },
         reduced ? 100 : 3860,
@@ -113,25 +118,16 @@ export function SpeakerWheel({
       className="speaker-panel"
     >
       <div className="speaker-heading">
-        {/* «مَن يتحدث؟» ← وضعية التفكير من مكتبة شخصيات المتحدث */}
-        <span className="speaker-thinker" aria-hidden="true">
-          <Character
-            who={castFor("speaker", { sessionId: 0 })[0]}
-            height={88}
-          />
-        </span>
         <div>
-          <span className="eyebrow">
-            <Icon name="wheel" size={19} /> لكل صوت فرصة
-          </span>
-          <h2 id="speaker-title" tabIndex={-1} data-autofocus>
-            مَن يتحدث الآن؟
-          </h2>
-          <p className="muted">أضف الأسماء، وأدر العجلة لاختيار المتحدث.</p>
+          <span className="eyebrow"><Icon name="wheel" size={19} /> لكل صوت فرصة</span>
+          <h2 id="speaker-title" tabIndex={-1} data-autofocus>عجلة اختيار المتحدث</h2>
         </div>
+        <button type="button" className="btn btn-ghost btn-sm wheel-names-toggle" disabled={spinning} onClick={() => { setDraft(classroom.names.join("\n")); setEditing(classroom.names.length === 0); setShowNames((value) => !value); }}>
+          {classroom.names.length ? "إدارة الأسماء" : "أضف أسماء الطلبة"}
+        </button>
       </div>
-      <div className="speaker-content">
-        <section className="classroom-names" aria-labelledby="names-title">
+      <div className={`speaker-content ${showNames ? "show-names" : ""}`}>
+        {showNames && <section className="classroom-names" aria-labelledby="names-title">
           <div className="names-heading">
             <h3 id="names-title">
               أسماء الطلبة <bdi>{classroom.names.length}</bdi>
@@ -225,7 +221,7 @@ export function SpeakerWheel({
               ? "الأسماء اختيارية، ومحفوظة في هذا المتصفح فقط. لا حسابات ولا تسجيل دخول."
               : "الحفظ غير متاح؛ ستبقى الأسماء لهذه الجلسة فقط."}
           </p>
-        </section>
+        </section>}
         <section
           className={`wheel-playground ${spinning ? "is-spinning" : ""}`}
           aria-label="عجلة اختيار المتحدث"
@@ -303,21 +299,14 @@ export function SpeakerWheel({
             aria-live="polite"
             aria-atomic="true"
           >
-            {spinning ? (
-              <p>تدور العجلة… مَن سيكون المتحدث؟</p>
-            ) : classroom.lastSpeaker ? (
+            {spinning ? <p>تدور العجلة…</p> : winner ? (
               <>
                 <span>المتحدث الآن</span>
-                <strong>
-                  <bdi>{classroom.lastSpeaker}</bdi>
-                </strong>
+                <strong><bdi>{winner}</bdi></strong>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setWinner("")}>حسنًا</button>
               </>
             ) : (
-              <p>
-                {classroom.names.length
-                  ? "جاهزون؟ لنسمع صوتًا جديدًا!"
-                  : "أضف أسماء الطلبة لتبدأ"}
-              </p>
+              <p>{classroom.names.length ? `متبقٍ ${available.length} من ${classroom.names.length}` : "أضف الأسماء لتبدأ"}</p>
             )}
           </div>
           <button

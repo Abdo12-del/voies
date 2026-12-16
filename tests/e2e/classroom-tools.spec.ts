@@ -6,7 +6,10 @@ import { seedClassroom } from "./classroom-fixture";
 const names = ["ليان", "سامي", "مريم", "آدم", "نور", "يوسف"];
 const openWheel = (page: Page) =>
   page.getByRole("button", { name: "مَن يتحدث؟", exact: true }).click();
+const openNames = (page: Page) => page.getByRole("button", { name: /إدارة الأسماء|أضف أسماء الطلبة/ }).click();
 async function draw(page: Page): Promise<string> {
+  const dismiss = page.getByRole("button", { name: "حسنًا", exact: true });
+  if (await dismiss.isVisible()) await dismiss.click();
   await page.getByRole("button", { name: "أدر العجلة", exact: true }).click();
   await expect(page.locator(".is-spinning")).toHaveCount(0);
   const result = page.locator(".speaker-result strong");
@@ -24,6 +27,7 @@ test("optional names are entered directly, deduplicated and saved without an acc
     page.getByText(/دخول التلميذ|دخول المدرّب|وضع تجريبي/),
   ).toHaveCount(0);
   await openWheel(page);
+  await openNames(page);
   await expect(
     page.getByRole("button", { name: "أدر العجلة", exact: true }),
   ).toBeDisabled();
@@ -31,6 +35,7 @@ test("optional names are entered directly, deduplicated and saved without an acc
     .getByLabel("اسم واحد في كل سطر", { exact: true })
     .fill("  ليان \nسامي\n\n مريم،آدم\nنور\nيوسف\nليان");
   await page.getByRole("button", { name: "حفظ الأسماء", exact: true }).click();
+  await openNames(page);
   await expect(page.locator(".names-list li")).toHaveCount(6);
   await expect(
     page.getByRole("button", { name: "أدر العجلة", exact: true }),
@@ -41,6 +46,7 @@ test("optional names are entered directly, deduplicated and saved without an acc
   ).toBeFocused();
   await page.reload();
   await openWheel(page);
+  await openNames(page);
   await expect(page.locator(".names-list li bdi")).toHaveText(names);
   await expect(
     page.locator('input[type="password"], input[type="email"]'),
@@ -53,6 +59,7 @@ test("no repeats until all students speak; the round persists and can restart", 
   await seedClassroom(page, 7, names);
   await page.goto("/#/map");
   await openWheel(page);
+  await openNames(page);
   const selected: string[] = [];
   for (let i = 0; i < names.length; i++) {
     const name = await draw(page);
@@ -72,6 +79,7 @@ test("no repeats until all students speak; the round persists and can restart", 
     if (i === 1) {
       await page.reload();
       await openWheel(page);
+      await openNames(page);
       await expect(page.locator(".names-list .has-spoken")).toHaveCount(2);
     }
   }
@@ -99,6 +107,7 @@ test("repeat selection is optional, including a single-name classroom", async ({
   await seedClassroom(page, 0, ["سامي"]);
   await page.goto("/#/map");
   await openWheel(page);
+  await openNames(page);
   await page
     .getByLabel("دون تكرار حتى يشارك الجميع", { exact: true })
     .uncheck();
@@ -119,12 +128,14 @@ test("editing/deleting names restarts only the round, not lesson progress", asyn
   await seedClassroom(page, 7, names);
   await page.goto("/#/map");
   await openWheel(page);
+  await openNames(page);
   await draw(page);
   await page
     .getByRole("button", { name: "تعديل الأسماء", exact: true })
     .click();
   await page.getByLabel("اسم واحد في كل سطر", { exact: true }).fill("نور\nآدم");
   await page.getByRole("button", { name: "حفظ الأسماء", exact: true }).click();
+  await openNames(page);
   await expect(page.locator(".names-list li bdi")).toHaveText(["نور", "آدم"]);
   await expect(page.locator(".names-list .has-spoken")).toHaveCount(0);
   await page
@@ -176,6 +187,7 @@ test("normal-motion spinning locks duplicate draws and reveals one result only a
   await seedClassroom(page, 0, names);
   await page.goto("/#/map");
   await openWheel(page);
+  await openNames(page);
   await page.getByRole("button", { name: "أدر العجلة", exact: true }).click();
   // Observe one instant atomically: separate browser round trips can outlast
   // the real animation and incorrectly inspect the already-finished state.
@@ -187,7 +199,7 @@ test("normal-motion spinning locks duplicate draws and reveals one result only a
       drawDisabled:
         el.querySelector<HTMLButtonElement>(".spin-button")!.disabled,
       editDisabled: document.querySelector<HTMLButtonElement>(
-        ".names-heading button",
+        ".wheel-names-toggle",
       )!.disabled,
     };
   });
@@ -217,6 +229,7 @@ test("closing mid-spin cancels the draw, with no stale timer selecting a student
   // would miss a stale timer selecting someone after the dialog closed.
   await page.waitForTimeout(4100);
   await openWheel(page);
+  await openNames(page);
   await expect(page.locator(".names-list .has-spoken")).toHaveCount(0);
   await expect(page.locator(".speaker-result strong")).toHaveCount(0);
 });
@@ -264,6 +277,7 @@ for (const [width, height] of [
     await page.screenshot({
       path: `artifacts/screenshots/classroom-wheel-${width}x${height}.png`,
     });
+    await openNames(page);
     await page
       .getByRole("button", { name: "تعديل الأسماء", exact: true })
       .click();
@@ -286,9 +300,11 @@ test("large/long names remain plain text; numeric sectors keep a large class rea
   await seedClassroom(page, 0, roster);
   await page.goto("/#/map");
   await openWheel(page);
+  await openNames(page);
   await expect(page.locator(".names-list li")).toHaveCount(60);
   await expect(page.locator(".wheel-disc text").first()).toHaveText("1");
   await expect(page.locator(".names-list img")).toHaveCount(0);
+  await openNames(page);
   await expect(page.locator(".speaker-panel")).toBeVisible();
   expect(roster).toContain(await draw(page));
   expect(

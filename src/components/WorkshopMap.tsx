@@ -23,7 +23,6 @@ const stationOneJourney = [
   "/characters/workshop/scenes/station-01-exterior.png",
   "/characters/workshop/scenes/station-01-threshold.png",
   "/characters/workshop/scenes/station-01-pavilion-empty.png",
-  "/characters/workshop/scenes/station-01-room-empty.png",
   "/characters/workshop/scenes/station-01-interior.png",
 ] as const;
 

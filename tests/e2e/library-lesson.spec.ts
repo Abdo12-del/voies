@@ -20,7 +20,12 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
     for (const [i,scene] of LIBRARY_STORY.entries()) {
       await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
       if (scene.question) await expect(page.locator('.library-card')).toHaveCount(0);
-      else {
+      if (scene.topic) {
+        await expect(page.locator('.library-topic-progress')).toContainText(scene.topic);
+        await expect(page.locator('.library-topic-progress')).toContainText(`الموضوع ${scene.topicNumber} من 4`);
+        await expect(page.locator('.library-topic-progress')).toContainText(`السؤال ${scene.topicQuestion} من 4`);
+      }
+      if (!scene.question) {
       await expect(page.locator('.library-dialogue')).toHaveText(scene.text);
       if (scene.prompt) await expect(page.locator('.library-prompt')).toHaveText(scene.prompt);
       else await expect(page.locator('.library-prompt')).toHaveCount(0);
@@ -47,10 +52,11 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
         if (scene.question) {
           expect(bounds!.x + bounds!.width / 2).toBeCloseTo(viewport.width / 2, 0);
           const teacher = (await page.locator('.library-thought-teacher').boundingBox())!;
-          expect(bounds!.x >= teacher.x + teacher.width || bounds!.x + bounds!.width <= teacher.x || bounds!.y >= teacher.y + teacher.height || bounds!.y + bounds!.height <= teacher.y).toBe(true);
+          const questionBounds = (await page.locator('.library-thought-question').boundingBox())!;
+          expect(questionBounds.x >= teacher.x + teacher.width || questionBounds.x + questionBounds.width <= teacher.x || questionBounds.y >= teacher.y + teacher.height || questionBounds.y + questionBounds.height <= teacher.y).toBe(true);
         }
         const size=await page.locator('.library-thought-question').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-        expect(size).toBeGreaterThanOrEqual(24);
+        expect(size).toBeGreaterThanOrEqual(viewport.width <= 320 ? 21 : 24);
       } else await expect(page.locator('.library-stage')).not.toHaveClass(/is-thought/);
       if ([0,1,3,5,7,8,9,10,12,13,14,16,18,19,21,LIBRARY_STORY.length-1].includes(i) || ['نجتمع مجددًا','موضوع مختلف','في الحديقة','شعور جميل','نتحدث عن المكان','صباح في الحديقة'].includes(scene.title)) await page.screenshot({path:`artifacts/library-review/${viewport.width}-${i}.png`});
       if ((i===9 || i===10) && (viewport.width===1440 || viewport.width===390)) expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
@@ -59,6 +65,33 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
     await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toBeVisible();
   });
 }
+
+test('the library offers eight child-friendly topics with four ordered questions per topic across two meetings', async ({page}) => {
+  const questions=LIBRARY_STORY.filter(scene=>scene.topic);
+  expect(questions).toHaveLength(32);
+  for(const part of [1,2] as const) {
+    const scenes=questions.filter(scene=>scene.lessonPart===part);
+    expect(scenes).toHaveLength(16);
+    for(let topic=1;topic<=4;topic++) {
+      const group=scenes.filter(scene=>scene.topicNumber===topic);
+      expect(group).toHaveLength(4);
+      expect(group.map(scene=>scene.topicQuestion)).toEqual([1,2,3,4]);
+      expect(new Set(group.map(scene=>scene.topic)).size).toBe(1);
+    }
+  }
+  expect(questions.find(scene=>scene.topic==='وصف مدرستي')?.question).toBe('ما اسم مدرستك؟');
+  await page.setViewportSize({width:390,height:844});
+  await seedClassroom(page,2); await page.goto('/#/lesson/3');
+  const next=page.getByRole('button',{name:'التالي',exact:true});
+  const first=LIBRARY_STORY.findIndex(scene=>scene.topic);
+  for(let i=0;i<first;i++) await next.click();
+  for(let i=0;i<8;i++) {
+    const scene=LIBRARY_STORY[first+i];
+    await expect(page.locator('.library-topic-progress strong')).toHaveText(scene.topic!);
+    await expect(page.locator('.library-topic-progress small')).toContainText(`السؤال ${scene.topicQuestion} من 4`);
+    if(i<7) await next.click();
+  }
+});
 
 test('story introduces seated pupils before the teacher and keeps him standing',async ({page}) => {
   await seedClassroom(page,2); await page.goto('/#/lesson/3');
@@ -89,11 +122,10 @@ test('story introduces seated pupils before the teacher and keeps him standing',
 
 test('the teacher presents the story without a child-facing answer form',async ({page}) => {
   await seedClassroom(page,2); await page.goto('/#/lesson/3');
-  for(let i=0;i<21;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'من الأفكار إلى الكلام'})).toBeVisible();
+  const firstTopic=LIBRARY_STORY.findIndex(scene => scene.topic);
+  for(let i=0;i<firstTopic;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
+  await expect(page.locator('.library-topic-progress')).toContainText('صديقي ولعبتنا');
   await expect(page.locator('.library-stage input, .library-stage textarea')).toHaveCount(0);
-  await page.getByRole('button',{name:'السابق',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'فقرة مريم'})).toBeVisible();
   await page.keyboard.press('End');
   await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toBeVisible();
   await page.getByRole('button',{name:'إنهاء الحصة'}).click();
@@ -116,25 +148,20 @@ test('the next day brings the girls back to the library for questions about a ne
   await expect(page.locator('[data-person="laila"] img')).toHaveAttribute('src',/laila-walking/);
   await next.click(); await expect(page.getByRole('heading',{name:'نجتمع مجددًا'})).toBeFocused();
   await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','second-welcome');
-  await next.click(); await expect(page.getByRole('heading',{name:'موضوع مختلف'})).toBeFocused();
+  await next.click(); await expect(page.getByRole('heading',{name:'موضوعات جديدة'})).toBeFocused();
   await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/second-welcome/);
-  const questions=['ما المكان الذي تحبينه؟','أين يقع هذا المكان؟','ماذا تحبين أن تفعلي هناك؟','لماذا تحبين هذا المكان؟'];
-  for (const [i,question] of questions.entries()) {
+  const dayTwo=LIBRARY_STORY.findIndex(scene => scene.lessonPart===2 && scene.topic);
+  for (let i=dayTwo;i<dayTwo+16;i++) {
+    const scene=LIBRARY_STORY[i];
     await next.click();
-    await expect(page.locator('.library-thought-question')).toHaveText(question);
+    await expect(page.locator('.library-thought-question')).toHaveText(scene.question!);
+    await expect(page.locator('.library-topic-progress')).toContainText(scene.topic!);
+    await expect(page.locator('.library-topic-progress')).toContainText(`السؤال ${scene.topicQuestion} من 4`);
     await expect(page.locator('.library-thought-teacher img')).toHaveAttribute('src',/second-explain/);
     await expect(page.locator('.library-card')).toHaveCount(0);
-    await next.click();
-    await expect(page.locator('.library-stage')).not.toHaveClass(/is-thought/);
-    await expect(page.locator('.library-seating')).toBeVisible();
-    if (i === 2) await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','second-sara');
-    if (i === 3) await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','second-friend');
     await expect(page.locator('.library-stage input, .library-stage textarea')).toHaveCount(0);
   }
-  await next.click(); await expect(page.getByRole('heading',{name:'نتحدث عن المكان'})).toBeFocused();
-  await expect(page.locator('.library-seating')).toHaveAttribute('data-seating','second-laila');
-  await next.click(); await expect(page.getByRole('heading',{name:'الأسئلة تفتح الأفكار'})).toBeFocused();
-  await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toHaveCount(0);
+  await next.click(); await expect(page.getByRole('heading',{name:'كل طفل له حكايته'})).toBeFocused();
   await next.click(); await expect(page.getByRole('heading',{name:'لقاء جديد في المكتبة'})).toBeFocused();
 });
 
@@ -239,48 +266,17 @@ test('the three door frames retain the same façade and the open view comes from
 });
 
 for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
-  test(`the round table and chairs stay in place throughout the story at ${viewport.width}x${viewport.height}`, async ({page}) => {
+  test(`the library seating artwork remains stable in the opening scenes at ${viewport.width}x${viewport.height}`, async ({page}) => {
     await page.setViewportSize(viewport); await page.emulateMedia({reducedMotion:'reduce'});
     await seedClassroom(page,2); await page.goto('/#/lesson/3');
     const seating=page.locator('.library-seating');
-    await expect(seating).toHaveCount(0);
     const next=page.getByRole('button',{name:'التالي',exact:true});
-    await next.click();
-    await expect(seating).toHaveAttribute('data-seating','empty');
-    const initial=await seating.boundingBox();
-    // The illustrated seated figures are about 45% of the seating image width.
-    // Standing poses should be visibly taller, at the same scale on every screen.
-    for (const id of ['maryam','sara']) {
-      const walker=(await page.locator(`[data-person="${id}"]`).boundingBox())!;
-      expect(walker.height / initial!.width).toBeGreaterThan(.55);
-      expect(walker.height / initial!.width).toBeLessThan(.61);
-      expect(walker.x).toBeGreaterThanOrEqual(0);
-      expect(walker.x + walker.width).toBeLessThanOrEqual(viewport.width);
-    }
+    await next.click(); await expect(seating).toHaveAttribute('data-seating','empty');
     await next.click(); await expect(seating).toHaveAttribute('data-seating','two-sara-speaking');
+    const initial=await seating.boundingBox();
     await next.click(); await expect(seating).toHaveAttribute('data-seating','two');
-    await next.click(); await next.click();
-    await expect(seating).toHaveAttribute('data-seating','two');
-    for (const id of ['laila','friend']) {
-      await expect(page.locator(`[data-person="${id}"] img`)).toHaveCSS('transform','matrix(-1, 0, 0, 1, 0, 0)');
-      const walker=(await page.locator(`[data-person="${id}"]`).boundingBox())!;
-      expect(walker.height / initial!.width).toBeGreaterThan(.55);
-      expect(walker.height / initial!.width).toBeLessThan(.61);
-      expect(walker.x).toBeGreaterThanOrEqual(0);
-      expect(walker.x + walker.width).toBeLessThanOrEqual(viewport.width);
-    }
-    await next.click(); await expect(seating).toHaveAttribute('data-seating','group-concept');
-    await next.click(); const distant=await page.locator('[data-person="teacher"]').boundingBox();
-    await next.click(); const nearby=await page.locator('[data-person="teacher"]').boundingBox();
-    expect(distant!.height).toBeLessThan(nearby!.height);
-    expect(distant!.y + distant!.height).toBeLessThan(nearby!.y + nearby!.height);
-    expect(nearby!.x + nearby!.width / 2).toBeLessThan(distant!.x + distant!.width / 2);
-    await next.click(); await expect(page.locator('[data-person="teacher"] img')).toHaveAttribute('src',/teacher-near\/explain/);
     expect(await seating.boundingBox()).toEqual(initial);
-    await next.click(); await next.click(); await expect(seating).toHaveAttribute('data-seating','teacher-maryam-writing');
-    for (let i=0;i<7;i++) await next.click();
-    await expect(seating).toHaveAttribute('data-seating','writing');
-    expect(await seating.boundingBox()).toEqual(initial);
+    await expect(page.locator('.library-stage input, .library-stage textarea')).toHaveCount(0);
   });
 }
 

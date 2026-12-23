@@ -9,7 +9,8 @@ import { computeLayout } from "../src/lib/mapLayout";
 const css =
   readFileSync(new URL("../src/styles.css", import.meta.url), "utf8") +
   readFileSync(new URL("../src/map.css", import.meta.url), "utf8") +
-  readFileSync(new URL("../src/classroom.css", import.meta.url), "utf8");
+  readFileSync(new URL("../src/classroom.css", import.meta.url), "utf8") +
+  readFileSync(new URL("../src/city-map.css", import.meta.url), "utf8");
 function color(selector: string, property = "color") {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const blocks = [
@@ -86,13 +87,11 @@ describe("visual invariants independent of axe's visibility heuristics", () => {
       ".speaker-launch",
       ".eyebrow",
       ".form-note",
-      ".lesson-number",
-      ".lesson-hero p",
-      ".lesson-step-number",
     ])
       readable(selector, "#fffdf1");
-    readable(".lesson-step p", "#ffffff");
-    readable(".lesson-approval-note", "#fff4cf");
+    readable(".city-stop-here", "#fff9e9");
+    readable(".city-current-copy span", "#fffaf1");
+    readable(".city-current-copy span", "#fffaf1");
   });
   it("restores the original saturated meadow, filled grass, and gold/blue game platforms", () => {
     const markup = renderToStaticMarkup(

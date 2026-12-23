@@ -379,8 +379,55 @@
     font-size: 24px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .wheel-disc {
-    transition: none;
-  }
+/* The roulette owns the center of the screen; the map stays visible but softly blurred. */
+.modal-root:has(.speaker-panel) { padding: 0; }
+.modal-root:has(.speaker-panel) .modal-backdrop { background: #101a3280; backdrop-filter: blur(13px); }
+.speaker-panel {
+  display: flex; align-items: center; justify-content: center;
+  width: 100vw; height: 100dvh; max-height: 100dvh; overflow-x: hidden; overflow-y: visible;
+  padding: 12px 20px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
+.speaker-panel > .modal-close { position: fixed; top: 18px; left: 18px; color: #17233b; background: #ffffffdd; }
+.speaker-panel .speaker-heading {
+  position: fixed; z-index: 2; top: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: fit-content; max-width: calc(100vw - 105px); margin: 0; padding: 8px 14px;
+  border: 1px solid #ffffff90; border-radius: 16px; color: #fff; background: #15203b60;
+  backdrop-filter: blur(8px); text-align: center;
+}
+.speaker-panel .speaker-heading h2 { margin: 0; color: white; font-size: 18px; }
+.speaker-panel .speaker-heading .eyebrow { font-size: 12px; color: #fff1c5; }
+.speaker-content { display: block; width: 100%; height: 100%; min-height: 0; }
+.speaker-wheel { width: min(72vmin, 600px); filter: drop-shadow(0 12px 18px #07112755); }
+.wheel-playground { position: relative; justify-content: center; height: 100%; padding: 42px 12px 0; }
+.speaker-result { width: auto; min-height: 36px; padding: 4px 0; color: #fff; }
+.speaker-result:has(strong) {
+  position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: flex; gap: 7px; min-width: min(260px, 78vw); padding: 20px 24px;
+  border: 1px solid #fff; border-radius: 20px; background: #fffaf1f4;
+  color: #4b3a31; box-shadow: 0 14px 55px #08152e60;
+}
+.speaker-result:has(strong) strong { color: #1767b8; font-size: 32px; }
+.speaker-panel .round-tools { color: #fff; }
+.speaker-panel .wheel-option { color: #fff; }
+.speaker-panel .round-tools .btn-ghost { color: #17233b; background: #fff; border: 1px solid #d5e1f1; }
+.speaker-content.show-names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 18px; padding: 62px 0 8px; min-width: 0; overflow-x: hidden; }
+.speaker-content.show-names .wheel-playground { min-height: 0; }
+.speaker-content.show-names .speaker-wheel { width: min(60vmin, 490px); }
+.speaker-content.show-names .classroom-names { max-height: calc(100dvh - 90px); overflow: auto; align-self: center; }
+.wheel-names-toggle { white-space: nowrap; color: #17233b; background: #fff; border: 1px solid #d5e1f1; }
+@media (max-width: 640px) {
+  .speaker-panel { padding: 8px 10px; }
+  .speaker-panel .speaker-heading { top: 10px; }
+  .speaker-panel .speaker-heading h2 { font-size: 15px; }
+  .speaker-wheel { width: min(84vw, 45dvh); }
+  .wheel-playground { padding: 42px 5px 0; }
+  .spin-button { width: min(88vw, 280px); min-height: 45px; font-size: 17px; }
+  .wheel-option { min-height: 32px; margin-top: 2px; font-size: 12px; }
+  .round-tools { font-size: 11px; }
+  .speaker-result:has(strong) { min-width: 210px; padding: 16px; }
+  .speaker-content.show-names { display: flex; flex-direction: column; gap: 8px; padding: 60px 0 0; }
+  .speaker-content.show-names .wheel-playground { display: none; }
+  .speaker-content.show-names .classroom-names { width: 100%; max-height: calc(100dvh - 85px); overflow: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .wheel-disc { transition: none; } }

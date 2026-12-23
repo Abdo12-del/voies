@@ -27,8 +27,9 @@ test("legacy individual-account storage does not replace the local classroom jou
   await page
     .getByRole("button", { name: "العودة إلى محطتي", exact: true })
     .click();
-  await expect(page.locator('[data-station="8"]')).toHaveClass(/is-current/);
-  await expect(page.locator('[data-station="32"]')).toHaveClass(/is-locked/);
+  await expect(page.locator('[data-station="7"]')).toHaveClass(/is-completed/);
+  // Locked future stations are intentionally omitted from the temporary seven-stop map.
+  await expect(page.locator('[data-station="32"]')).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("progressbar")).toHaveAttribute(
     "aria-valuenow",
@@ -65,7 +66,7 @@ test("award, golden world, locked dialog, lesson and classroom controls pass acc
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await check("golden-world");
-  await page.locator('[data-station-button="18"]').click();
+  await page.goto("/#/lesson/18");
   await expect(page.getByRole("dialog")).toBeVisible();
   await check("locked-station");
   await page.keyboard.press("Escape");

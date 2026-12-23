@@ -35,6 +35,12 @@
 .journey-world-controls { position:absolute; z-index:3; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:7px; width:min(94%,620px); transform:translateX(-50%); text-align:center; }
 .journey-world-location { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 12px; color:#dceaff; }
 .journey-world-location-kicker { color:#ffdc78; font-size:.75rem; font-weight:700; }
+.journey-destination-options { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.journey-destination-options button { border:1px solid #ffffff55; border-radius:999px; background:#142344c9; color:#fff; padding:6px 12px; font:inherit; font-size:.8rem; font-weight:800; cursor:pointer; }
+.journey-destination-options button[aria-pressed="true"] { background:#ffe08a; border-color:#ffe08a; color:#3b2d38; }
+.journey-destination-options button:disabled { opacity:.6; cursor:default; }
+.journey-destination-options button span { color:#ffd44f; }
+.journey-destination-options button[aria-pressed="true"] span { color:#91620e; }
 .journey-world-location strong { font-size:clamp(.82rem,1vw,.98rem); }
 .journey-world-location i { color:#ffdc78; font-style:normal; padding:0 2px; }
 .journey-welcome-start { border:0; border-radius:999px; padding:.68em 1.35em; background:linear-gradient(#ffe680,#ffbd1a); color:#573900; font-weight:800; box-shadow:0 4px 0 #d99600,0 10px 25px #07143e70; transition:transform .2s,filter .2s; }
@@ -57,7 +63,8 @@
 @keyframes flight-image-exit { from{opacity:1} to{opacity:0} }
 .flight-city-map.is-leaving { opacity:0; transition:opacity .55s ease-out; }
 .journey-welcome.is-exiting:not(.is-flying) { pointer-events:none; animation:journey-scene-away 1.15s .1s ease-in-out both; }
-.journey-welcome.is-exiting.is-flying { pointer-events:none; transform:scale(1); transform-origin:50% 50%; animation:journey-scene-away .72s ease-out both; }
+.journey-welcome.is-exiting.is-flying { pointer-events:none; transform:scale(1.18); transform-origin:var(--flight-x,50%) var(--flight-y,51%); animation:journey-scene-away .72s ease-out both; }
+.journey-welcome.is-overhead-flight,.journey-welcome.is-overhead-flight.is-exiting.is-flying { transform:scale(1); transform-origin:50% 50%; transition:none; }
 .journey-welcome.is-exiting .flight-city-map.is-neighborhood { background:url("/city/city-map.webp") center / cover no-repeat; }
 .journey-welcome.is-exiting .journey-welcome-copy,.journey-welcome.is-exiting .journey-world-controls { animation:journey-copy-away .55s ease-in both; }
 .is-map-arriving .map-shell { animation:journey-map-arrive 1.05s ease-out both; }
@@ -67,7 +74,7 @@
 @keyframes planet-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
 @keyframes journey-scene-away { 0%,22%{opacity:1} 100%{opacity:0} }
 @keyframes journey-copy-away { to{opacity:0;translate:0 -18px} }
-@keyframes journey-map-arrive { from{opacity:.45;transform:scale(1.035)} to{opacity:1;transform:scale(1)} }
+@keyframes journey-map-arrive { from{opacity:.65} to{opacity:1} }
 @keyframes journey-piece-arrive { from{opacity:0;translate:0 22px} to{opacity:1;translate:0 0} }
 @media (max-width:700px) and (orientation:portrait) {
   .journey-welcome-copy { top:max(16px,env(safe-area-inset-top)); width:92%; }

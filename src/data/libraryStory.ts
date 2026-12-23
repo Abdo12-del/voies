@@ -11,6 +11,11 @@ export interface LibraryScene {
   teacher?: 'ask' | 'listen' | 'explain' | 'notes' | 'second-welcome' | 'second-explain' | 'third-reading';
   seating?: 'second-two' | 'second-welcome' | 'second-sara' | 'second-friend' | 'second-laila' | 'third-book' | 'third-sara' | 'third-friend' | 'third-laila';
   question?: string;
+  topic?: string;
+  topicNumber?: number;
+  topicQuestion?: number;
+  topicCount?: number;
+  lessonPart?: 1 | 2;
   notes?: readonly string[];
   prompt?: string;
   finale?: boolean;
@@ -18,11 +23,11 @@ export interface LibraryScene {
 
 // The teacher controls the presentation. The written notes illustrate the girls’ ideas.
 export const LIBRARY_STORY: readonly LibraryScene[] = [
-  {title:'واجب عن هواياتي',speaker:'المعلمة',phase:'classroom',text:'في حصتنا القادمة، سيخبرنا كل واحد منكم عن هواية يحبّها. فكّروا فيما تريدون مشاركته.'},
+  {title:'نتحدث عن أشياء نحبها',speaker:'المعلمة',phase:'classroom',text:'في حصتنا القادمة سنتحدث عن أشياء نحبها من حياتنا اليومية. فكّروا في شيء تحبون مشاركته.'},
   {title:'إلى المكتبة',speaker:'الراوي',phase:'arrival',text:'بعد المدرسة، دخلت مريم وسارة المكتبة لتفكّرا في الواجب معًا.'},
-  {title:'نجلس ونفكّر',speaker:'سارة',phase:'seated',sara:'speaking',text:'لنجلس حول هذه الطاولة ونفكّر في هواياتنا. المكتبة مكان هادئ يساعدنا.'},
-  {title:'من أين أبدأ؟',speaker:'مريم',phase:'seated',maryam:'worried',text:'عرفتُ نفسي أمام الصف، وذكرتُ أنني أحب الرسم. لكن ماذا أقول عنه الآن؟ لا أعرف من أين أبدأ!'},
-  {title:'لست وحدك',speaker:'سارة',phase:'seated',maryam:'worried',sara:'speaking',text:'وأنا أيضًا أعرف هوايتي، لكنني أحتار عندما أحاول أن أتحدث عنها أكثر.'},
+  {title:'نجلس ونفكّر',speaker:'سارة',phase:'seated',sara:'speaking',text:'لنجلس حول هذه الطاولة ونتحدث عن أشياء نحبها. المكتبة مكان هادئ يساعدنا.'},
+  {title:'من أين أبدأ؟',speaker:'مريم',phase:'seated',maryam:'worried',text:'تحدثتُ أمام الصف عن شيء أحبه. لكن ماذا أقول عنه الآن؟ لا أعرف من أين أبدأ!'},
+  {title:'لست وحدك',speaker:'سارة',phase:'seated',maryam:'worried',sara:'speaking',text:'وأنا أيضًا أعرف أشياء أحبها، لكنني أحتار عندما أحاول أن أتحدث عنها أكثر.'},
   {title:'زائرتان جديدتان',speaker:'الراوي',phase:'joining',maryam:'worried',text:'وصلت ليلى، أخت مريم الكبرى، مع زميلتها إلى المكتبة، واقتربتا من الفتاتين عند الطاولة.'},
   {title:'الحيرة تجمعنا',speaker:'ليلى',phase:'together',maryam:'worried',text:'حدث لي هذا أيضًا! أحيانًا أعرف ما أحب، لكنني لا أعرف أي التفاصيل أذكر.'},
   {title:'الأستاذ يتجوّل',speaker:'الراوي',phase:'walk',maryam:'worried',text:'كان أستاذ المطالعة يتمشّى في المكتبة كعادته، فلاحظ الفتيات من بعيد.'},
@@ -42,24 +47,43 @@ export const LIBRARY_STORY: readonly LibraryScene[] = [
   {title:'من الأفكار إلى الكلام',speaker:'الأستاذ',phase:'teach',teacher:'notes',text:'يمكن لكل واحدة أن ترتّب أفكارها، وتبدأ بهوايتها، ثم تضيف التفاصيل التي تحبها وتتحدث بطريقتها.'},
   {title:'أتحدث لمن يستمع',speaker:'الأستاذ',phase:'teach',teacher:'explain',text:'عندما تتحدث، وجّه نظرك بلطف نحو من يستمع إليك، ثم نحو آخر إن أحببت. يمكنك أيضًا النظر قريبًا من الوجوه إذا كان ذلك أريح لك.'},
   {title:'الأسئلة تساعدنا',speaker:'مريم',phase:'teach',teacher:'listen',text:'الآن أعرف كيف أبدأ! ساعدتني الأسئلة على جمع أفكاري، وسأتحدث عنها بطريقتي.'},
+  {title:'صديقي ولعبتنا · السؤال 1',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'من صديقك الذي تحب اللعب معه؟',topic:'صديقي ولعبتنا',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:1,topicCount:4,lessonPart:1},
+  {title:'صديقي ولعبتنا · السؤال 2',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ما اللعبة التي تلعبانها؟ وأين تلعبان؟',topic:'صديقي ولعبتنا',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:2,topicCount:4,lessonPart:1},
+  {title:'صديقي ولعبتنا · السؤال 3',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ماذا تفعلان في هذه اللعبة؟',topic:'صديقي ولعبتنا',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:3,topicCount:4,lessonPart:1},
+  {title:'صديقي ولعبتنا · السؤال 4',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ما أجمل شيء تحبه في اللعب مع صديقك؟',topic:'صديقي ولعبتنا',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:4,topicCount:4,lessonPart:1},
+  {title:'وصف مدرستي · السؤال 1',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ما اسم مدرستك؟',topic:'وصف مدرستي',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:1,topicCount:4,lessonPart:1},
+  {title:'وصف مدرستي · السؤال 2',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ماذا ترى عندما تدخلها: ساحة أم صفوفًا أم حديقة؟',topic:'وصف مدرستي',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:2,topicCount:4,lessonPart:1},
+  {title:'وصف مدرستي · السؤال 3',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ما المكان الذي تحبه فيها؟ وماذا تفعل هناك؟',topic:'وصف مدرستي',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:3,topicCount:4,lessonPart:1},
+  {title:'وصف مدرستي · السؤال 4',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ما الشيء الجميل الذي تحبه في مدرستك؟',topic:'وصف مدرستي',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:4,topicCount:4,lessonPart:1},
+  {title:'يومي في المدرسة · السؤال 1',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ماذا تفعل أولًا عندما تصل إلى المدرسة؟',topic:'يومي في المدرسة',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:1,topicCount:4,lessonPart:1},
+  {title:'يومي في المدرسة · السؤال 2',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ما الدرس أو النشاط الذي تحبه؟',topic:'يومي في المدرسة',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:2,topicCount:4,lessonPart:1},
+  {title:'يومي في المدرسة · السؤال 3',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'ماذا فعلت أو تعلمت في هذا الدرس؟',topic:'يومي في المدرسة',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:3,topicCount:4,lessonPart:1},
+  {title:'يومي في المدرسة · السؤال 4',speaker:'الأستاذ',phase:'teach',teacher:'ask',question:'كيف تشعر عندما تتذكر هذا النشاط؟ ولماذا؟',topic:'يومي في المدرسة',text:'استمع إلى السؤال، ثم أجب بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:4,topicCount:4,lessonPart:1},
+  {title:'نبني فقراتنا',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',text:'أحسنتم! جمعنا إجابات كل موضوع بالترتيب: بدأنا بالفكرة، ثم أضفنا تفاصيل، وختمنا بما نحب أو نشعر به.'},
   {title:'موعد جديد',speaker:'الأستاذ',phase:'teach',teacher:'ask',text:'ما رأيكن أن نلتقي هنا غدًا في الوقت نفسه؟ سنجرّب الأسئلة مع موضوع مختلف.'},
   {title:'إلى الغد',speaker:'سارة',phase:'teach',teacher:'listen',text:'فكرة جميلة! سنعود غدًا إلى المكتبة ونجلس معًا.'},
   {title:'في اليوم التالي',speaker:'الراوي',phase:'arrival',text:'في اليوم التالي، وصلت مريم وسارة إلى المكتبة في الوقت المتفق عليه.'},
   {title:'نعود إلى الطاولة',speaker:'سارة',phase:'seated',seating:'second-two',sara:'speaking',text:'هيا نجلس في مكاننا وننتظر ليلى وزميلتها.'},
   {title:'تصل الصديقتان',speaker:'الراوي',phase:'joining',seating:'second-two',text:'وصلت ليلى مع زميلتها، واقتربتا من الطاولة لتحيّا مريم وسارة.'},
   {title:'نجتمع مجددًا',speaker:'الراوي',phase:'together',seating:'second-welcome',text:'جلست الفتيات الأربع حول الطاولة، واستعددن للقاء الأستاذ من جديد.'},
-  {title:'موضوع مختلف',speaker:'الأستاذ',phase:'teach',teacher:'second-welcome',text:'أهلًا بكن من جديد. اليوم سنتحدث عن مكان نحبه. تساعدنا الأسئلة على جمع التفاصيل كما فعلنا مع الهواية.'},
-  {title:'نختار مكانًا',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما المكان الذي تحبينه؟',text:'لنبدأ باسم المكان.'},
-  {title:'حديقة الحي',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['حديقة الحي'],text:'أحب حديقة الحي. سأكتب اسمها حتى أتذكّر المكان.'},
-  {title:'أين يقع المكان؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'أين يقع هذا المكان؟',text:'يمكننا إضافة مكانه.'},
-  {title:'قرب بيوتنا',speaker:'مريم',phase:'teach',teacher:'listen',maryam:'writing',notes:['حديقة الحي','قرب بيوتنا'],text:'تقع حديقة الحي قرب بيوتنا، ونذهب إليها مع عائلاتنا.'},
-  {title:'ماذا نفعل هناك؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ماذا تحبين أن تفعلي هناك؟',text:'لنضف شيئًا نفعله في المكان.'},
-  {title:'في الحديقة',speaker:'سارة',phase:'teach',teacher:'listen',seating:'second-sara',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب'],text:'أحب قراءة القصص في الحديقة. وتحب مريم وليلى اللعب فيها أيضًا.'},
-  {title:'لماذا نحب المكان؟',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'لماذا تحبين هذا المكان؟',text:'يمكننا ذكر سبب أو شعور.'},
-  {title:'شعور جميل',speaker:'زميلة ليلى',phase:'teach',teacher:'listen',seating:'second-friend',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب','الهدوء والسعادة'],text:'أحب الحديقة لأن أشجارها جميلة، وأشعر فيها بالهدوء والسعادة.'},
-  {title:'نتحدث عن المكان',speaker:'ليلى',phase:'teach',teacher:'listen',seating:'second-laila',notes:['حديقة الحي','قرب بيوتنا','القراءة واللعب','الهدوء والسعادة'],text:'نحب حديقة الحي القريبة من بيوتنا. نقرأ ونلعب فيها، ونشعر بالسعادة بين أشجارها.'},
-  {title:'الأسئلة تفتح الأفكار',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',text:'أحسنتن! استخدمنا الأسئلة مع موضوع جديد، ورتّبت كل واحدة أفكارها. لنلتقِ مرة أخرى مع قصة جديدة.'},
-  // اللقاء الثالث: كلمات في سياق، ثم فهمها واستعمالها في سياقات جديدة.
+  {title:'موضوعات جديدة',speaker:'الأستاذ',phase:'teach',teacher:'second-welcome',text:'أهلًا بكن من جديد. سنتحدث اليوم عن أربعة موضوعات أخرى، ونرتّب إجاباتنا في فقرات قصيرة.'},
+  {title:'وقت أحبّه مع أسرتي · السؤال 1',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما الشيء الذي تحب أن تفعله مع أسرتك؟',topic:'وقت أحبّه مع أسرتي',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:1,topicCount:4,lessonPart:2},
+  {title:'وقت أحبّه مع أسرتي · السؤال 2',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'متى وأين تفعلونه؟',topic:'وقت أحبّه مع أسرتي',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:2,topicCount:4,lessonPart:2},
+  {title:'وقت أحبّه مع أسرتي · السؤال 3',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ماذا تفعلون عندما تجتمعون لهذا النشاط؟',topic:'وقت أحبّه مع أسرتي',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:3,topicCount:4,lessonPart:2},
+  {title:'وقت أحبّه مع أسرتي · السؤال 4',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'لماذا تحب هذا الوقت مع أسرتك؟',topic:'وقت أحبّه مع أسرتي',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:1,topicQuestion:4,topicCount:4,lessonPart:2},
+  {title:'حيوان أحبه · السؤال 1',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما الحيوان الذي تحبه؟',topic:'حيوان أحبه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:1,topicCount:4,lessonPart:2},
+  {title:'حيوان أحبه · السؤال 2',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'كيف يبدو هذا الحيوان؟',topic:'حيوان أحبه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:2,topicCount:4,lessonPart:2},
+  {title:'حيوان أحبه · السؤال 3',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ماذا يفعل هذا الحيوان؟',topic:'حيوان أحبه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:3,topicCount:4,lessonPart:2},
+  {title:'حيوان أحبه · السؤال 4',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما الشيء الذي يعجبك فيه؟',topic:'حيوان أحبه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:2,topicQuestion:4,topicCount:4,lessonPart:2},
+  {title:'مكان أحب زيارته · السؤال 1',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما المكان الذي تحب الذهاب إليه؟',topic:'مكان أحب زيارته',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:1,topicCount:4,lessonPart:2},
+  {title:'مكان أحب زيارته · السؤال 2',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'أين يقع؟ ومن يذهب معك؟',topic:'مكان أحب زيارته',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:2,topicCount:4,lessonPart:2},
+  {title:'مكان أحب زيارته · السؤال 3',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ماذا ترى أو تفعل هناك؟',topic:'مكان أحب زيارته',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:3,topicCount:4,lessonPart:2},
+  {title:'مكان أحب زيارته · السؤال 4',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'لماذا تحب هذا المكان؟',topic:'مكان أحب زيارته',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:3,topicQuestion:4,topicCount:4,lessonPart:2},
+  {title:'طعام أحبّه · السؤال 1',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'ما الطعام الذي تحبه؟',topic:'طعام أحبّه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:4,topicQuestion:1,topicCount:4,lessonPart:2},
+  {title:'طعام أحبّه · السؤال 2',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'متى تأكله، ومن يحضّره؟',topic:'طعام أحبّه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:4,topicQuestion:2,topicCount:4,lessonPart:2},
+  {title:'طعام أحبّه · السؤال 3',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'كيف يبدو؟ وما المكوّن الذي تحبه فيه؟',topic:'طعام أحبّه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:4,topicQuestion:3,topicCount:4,lessonPart:2},
+  {title:'طعام أحبّه · السؤال 4',speaker:'الأستاذ',phase:'teach',teacher:'second-explain',question:'لماذا تختاره عندما تكون جائعًا؟',topic:'طعام أحبّه',text:'استمعي إلى السؤال، ثم أجيبي بجملة تساعدك على بناء فقرتك.',topicNumber:4,topicQuestion:4,topicCount:4,lessonPart:2},
+  {title:'كل طفل له حكايته',speaker:'مريم',phase:'teach',teacher:'listen',text:'أستطيع أن أختار كلماتي وأحكي عن أصدقائي ومدرستي والأشياء التي أحبها.'},
   {title:'لقاء جديد في المكتبة',speaker:'الراوي',phase:'teach',teacher:'second-welcome',seating:'third-book',text:'في لقاء جديد، جلست الفتيات حول طاولتهن. وضع الأستاذ قصة مصوّرة أمامهن.'},
   {title:'كلمات تساعدنا',speaker:'مريم',phase:'teach',teacher:'listen',seating:'third-book',text:'لديّ أفكار عن الحديقة، لكنني أريد كلمات تصف ما أراه وما أشعر به.'},
   {title:'نستمع إلى القصة',speaker:'الأستاذ',phase:'teach',teacher:'third-reading',seating:'third-book',text:'سأقرأ قصة قصيرة. لنستمع إلى الكلمات، ثم نتحدث عن معناها.',prompt:'المعلم: اقرأ القصة حيًّا، ودع الأطفال يستمعون.'},

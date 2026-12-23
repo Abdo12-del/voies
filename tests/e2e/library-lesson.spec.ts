@@ -68,11 +68,11 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
 
 test('the library offers eight child-friendly topics with four ordered questions per topic across two meetings', async ({page}) => {
   const questions=LIBRARY_STORY.filter(scene=>scene.topic);
-  expect(questions).toHaveLength(32);
+  expect(questions).toHaveLength(28);
   for(const part of [1,2] as const) {
     const scenes=questions.filter(scene=>scene.lessonPart===part);
-    expect(scenes).toHaveLength(16);
-    for(let topic=1;topic<=4;topic++) {
+    expect(scenes).toHaveLength(part===1 ? 12 : 16);
+    for(let topic=1;topic<=(part===1 ? 3 : 4);topic++) {
       const group=scenes.filter(scene=>scene.topicNumber===topic);
       expect(group).toHaveLength(4);
       expect(group.map(scene=>scene.topicQuestion)).toEqual([1,2,3,4]);
@@ -80,6 +80,9 @@ test('the library offers eight child-friendly topics with four ordered questions
     }
   }
   expect(questions.find(scene=>scene.topic==='وصف مدرستي')?.question).toBe('ما اسم مدرستك؟');
+  const oldHobbyQuestions=LIBRARY_STORY.filter(scene=>['ما الهواية التي تحبينها؟','متى تحبين ممارستها؟','ماذا تفعلين عندما تمارسين هوايتك؟','لماذا تحبين هذه الهواية، أو كيف تشعرين؟'].includes(scene.question ?? ''));
+  expect(oldHobbyQuestions).toHaveLength(4);
+  expect(LIBRARY_STORY.findIndex(scene=>scene.topic==='صديقي ولعبتنا')).toBeGreaterThan(LIBRARY_STORY.findIndex(scene=>scene.title==='الأسئلة تساعدنا'));
   await page.setViewportSize({width:390,height:844});
   await seedClassroom(page,2); await page.goto('/#/lesson/3');
   const next=page.getByRole('button',{name:'التالي',exact:true});

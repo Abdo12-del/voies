@@ -118,12 +118,10 @@ export function LibraryLesson({mode,onBack,onPickSpeaker,onComplete}:Props) {
         {scene.question && <h1 ref={heading} tabIndex={-1} className="sr-only">{scene.title}</h1>}
         <div className="library-standing-teacher library-thought-teacher" data-person="teacher" aria-hidden="true"><img src={`/lesson-three/teacher-near/${scene.teacher ?? 'ask'}.webp`} alt="" /></div>
         <div className="library-thought-words" aria-label="سؤال الأستاذ">
-          {scene.topic && <div className="library-topic-progress">
-            <span>اللقاء {scene.lessonPart} · الموضوع {scene.topicNumber} من 4</span>
-            <strong>{scene.topic}</strong>
-            <small>السؤال {scene.topicQuestion} من {scene.topicCount} · نجمع الإجابات لنكوّن فقرة</small>
+          {scene.topic && scene.topicQuestion === 1 && <div className="library-topic-heading">
+            <h2>{scene.topic}</h2>
+            <span>{scene.topicCount === 4 ? '٤ أسئلة' : `${scene.topicCount} أسئلة`}</span>
           </div>}
-          <span className="library-thought-label">✦ نفكّر في الأسئلة</span>
           <p className="library-thought-question">{scene.question}</p>
         </div>
       </div> : <div className="library-art"><People scene={scene} /></div>}

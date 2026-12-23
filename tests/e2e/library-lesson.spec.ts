@@ -20,11 +20,11 @@ for (const viewport of [{width:1440,height:900},{width:820,height:1180},{width:3
     for (const [i,scene] of LIBRARY_STORY.entries()) {
       await expect(page.getByRole('heading',{name:scene.title})).toBeFocused();
       if (scene.question) await expect(page.locator('.library-card')).toHaveCount(0);
-      if (scene.topic) {
-        await expect(page.locator('.library-topic-progress')).toContainText(scene.topic);
-        await expect(page.locator('.library-topic-progress')).toContainText(`الموضوع ${scene.topicNumber} من 4`);
-        await expect(page.locator('.library-topic-progress')).toContainText(`السؤال ${scene.topicQuestion} من 4`);
-      }
+      if (scene.topic && scene.topicQuestion===1) {
+        await expect(page.locator('.library-topic-heading h2')).toHaveText(scene.topic);
+        await expect(page.locator('.library-topic-heading span')).toHaveText(`٤ أسئلة`);
+      } else await expect(page.locator('.library-topic-heading')).toHaveCount(0);
+      await expect(page.locator('.library-thought-label')).toHaveCount(0);
       if (!scene.question) {
       await expect(page.locator('.library-dialogue')).toHaveText(scene.text);
       if (scene.prompt) await expect(page.locator('.library-prompt')).toHaveText(scene.prompt);
@@ -90,8 +90,10 @@ test('the library offers eight child-friendly topics with four ordered questions
   for(let i=0;i<first;i++) await next.click();
   for(let i=0;i<8;i++) {
     const scene=LIBRARY_STORY[first+i];
-    await expect(page.locator('.library-topic-progress strong')).toHaveText(scene.topic!);
-    await expect(page.locator('.library-topic-progress small')).toContainText(`السؤال ${scene.topicQuestion} من 4`);
+    if(scene.topicQuestion===1) {
+      await expect(page.locator('.library-topic-heading h2')).toHaveText(scene.topic!);
+      await expect(page.locator('.library-topic-heading span')).toHaveText('٤ أسئلة');
+    } else await expect(page.locator('.library-topic-heading')).toHaveCount(0);
     if(i<7) await next.click();
   }
 });
@@ -127,7 +129,8 @@ test('the teacher presents the story without a child-facing answer form',async (
   await seedClassroom(page,2); await page.goto('/#/lesson/3');
   const firstTopic=LIBRARY_STORY.findIndex(scene => scene.topic);
   for(let i=0;i<firstTopic;i++) await page.getByRole('button',{name:'التالي',exact:true}).click();
-  await expect(page.locator('.library-topic-progress')).toContainText('صديقي ولعبتنا');
+  await expect(page.locator('.library-topic-heading h2')).toHaveText('صديقي ولعبتنا');
+  await expect(page.locator('.library-topic-heading span')).toHaveText('٤ أسئلة');
   await expect(page.locator('.library-stage input, .library-stage textarea')).toHaveCount(0);
   await page.keyboard.press('End');
   await expect(page.getByRole('button',{name:'إنهاء الحصة'})).toBeVisible();
@@ -158,8 +161,10 @@ test('the next day brings the girls back to the library for questions about a ne
     const scene=LIBRARY_STORY[i];
     await next.click();
     await expect(page.locator('.library-thought-question')).toHaveText(scene.question!);
-    await expect(page.locator('.library-topic-progress')).toContainText(scene.topic!);
-    await expect(page.locator('.library-topic-progress')).toContainText(`السؤال ${scene.topicQuestion} من 4`);
+    if(scene.topicQuestion===1) {
+      await expect(page.locator('.library-topic-heading h2')).toHaveText(scene.topic!);
+      await expect(page.locator('.library-topic-heading span')).toHaveText('٤ أسئلة');
+    } else await expect(page.locator('.library-topic-heading')).toHaveCount(0);
     await expect(page.locator('.library-thought-teacher img')).toHaveAttribute('src',/second-explain/);
     await expect(page.locator('.library-card')).toHaveCount(0);
     await expect(page.locator('.library-stage input, .library-stage textarea')).toHaveCount(0);

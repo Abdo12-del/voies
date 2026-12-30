@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { DEFAULT_DESTINATION, WORLD_DESTINATIONS } from "../data/world";
 import { Modal } from "./Modal";
+import { WordHunterGame } from "./WordHunterGame";
 import "./JourneyWelcome.css";
 import "./ClassroomCharter.css";
 
@@ -22,6 +23,8 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
   const [flightOrigin, setFlightOrigin] = useState<[number, number]>([50, 51]);
   const [selectedDestinationId, setSelectedDestinationId] = useState(DEFAULT_DESTINATION.id);
   const [charterOpen, setCharterOpen] = useState(false);
+  const [gamesOpen, setGamesOpen] = useState(false);
+  const [wordHunterOpen, setWordHunterOpen] = useState(false);
   const selectedDestination = WORLD_DESTINATIONS.find((item) => item.id === selectedDestinationId) ?? DEFAULT_DESTINATION;
   const isWorkshopFlight = selectedDestination.mapId === "question-workshop";
   const flightFrames = isWorkshopFlight ? WORKSHOP_FRAMES : OLD_NEIGHBORHOOD_FRAMES;
@@ -92,6 +95,16 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
 
       <button
         type="button"
+        className="planet-games-button"
+        onClick={() => setGamesOpen(true)}
+        disabled={zooming || exiting}
+        aria-haspopup="dialog"
+      >
+        <span aria-hidden="true">🎮</span> الألعاب التعليمية
+      </button>
+
+      <button
+        type="button"
         className="classroom-charter-button"
         onClick={() => setCharterOpen(true)}
         disabled={zooming || exiting}
@@ -143,6 +156,23 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
       </footer>
 
       <Modal
+        open={gamesOpen}
+        onClose={() => setGamesOpen(false)}
+        labelledBy="planet-games-title"
+        className="planet-games-dialog"
+      >
+        <p className="planet-games-kicker">✦ نتعلّم ونمرح</p>
+        <h2 id="planet-games-title">الألعاب التعليمية</h2>
+        <p className="planet-games-intro">اختر لعبة وتعلّم شيئًا جديدًا في كل جولة.</p>
+        <button className="planet-game-card" type="button" onClick={() => { setGamesOpen(false); setWordHunterOpen(true); }}>
+          <span className="planet-game-icon" aria-hidden="true">🦊</span>
+          <span className="planet-game-copy"><strong>صيّاد الكلمات</strong><small>مرادفات · كلمات ربط ووصف · ٧ تصنيفات</small></span>
+          <span className="planet-game-play">العب ←</span>
+        </button>
+        <div className="planet-game-coming" aria-label="ألعاب تعليمية قادمة"><span>🧩 ألعاب جديدة قريبًا</span><span>🎨 تحديات ممتعة قيد الإعداد</span></div>
+      </Modal>
+
+      <Modal
         open={charterOpen}
         onClose={() => setCharterOpen(false)}
         labelledBy="classroom-charter-title"
@@ -164,6 +194,7 @@ export function JourneyWelcome({ onStart, exiting = false }: Props) {
           سأكون صديقًا مشجّعًا
         </button>
       </Modal>
+      {wordHunterOpen && <WordHunterGame onClose={() => setWordHunterOpen(false)} />}
     </main>
   );
 }

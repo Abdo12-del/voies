@@ -1,5 +1,17 @@
 import { test, expect } from '@playwright/test';
 
+test('classroom names rotate to the next child after a correct answer', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button',{name:/الألعاب التعليمية/}).click();
+  await page.getByRole('button',{name:/صيّاد الكلمات/}).click();
+  await page.getByRole('button',{name:'إضافة الأسماء'}).click();
+  await page.locator('#hunter-classroom-names').fill('ليلى\nسامي');
+  await page.getByRole('button',{name:'حفظ الأسماء'}).click();
+  await expect(page.locator('.hunter-turn-bar strong')).toHaveText('ليلى');
+  await page.locator('.hunter-options').getByRole('button',{name:/مسرور/}).click();
+  await expect(page.locator('.hunter-turn-bar strong')).toHaveText('سامي');
+});
+
 test('the teacher-led game carries each discovered word into its sentence-rescue challenge', async ({page}) => {
   test.setTimeout(120000);
   await page.setViewportSize({width:390,height:844});

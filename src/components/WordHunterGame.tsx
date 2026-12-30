@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './WordHunterGame.css';
+import { saveNames, useClassroom } from '../lib/classroom';
 
 type Question = { prompt: string; options: string[]; answer: string; explanation: string };
 type Level = { title: string; subtitle: string; questions: Question[] };
@@ -103,6 +104,8 @@ const SENTENCE_PRACTICE = [
 type PlayStage = 'discover' | 'transition' | 'sentence' | 'complete';
 
 export function WordHunterGame({ onClose }: { onClose: () => void }) {
+  const classroom = useClassroom();
+  const [activeNameIndex,setActiveNameIndex]=useState(0), [manageNames,setManageNames]=useState(false), [namesDraft,setNamesDraft]=useState('');
   const [levelIndex,setLevelIndex]=useState(0), [questionIndex,setQuestionIndex]=useState(0);
   const [stage,setStage]=useState<PlayStage>('discover');
   const [chosen,setChosen]=useState<string|null>(null), [selectedWord,setSelectedWord]=useState<string|null>(null);
@@ -113,6 +116,7 @@ export function WordHunterGame({ onClose }: { onClose: () => void }) {
   const practice=SENTENCE_PRACTICE[levelIndex];
   const answeredThrough=questionIndex+(chosen?1:0);
   const collectedWords=Array.from(new Set(level.questions.slice(0,answeredThrough).map(item=>item.answer)));
+  const activeName=classroom.names.length ? classroom.names[activeNameIndex % classroom.names.length] : null;
   const progress=useMemo(()=>Math.round((questionIndex/level.questions.length)*100),[questionIndex,level.questions.length]);
   useEffect(()=>()=>{window.speechSynthesis?.cancel();void audioRef.current?.close();},[]);
   const playAnswerSound=(correct:boolean)=>{
@@ -130,7 +134,7 @@ export function WordHunterGame({ onClose }: { onClose: () => void }) {
     } catch { /* Sound is a helpful extra; keep the activity available if audio is blocked. */ }
   };
   const speak=(text:string)=>{ if(!sound || !('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ar-SA'; utterance.rate=.82; window.speechSynthesis.speak(utterance); };
-  const choose=(option:string)=>{if(chosen) return;setChosen(option);playAnswerSound(option===question.answer);};
+  const choose=(option:string)=>{if(chosen) return;setChosen(option);const correct=option===question.answer;playAnswerSound(correct);if(correct&&classroom.names.length>1)setActiveNameIndex(index=>(index+1)%classroom.names.length);};
   const advanceQuestion=()=>{
     if(questionIndex<level.questions.length-1){setQuestionIndex(i=>i+1);setChosen(null);}
     else {setSelectedWord(null);setSentenceDone(false);setSentenceHint(false);setStage('transition');}
@@ -156,6 +160,15 @@ export function WordHunterGame({ onClose }: { onClose: () => void }) {
         <div className="hunter-head"><div><p className="hunter-kicker">✦ لعبة تعليمية · الأعمار ٦–٩</p><h2 id="word-hunter-title">صيّاد الكلمات</h2></div><div className="hunter-sound-controls"><button className={`hunter-sound${effectsOn?' is-on':''}`} onClick={()=>setEffectsOn(s=>!s)} aria-pressed={effectsOn}>🔔 مؤثرات {effectsOn?'مفعّلة':'متوقفة'}</button><button className={`hunter-sound${sound?' is-on':''}`} onClick={()=>setSound(s=>!s)} aria-pressed={sound}>🗣️ {sound?'إيقاف القراءة':'استمع'}</button></div></div>
         <div className="hunter-level"><span>{level.title}</span><small>{level.subtitle}</small></div>
         <div className="hunter-progress-line"><span style={{width:`${stage==='discover'?progress:100}%`}} /></div>
+        <div className="hunter-turn-bar" aria-live="polite">
+          <div><small>دور الإجابة الآن</small><strong>{activeName ?? 'أضفوا أسماء الأطفال لتوزيع الأدوار'}</strong>{activeName && <span>بعد الإجابة الصحيحة ينتقل الدور للطفل التالي</span>}</div>
+          <button type="button" className="hunter-secondary" onClick={()=>{setNamesDraft(classroom.names.join('\n'));setManageNames(value=>!value);}}>{classroom.names.length?'إدارة الأسماء':'إضافة الأسماء'}</button>
+        </div>
+        {manageNames && <form className="hunter-names-editor" onSubmit={event=>{event.preventDefault();const names=saveNames(namesDraft);setActiveNameIndex(index=>names.length?index%names.length:0);setManageNames(false);}}>
+          <label htmlFor="hunter-classroom-names">أسماء الأطفال، اسم واحد في كل سطر</label>
+          <textarea id="hunter-classroom-names" rows={4} value={namesDraft} onChange={event=>setNamesDraft(event.target.value)} placeholder={'ليلى\nسامي\nمريم'} />
+          <div><small>تُحفظ الأسماء نفسها المستخدمة في أدوات الصف.</small><button type="submit" className="hunter-primary">حفظ الأسماء</button></div>
+        </form>}
         <div className="hunter-group-progress" aria-label="تقدم المجموعة">
           <span className={stage==='discover'?'is-current':'is-done'}>١. اكتشاف الكلمات {stage!=='discover'?'✓':''}</span>
           <span className={stage==='sentence'?'is-current':''}>٢. إنقاذ الجملة</span>
